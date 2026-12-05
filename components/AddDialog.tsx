@@ -1,0 +1,1162 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import VoicePlayer from "./VoicePlayer";
+import type { Item, Label, Store, StateKey } from "@/lib/types";
+import { STATES } from "@/lib/constants";
+import { allOrigins, allTypes } from "@/lib/storage";
+
+export type FormResult = Omit<Item, "id">;
+
+type PosterCand = { url: string; label: string; score?: number; exact?: boolean };
+type SearchMsg = "idle" | "notfound" | "error";
+
+/* ---------- تایپ‌های Web Speech API (تبدیل گفتار به متن) ---------- */
+type SpeechRecResult = { isFinal?: boolean; [j: number]: { transcript?: string } | undefined };
+type SpeechRecEvent = { resultIndex: number; results: { length: number; [i: number]: SpeechRecResult | undefined } };
+type SpeechRec = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((e: SpeechRecEvent) => void) | null;
+  onerror: ((e: unknown) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+type SpeechRecCtor = new () => SpeechRec;
+
+const MAX_REC_SEC = 180; // سقف ضبط — تا حافظهٔ مرورگر پر نشود
+
+type WikiPage = { title?: string; thumbnail?: { source?: string } };
+type WikiResp = { query?: { pages?: Record<string, WikiPage> } };
+
+const PITHUMB = 480;
+
+/* ویکی‌پدیا به زبانِ خودِ دسته: پوستر سریال کره‌ای در ویکی کره‌ای تقریباً همیشه
+   پوسترِ واقعی است، نه عکس بازیگر یا پوستر فیلمی از کشور دیگر */
+const ORIGIN_WIKI: Record<string, string> = { ko: "ko", hw: "en", cn: "zh", jp: "ja" };
+
+const hasFaScript = (s: string) => /[\u0600-\u06FF]/.test(s);
+
+/* امتیازدهی کاندیداها برای مرتب‌سازی دقیق‌تر */
+const POSTER_RE = /poster|포스터|ポスター|海报|پوستر|theatrical|release poster/i;
+const BAD_IMG_RE =
+  /cast|actor|actress|인물|배우|portrait|headshot|profile photo|스틸|still ?cut|press ?conference|photocall|screenshot|로고|logo|banner|icon|wallpaper|fan ?art|scan|naver|blog|site/i;
+
+function scoreCand(label: string, q: string): number {
+  const L = label.toLowerCase();
+  const Q = q.toLowerCase().trim();
+  let s = 0;
+  if (Q && L.includes(Q)) {
+    s += 8; // کل عنوان در نام مقاله/فایل — قوی‌ترین سیگنال
+  } else {
+    const words = Q.split(/\s+/).filter((w) => w.length > 2);
+    if (words.length && words.every((w) => L.includes(w))) s += 4;
+  }
+  if (POSTER_RE.test(L)) s += 5; // نام فایل/مقاله می‌گوید پوستر است
+  if (BAD_IMG_RE.test(L)) s -= 7; // عکس بازیگر، اسکرین‌شات، لوگو و…
+  return s;
+}
+
+/* فراخوانی API ویکی‌پدیا به هر زبان (CORS با origin=*) */
+async function wikiApi(lang: string, params: Record<string, string>): Promise<PosterCand[]> {
+  const u = new URL(`https://${lang}.wikipedia.org/w/api.php`);
+  u.search = new URLSearchParams({
+    action: "query",
+    format: "json",
+    origin: "*",
+    prop: "pageimages",
+    piprop: "thumbnail",
+    pithumbsize: String(PITHUMB),
+    ...params,
+  }).toString();
+  const AC = AbortSignal as unknown as { timeout?: (ms: number) => AbortSignal };
+  const res = await fetch(u.toString(), {
+    signal: AC.timeout ? AC.timeout(9000) : undefined,
+  });
+  if (!res.ok) throw new Error("http " + res.status);
+  const j = (await res.json()) as WikiResp;
+  const pages = j.query?.pages ? Object.values(j.query.pages) : [];
+  return pages
+    .filter((p) => p.thumbnail?.source)
+    .map((p) => ({ url: p.thumbnail!.source as string, label: p.title ?? "" }));
+}
+
+type WikiFilePage = { title?: string; imageinfo?: { mime?: string; thumburl?: string; url?: string }[] };
+type WikiFilesResp = { query?: { pages?: Record<string, WikiFilePage> } };
+
+/* آثار fair-use (مثل پوستر سریال‌ها) معمولاً در pageimages نیستند؛
+   فایل‌های استفاده‌شده در خود مقاله را می‌کشیم بیرون */
+async function wikiPageFiles(lang: string, title: string): Promise<PosterCand[]> {
+  const u = new URL(`https://${lang}.wikipedia.org/w/api.php`);
+  u.search = new URLSearchParams({
+    action: "query",
+    format: "json",
+    origin: "*",
+    generator: "images",
+    titles: title,
+    redirects: "1",
+    prop: "imageinfo",
+    iiprop: "url|mime",
+    iiurlwidth: String(PITHUMB),
+  }).toString();
+  const AC = AbortSignal as unknown as { timeout?: (ms: number) => AbortSignal };
+  const res = await fetch(u.toString(), {
+    signal: AC.timeout ? AC.timeout(9000) : undefined,
+  });
+  if (!res.ok) throw new Error("http " + res.status);
+  const j = (await res.json()) as WikiFilesResp;
+  const pages = j.query?.pages ? Object.values(j.query.pages) : [];
+  // آیکن‌ها/لوگوها/نمادهای قالب ویکی را کنار می‌گذاریم
+  const BAD = /logo|icon|symbol|wordmark|padlock|question|edit|stub|disambig|ambox|oojs|nuvola|crystal|folder|arrow|text document|wiki(mania|pedia|source|quote|data|media)|commons-|increase|decrease|banner|dif |star( |-|full|_)/i;
+  const files = pages
+    .map((p) => {
+      const ii = p.imageinfo?.[0];
+      const url = (ii?.thumburl || ii?.url || "").split("?")[0];
+      return { url, label: (p.title ?? "").replace(/^File:/, ""), mime: ii?.mime ?? "" };
+    })
+    .filter(
+      (f) =>
+        f.url &&
+        /^image\/(jpeg|png|gif|webp)$/.test(f.mime) &&
+        !BAD.test(f.label)
+    );
+  return files.map((f) => ({ url: f.url, label: f.label }));
+}
+
+type WikiSearchResp = { query?: { search?: { title?: string }[] } };
+
+/* فقط عنوان مقاله‌های حاصل از جستجو (حتی بدون تصویر) */
+async function wikiSearchTitles(lang: string, q: string): Promise<string[]> {
+  const u = new URL(`https://${lang}.wikipedia.org/w/api.php`);
+  u.search = new URLSearchParams({
+    action: "query",
+    format: "json",
+    origin: "*",
+    list: "search",
+    srsearch: q,
+    srlimit: "6",
+  }).toString();
+  const AC = AbortSignal as unknown as { timeout?: (ms: number) => AbortSignal };
+  const res = await fetch(u.toString(), {
+    signal: AC.timeout ? AC.timeout(9000) : undefined,
+  });
+  if (!res.ok) throw new Error("http " + res.status);
+  const j = (await res.json()) as WikiSearchResp;
+  return (j.query?.search ?? [])
+    .map((s) => s.title ?? "")
+    .filter(Boolean);
+}
+
+type WikiLLPage = { langlinks?: { lang?: string; "*": string }[] };
+
+/* عنوان همان مقاله در ویکیِ زبان دیگر — پل میان ویکی انگلیسی و ویکی دسته؛
+   مثلاً Lovely Runner → 선재 업고 튀어 در ویکی کره‌ای (که پوسترش آنجاست) */
+async function wikiLangTitle(
+  lang: string,
+  title: string,
+  targetLang: string
+): Promise<string | null> {
+  const u = new URL(`https://${lang}.wikipedia.org/w/api.php`);
+  u.search = new URLSearchParams({
+    action: "query",
+    format: "json",
+    origin: "*",
+    titles: title,
+    redirects: "1",
+    prop: "langlinks",
+    lllang: targetLang,
+    lllimit: "1",
+  }).toString();
+  const AC = AbortSignal as unknown as { timeout?: (ms: number) => AbortSignal };
+  const res = await fetch(u.toString(), {
+    signal: AC.timeout ? AC.timeout(9000) : undefined,
+  });
+  if (!res.ok) throw new Error("http " + res.status);
+  const j = (await res.json()) as { query?: { pages?: Record<string, WikiLLPage> } };
+  const page = Object.values(j.query?.pages ?? {})[0];
+  return page?.langlinks?.[0]?.["*"] ?? null;
+}
+
+export default function AddDialog({
+  openItem, // null → افزودن جدید
+  store,
+  onAddOrigin,
+  onAddType,
+  onClose,
+  onSubmit,
+}: {
+  openItem: Item | null;
+  store: Store;
+  onAddOrigin: (fa: string) => string; // کلید جدید را برمی‌گرداند
+  onAddType: (fa: string) => string;
+  onClose: () => void;
+  onSubmit: (data: FormResult, isNew: boolean) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [t, setT] = useState("");
+  const [origin, setOrigin] = useState("ko");
+  const [type, setType] = useState("Series");
+  const [year, setYear] = useState("");
+  const [state, setState] = useState<StateKey | "">("");
+  const [vote, setVote] = useState<1 | -1 | 0>(0);
+  const [newOrigin, setNewOrigin] = useState("");
+  const [originNewOpen, setOriginNewOpen] = useState(false);
+  const [newType, setNewType] = useState("");
+  const [typeNewOpen, setTypeNewOpen] = useState(false);
+  const [err, setErr] = useState("");
+
+  /* پوستر */
+  const [poster, setPoster] = useState<string | null>(null);
+  const [cands, setCands] = useState<PosterCand[]>([]);
+  const [deadCands, setDeadCands] = useState<Record<string, true>>({});
+  const [searching, setSearching] = useState(false);
+  const [searchMsg, setSearchMsg] = useState<SearchMsg>("idle");
+  const [lastQuery, setLastQuery] = useState("");
+  const [uploadNote, setUploadNote] = useState("");
+
+  /* نظر صوتی یا متنی */
+  const [note, setNote] = useState("");
+  const [voice, setVoice] = useState<string | null>(null);
+  const [voiceText, setVoiceText] = useState<string | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [recSec, setRecSec] = useState(0);
+  const [choiceOpen, setChoiceOpen] = useState(false);
+  const [pendingVoice, setPendingVoice] = useState<string | null>(null);
+  const [transcript, setTranscript] = useState("");
+  const recRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const srRef = useRef<SpeechRec | null>(null);
+  const srWantRef = useRef(false); // تا وقتی true است، پایان نشست SR یعنی «از نو شروع کن»
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const finalTextRef = useRef("");
+
+  const liveCands = cands.filter((c) => !deadCands[c.url]);
+
+  /* توقف ضبط و آزادسازی میکروفون — در هر شرایطی فراخوانی می‌شود */
+  const stopEverything = () => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    srWantRef.current = false; // دیگر SR از نو شروع نشود
+    try {
+      srRef.current?.stop();
+    } catch {
+      /* بدون متن ادامه می‌دهیم */
+    }
+    srRef.current = null;
+    if (recRef.current && recRef.current.state !== "inactive") {
+      try {
+        recRef.current.onstop = null; // بستن مودال = دور ریختن ضبط نیمه‌کاره
+        recRef.current.stop();
+      } catch {
+        /* بی‌اهمیت */
+      }
+    }
+    recRef.current = null;
+  };
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (openItem) {
+      setT(openItem.t);
+      setOrigin(openItem.origin);
+      setType(openItem.type);
+      setYear(openItem.year ? String(openItem.year) : "");
+      setState(openItem.state);
+      setVote(openItem.vote ?? 0);
+      setNote(openItem.note ?? "");
+      setVoice(openItem.voice ?? null);
+      setVoiceText(openItem.voiceText ?? null);
+    } else {
+      setT("");
+      setOrigin("ko");
+      setType("Series");
+      setYear("");
+      setState("");
+      setVote(0);
+      setNote("");
+      setVoice(null);
+      setVoiceText(null);
+    }
+    setPoster(openItem?.poster ?? null);
+    setCands([]);
+    setDeadCands({});
+    setSearching(false);
+    setSearchMsg("idle");
+    setLastQuery("");
+    setUploadNote("");
+    setRecording(false);
+    setRecSec(0);
+    setChoiceOpen(false);
+    setPendingVoice(null);
+    setTranscript("");
+    stopEverything();
+    setNewOrigin("");
+    setOriginNewOpen(false);
+    setNewType("");
+    setTypeNewOpen(false);
+    setErr("");
+    if (!d.open) d.showModal();
+  }, [openItem]);
+
+  const close = () => {
+    stopEverything();
+    ref.current?.close();
+    onClose();
+  };
+
+  /* ---------- ضبط نظر صوتی ---------- */
+  const fmtTime = (s: number) =>
+    `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+  /* ساخت نمونهٔ تشخیص گفتار — کروم هر نشست را پس از یک مکث می‌بندد؛
+     بدون ری‌استارتِ خودکار فقط جملهٔ اول ثبت می‌شد */
+  const makeSR = (): SpeechRec | null => {
+    const w = window as unknown as {
+      SpeechRecognition?: SpeechRecCtor;
+      webkitSpeechRecognition?: SpeechRecCtor;
+    };
+    const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+    if (!Ctor) return null;
+    const sr = new Ctor();
+    sr.lang = "fa-IR";
+    sr.continuous = true;
+    sr.interimResults = true;
+    sr.onresult = (e) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        const txt = r?.[0]?.transcript ?? "";
+        if (!txt) continue;
+        if (r?.isFinal) finalTextRef.current += txt + " ";
+        else interim += txt;
+      }
+      setTranscript((finalTextRef.current + interim).trim());
+    };
+    sr.onerror = (ev) => {
+      const er = (ev as { error?: string })?.error ?? "";
+      // اجازهٔ میکروفون رد شد → دیگر تلاش نکن (ضبط ویس همچنان ادامه دارد)
+      if (er === "not-allowed" || er === "service-not-allowed")
+        srWantRef.current = false;
+    };
+    sr.onend = () => {
+      if (!srWantRef.current) return;
+      // نشست تمام شد (مکث کوتاه یا سقف زمانی کروم) → از نو شروع کن؛
+      // جمله‌های قبلی در finalTextRef ماندند و متن پیوسته جمع می‌شود
+      setTimeout(() => {
+        if (!srWantRef.current) return;
+        const s2 = makeSR();
+        if (s2) {
+          srRef.current = s2;
+          try {
+            s2.start();
+          } catch {
+            /* اگر start خطا داد، پایانِ نشست بعدی دوباره تلاش می‌کند */
+          }
+        }
+      }, 350);
+    };
+    return sr;
+  };
+
+  const startRec = async () => {
+    setErr("");
+    if (
+      typeof MediaRecorder === "undefined" ||
+      !navigator.mediaDevices?.getUserMedia
+    ) {
+      setErr("این مرورگر ضبط صدا را پشتیبانی نمی‌کند — کروم یا ادج امتحان کن");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? "audio/webm;codecs=opus"
+        : "";
+      const rec = new MediaRecorder(
+        stream,
+        mime
+          ? { mimeType: mime, audioBitsPerSecond: 24000 }
+          : { audioBitsPerSecond: 24000 }
+      );
+      chunksRef.current = [];
+      rec.ondataavailable = (e) => {
+        if (e.data.size) chunksRef.current.push(e.data);
+      };
+      rec.onstop = () => {
+        stream.getTracks().forEach((tr) => tr.stop());
+        const blob = new Blob(chunksRef.current, {
+          type: rec.mimeType || "audio/webm",
+        });
+        const fr = new FileReader();
+        fr.onload = () => {
+          setPendingVoice(String(fr.result));
+          setChoiceOpen(true); // ← سوال: ویس ثبت بشه یا متن؟
+        };
+        fr.onerror = () => setErr("ذخیرهٔ فایل صوتی ممکن نشد");
+        fr.readAsDataURL(blob);
+      };
+      recRef.current = rec;
+      rec.start();
+      setRecording(true);
+      setRecSec(0);
+      setChoiceOpen(false);
+      setPendingVoice(null);
+      finalTextRef.current = "";
+      setTranscript("");
+      // تایمر زمان + توقف خودکار پس از سقف
+      const startedAt = Date.now();
+      timerRef.current = setInterval(() => {
+        const el = Math.floor((Date.now() - startedAt) / 1000);
+        setRecSec(el);
+        if (el >= MAX_REC_SEC) stopRec();
+      }, 1000);
+      // تبدیل هم‌زمان گفتار به متن (کروم/ادج با اینترنت) — با ری‌استارت خودکار
+      srWantRef.current = true;
+      const sr0 = makeSR();
+      if (sr0) {
+        srRef.current = sr0;
+        try {
+          sr0.start();
+        } catch {
+          /* بدون متن ادامه می‌دهیم */
+        }
+      }
+    } catch {
+      setErr("دسترسی به میکروفون ممکن نشد — اجازهٔ میکروفون را در مرورگر بده");
+    }
+  };
+
+  const stopRec = () => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    srWantRef.current = false;
+    try {
+      srRef.current?.stop();
+    } catch {
+      /* بی‌اهمیت */
+    }
+    try {
+      if (recRef.current && recRef.current.state !== "inactive")
+        recRef.current.stop();
+    } catch {
+      /* بی‌اهمیت */
+    }
+    setRecording(false);
+  };
+
+  /* پس از توقف: کاربر انتخاب می‌کند ویس بماند یا متن شود */
+  const chooseVoice = () => {
+    if (pendingVoice) setVoice(pendingVoice);
+    setVoiceText(transcript.trim() || null); // متن تشخیص‌داده‌شده کنار ویس ذخیره می‌شود
+    setPendingVoice(null);
+    setChoiceOpen(false);
+  };
+
+  const chooseText = () => {
+    const txt = transcript.trim();
+    if (!txt) return;
+    setNote((n) => (n.trim() ? `${n.trim()}\n${txt}` : txt));
+    setVoice(null);
+    setVoiceText(null);
+    setPendingVoice(null);
+    setChoiceOpen(false);
+  };
+
+  const discardRec = () => {
+    setPendingVoice(null);
+    setChoiceOpen(false);
+    setTranscript("");
+  };
+
+  const addOriginInline = () => {
+    const fa = newOrigin.trim();
+    if (!fa) return;
+    setOrigin(onAddOrigin(fa));
+    setNewOrigin("");
+    setOriginNewOpen(false);
+  };
+
+  const addTypeInline = () => {
+    const fa = newType.trim();
+    if (!fa) return;
+    setType(onAddType(fa));
+    setNewType("");
+    setTypeNewOpen(false);
+  };
+
+  /* سال را با ارقام فارسی هم قبول می‌کند */
+  const normYear = (): string => {
+    const digits = year
+      .trim()
+      .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+    const n = parseInt(digits, 10);
+    return digits && !Number.isNaN(n) && n >= 1890 && n <= 2100
+      ? String(n)
+      : "";
+  };
+
+  /* ---------- جستجوی پوستر ---------- */
+  const searchPosters = async () => {
+    const title = t.trim();
+    if (!title) {
+      setErr("برای جستجوی پوستر، اول نام فیلم یا سریال را بنویس");
+      return;
+    }
+    if (searching) return;
+    const y = normYear();
+    setSearching(true);
+    setSearchMsg("idle");
+    setUploadNote("");
+    setErr("");
+    const seen = new Set<string>();
+    const out: PosterCand[] = [];
+    let gotAny = false;
+    // هر گام مستقل است؛ شکستِ یک درخواست بقیهٔ زنجیره را نمی‌شکند
+    const deadline = Date.now() + 22000;
+    const safe = async <T,>(p: Promise<T>): Promise<T | null> => {
+      try {
+        if (Date.now() > deadline) return null;
+        const v = await p;
+        // جوابِ موفقِ خالی هم یعنی شبکه سالم است (→ پیام «پیدا نشد» نه «خطا»)
+        if (v !== null && v !== undefined) gotAny = true;
+        return v;
+      } catch {
+        return null;
+      }
+    };
+
+    /* اولویت با ویکیِ زبان خودِ دسته است:
+       کره‌ای → ویکی کره‌ای، ژاپنی → ویکی ژاپنی، چینی → ویکی چینی، هالیوودی → انگلیسی.
+       اگر عنوان فارسی نوشته شده باشد، ویکی فارسی هم بینشان اضافه می‌شود. */
+    const lang0 = ORIGIN_WIKI[origin] ?? "en";
+    const langs = [
+      ...new Set([
+        lang0,
+        ...(hasFaScript(title) ? ["fa"] : []),
+        ...(lang0 === "en" ? [] : ["en"]),
+      ]),
+    ];
+    const qWithYear = y ? `${title} ${y}` : title;
+
+    const push = (list: PosterCand[] | null, exact = false) => {
+      if (!list) return;
+      for (const c of list)
+        if (c.url && !seen.has(c.url)) {
+          seen.add(c.url);
+          if (exact) c.exact = true; // از مقالهٔ دقیق هم‌عنوان آمده → قابل اعتماد
+          out.push(c);
+        }
+    };
+
+    /* کار ۱ — مقالهٔ دقیق هم‌عنوان در هر ویکی + پل langlinks به ویکیِ دسته */
+    const taskExact = (async () => {
+      for (const lang of langs) {
+        if (Date.now() > deadline) break;
+        const r1 = await safe(wikiApi(lang, { titles: title, redirects: "1" }));
+        push(r1, true);
+        const r2 = await safe(wikiPageFiles(lang, title));
+        push(r2, true);
+        // اگر این ویکی همان ویکیِ دسته نیست، عنوانِ محلیِ همان مقاله را بیاب
+        // و آن مقاله را در ویکیِ دسته ببین (پوستر بومی معمولاً آنجاست)
+        if (lang !== lang0) {
+          const ll = await safe(wikiLangTitle(lang, title, lang0));
+          if (ll) {
+            const r3 = await safe(wikiApi(lang0, { titles: ll, redirects: "1" }));
+            push(r3, true);
+            const r4 = await safe(wikiPageFiles(lang0, ll));
+            push(r4, true);
+          }
+        }
+      }
+    })();
+
+    /* کار ۲ — جستجو با تصویر شاخص مقاله‌ها در هر ویکی (موازی با کار ۱) */
+    const taskSearch = (async () => {
+      for (const lang of langs) {
+        const r = await safe(
+          wikiApi(lang, {
+            generator: "search",
+            gsrsearch: qWithYear,
+            gsrlimit: "6",
+          })
+        );
+        push(r);
+      }
+    })();
+
+    await Promise.allSettled([taskExact, taskSearch]);
+
+    /* کار ۳ — فایل‌های مقاله‌های حاصل از جستجو؛ فقط hitهایی که عنوانِ
+       جستجو در نامشان هست — تا عکس مقاله‌های بی‌ربط (بازیگرها و…) نیاید */
+    if (out.length < 8 && Date.now() < deadline) {
+      let hits = await safe(wikiSearchTitles(langs[0], qWithYear));
+      if ((!hits || !hits.length) && langs[1])
+        hits = await safe(wikiSearchTitles(langs[1], qWithYear));
+      const words = title.toLowerCase().split(/\s+/).filter((w) => w.length > 2);
+      for (const hit of hits ?? []) {
+        if (out.length >= 8 || Date.now() > deadline) break;
+        const h = hit.toLowerCase();
+        if (h === title.toLowerCase()) continue;
+        if (words.length && !words.some((w) => h.includes(w))) continue;
+        const r = await safe(wikiPageFiles(langs[0], hit));
+        if (r) push(r);
+      }
+    }
+
+    /* رتبه‌بندی دقیق: مقالهٔ دقیق + نامِ پوستر بالا، عکس بازیگر/اسکرین‌شات/لوگو ته یا حذف */
+    for (const c of out) c.score = scoreCand(c.label, title) + (c.exact ? 6 : 0);
+    const ranked = out.filter((c) => (c.score ?? 0) > -4);
+    ranked.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+    // اگر حداقل یک نتیجهٔ امتیاز مثبت داریم (تطابق واقعی با عنوان)،
+    // بی‌ربط‌های امتیاز صفر (عکس بازیگر و…) را کلاً نشان نده
+    const positive = ranked.filter((c) => (c.score ?? 0) > 0);
+    const finalCands = positive.length ? positive : ranked;
+    setCands(finalCands.slice(0, 8));
+    setDeadCands({});
+    setLastQuery(title);
+    setSearching(false);
+    // همهٔ درخواست‌ها شکست خوردند → خطا؛ ولی نتیجه‌ای نیامد → «پیدا نشد»
+    if (!out.length) setSearchMsg(gotAny ? "notfound" : "error");
+  };
+
+  /* ورود نام و برداشتن فوکوس → جستجوی خودکار (فقط وقتی پوستر نداریم) */
+  const onTitleBlur = () => {
+    const title = t.trim();
+    if (
+      !openItem &&
+      !poster &&
+      !searching &&
+      title.length >= 2 &&
+      lastQuery !== title
+    )
+      void searchPosters();
+  };
+
+  /* ---------- آپلود دستی ---------- */
+  const handleFile = (file: File | undefined | null, viaPaste = false) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setErr("فایل انتخاب‌شده یک تصویر نیست");
+      return;
+    }
+    if (file.size > 12 * 1024 * 1024) {
+      setErr("حجم تصویر بیشتر از ۱۲ مگابایت است");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = document.createElement("img");
+      img.onload = () => {
+        // کوچک‌سازی تا مرز ۴۸۰px تا localStorage را پر نکند
+        const MAX = 480;
+        const scale = Math.min(
+          1,
+          MAX / Math.max(img.naturalWidth, img.naturalHeight)
+        );
+        const w = Math.max(1, Math.round(img.naturalWidth * scale));
+        const h = Math.max(1, Math.round(img.naturalHeight * scale));
+        const cv = document.createElement("canvas");
+        cv.width = w;
+        cv.height = h;
+        const ctx = cv.getContext("2d");
+        if (!ctx) {
+          setErr("پردازش تصویر ممکن نشد");
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        setPoster(cv.toDataURL("image/jpeg", 0.85));
+        setUploadNote(
+          viaPaste ? "تصویر از کلیپ‌بورد پیست شد ✔" : "تصویر آپلود شد ✔"
+        );
+        setSearchMsg("idle");
+        setErr("");
+      };
+      img.onerror = () => setErr("این فایل به‌عنوان تصویر باز نشد");
+      img.src = String(reader.result);
+    };
+    reader.onerror = () => setErr("خواندن فایل ممکن نشد");
+    reader.readAsDataURL(file);
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const title = t.trim();
+    if (!title) {
+      setErr("نام عنوان را بنویس");
+      return;
+    }
+    const digits = year.trim().replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+    let y: number | null = null;
+    if (digits) {
+      const n = parseInt(digits, 10);
+      if (Number.isNaN(n) || n < 1890 || n > 2100) {
+        setErr("سال معتبر نیست");
+        return;
+      }
+      y = n;
+    }
+    onSubmit(
+      {
+        t: title,
+        origin,
+        type,
+        state,
+        year: y,
+        poster,
+        note: note.trim() || null,
+        voice,
+        voiceText: voice ? voiceText ?? null : null,
+        vote,
+      },
+      !openItem
+    );
+    close();
+  };
+
+  const origins: Label[] = allOrigins(store);
+  const types: Label[] = allTypes(store);
+  const inputCls =
+    "mt-1.5 block w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-[15px] text-ink outline-none focus:border-accent";
+
+  return (
+    <dialog
+      ref={ref}
+      onClick={(e) => {
+        // کلیک روی پس‌زمینه (backdrop) → بستن
+        if (e.target === ref.current) close();
+      }}
+      onPaste={(e) => {
+        // پیست تصویر از کلیپ‌بورد (Ctrl+V) → مستقیم روی پوستر می‌نشیند
+        const f = [...(e.clipboardData?.files ?? [])].find((x) =>
+          x.type.startsWith("image/")
+        );
+        if (f) {
+          e.preventDefault();
+          handleFile(f, true);
+        }
+      }}
+      onClose={() => {
+        stopEverything();
+        onClose();
+      }}
+      className="fixed inset-0 m-auto h-fit max-h-[88dvh] w-[min(94vw,640px)] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-panel p-5 text-ink min-[480px]:p-6"
+    >
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-lg font-bold">{openItem ? "ویرایش عنوان" : "افزودن عنوان جدید"}</h2>
+        <button
+          type="button"
+          onClick={close}
+          aria-label="بستن"
+          className="grid size-8 shrink-0 place-items-center rounded-lg border border-line text-mute hover:border-[#39415a] hover:text-ink"
+        >
+          ✕
+        </button>
+      </div>
+      <form onSubmit={submit} noValidate>
+        <label className="block text-[13px] text-mute">
+          نام فیلم یا سریال
+          <input
+            dir="auto"
+            maxLength={140}
+            value={t}
+            onChange={(e) => setT(e.target.value)}
+            onBlur={onTitleBlur}
+            placeholder="مثلاً: Lovely Runner"
+            className={inputCls}
+          />
+        </label>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
+          <label className="block text-[13px] text-mute">
+            دستهٔ اصلی
+            <div className="mt-1.5 flex gap-1.5">
+              <select value={origin} onChange={(e) => setOrigin(e.target.value)} className="w-full flex-1 rounded-xl border border-line bg-card px-3 py-2.5 text-[14px] text-ink outline-none focus:border-accent">
+                {origins.map((o) => (
+                  <option key={o.key} value={o.key}>{o.fa}</option>
+                ))}
+              </select>
+            </div>
+            {originNewOpen ? (
+              <div className="mt-1.5 flex gap-1.5">
+                <input autoFocus value={newOrigin} onChange={(e) => setNewOrigin(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addOriginInline(); } }} placeholder="مثلاً: تایلندی" maxLength={24} className="w-full flex-1 rounded-xl border border-line bg-card px-3 py-2 text-[13px] outline-none focus:border-accent" />
+                <button type="button" onClick={addOriginInline} className="rounded-xl bg-accent px-3 py-2 text-[13px] font-bold text-accent-ink">ثبت</button>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setOriginNewOpen(true)} className="mt-1.5 text-[12px] text-accent hover:underline">
+                ＋ دستهٔ جدید
+              </button>
+            )}
+          </label>
+
+          <label className="block text-[13px] text-mute">
+            نوع (فرمت)
+            <div className="mt-1.5 flex gap-1.5">
+              <select value={type} onChange={(e) => setType(e.target.value)} className="w-full flex-1 rounded-xl border border-line bg-card px-3 py-2.5 text-[14px] text-ink outline-none focus:border-accent">
+                {types.map((o) => (
+                  <option key={o.key} value={o.key}>{o.fa}</option>
+                ))}
+              </select>
+            </div>
+            {typeNewOpen ? (
+              <div className="mt-1.5 flex gap-1.5">
+                <input autoFocus value={newType} onChange={(e) => setNewType(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addTypeInline(); } }} placeholder="مثلاً: ریالیتی‌شو" maxLength={24} className="w-full flex-1 rounded-xl border border-line bg-card px-3 py-2 text-[13px] outline-none focus:border-accent" />
+                <button type="button" onClick={addTypeInline} className="rounded-xl bg-accent px-3 py-2 text-[13px] font-bold text-accent-ink">ثبت</button>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setTypeNewOpen(true)} className="mt-1.5 text-[12px] text-accent hover:underline">
+                ＋ نوع جدید
+              </button>
+            )}
+          </label>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
+          <label className="block text-[13px] text-mute">
+            سال <small>(اختیاری)</small>
+            <input inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value)} placeholder="۲۰۲۴ یا 2024" className={inputCls} />
+          </label>
+          <label className="block text-[13px] text-mute">
+            نظر شخصی
+            <select value={state} onChange={(e) => setState(e.target.value as StateKey | "")} className={inputCls}>
+              <option value="">— هنوز نظر ندادم —</option>
+              {STATES.map((s) => (
+                <option key={s.key} value={s.key}>{s.key} · {s.fa}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        {/* ---------- لایک / دیس‌لایک ---------- */}
+        <div className="mt-4">
+          <div className="text-[13px] text-mute">دوست داشتی؟ <small>(لایک یا دیس‌لایک)</small></div>
+          <div className="mt-1.5 flex gap-2">
+            <button
+              type="button"
+              onClick={() => setVote(vote === 1 ? 0 : 1)}
+              aria-pressed={vote === 1}
+              className={`rounded-xl border px-4 py-2 text-[13px] transition ${
+                vote === 1
+                  ? "border-[#34d399] bg-[#34d3991f] font-bold text-[#34d399]"
+                  : "border-line bg-card text-mute hover:border-[#39415a]"
+              }`}
+            >
+              👍 لایک
+            </button>
+            <button
+              type="button"
+              onClick={() => setVote(vote === -1 ? 0 : -1)}
+              aria-pressed={vote === -1}
+              className={`rounded-xl border px-4 py-2 text-[13px] transition ${
+                vote === -1
+                  ? "border-[#f87171] bg-[#f871711f] font-bold text-[#f8a1a1]"
+                  : "border-line bg-card text-mute hover:border-[#39415a]"
+              }`}
+            >
+              👎 دیس‌لایک
+            </button>
+          </div>
+        </div>
+
+        {/* ---------- نظر صوتی یا متنی ---------- */}
+        <div className="mt-4">
+          <div className="text-[13px] text-mute">
+            نظر صوتی یا متنی <small>(اختیاری)</small>
+          </div>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            {!recording && !choiceOpen && (
+              <button
+                type="button"
+                onClick={startRec}
+                className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
+              >
+                🎙 ضبط نظر
+              </button>
+            )}
+            {recording && (
+              <>
+                <span className="flex items-center gap-2 rounded-xl border border-[#f8717155] bg-[#f8717114] px-3.5 py-2 text-[13px] text-[#f8a1a1]">
+                  <span className="size-2.5 animate-pulse rounded-full bg-[#f87171]" />
+                  در حال ضبط… {fmtTime(recSec)}
+                </span>
+                <button
+                  type="button"
+                  onClick={stopRec}
+                  className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
+                >
+                  ⏹ توقف
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* سوال بعد از ضبط: ویس یا متن؟ */}
+          {choiceOpen && (
+            <div className="mt-2.5 rounded-xl border border-[#f2b53b55] bg-[#f2b53b0f] px-3.5 py-3.5">
+              <div className="text-[13.5px] font-bold text-accent">
+                نظر ضبط شد — چطور ثبت بشه؟
+              </div>
+              <div className="mt-2.5 grid grid-cols-1 gap-2 min-[430px]:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={chooseVoice}
+                  className="rounded-xl bg-accent px-3.5 py-2.5 text-[13px] font-bold text-accent-ink"
+                >
+                  🎙 به‌صورت ویس ثبت بشه
+                </button>
+                <button
+                  type="button"
+                  onClick={chooseText}
+                  disabled={!transcript.trim()}
+                  title={
+                    transcript.trim()
+                      ? "متن تشخیص‌داده‌شده در کادر «متن نظر» می‌نشیند"
+                      : "تشخیص گفتار در این مرورگر ممکن نشد"
+                  }
+                  className="rounded-xl border border-line bg-card px-3.5 py-2.5 text-[13px] hover:border-accent disabled:opacity-50"
+                >
+                  📝 تبدیل به متن و ثبت
+                </button>
+              </div>
+              {transcript.trim() && (
+                <p
+                  className="mt-2.5 rounded-lg bg-card px-3 py-2 text-[12.5px] leading-6 text-mute"
+                  dir="auto"
+                >
+                  متن تشخیص‌داده‌شده: «{transcript.trim()}»
+                </p>
+              )}
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={discardRec}
+                  className="text-[12px] text-faint hover:text-[#f87171]"
+                >
+                  🗑 حذف ضبط
+                </button>
+                {!transcript.trim() && (
+                  <span className="text-[11.5px] leading-5 text-[#f6c27c]">
+                    تبدیل به متن اینجا ممکن نشد (مثلاً مرورگر پشتیبانی نمی‌کند یا اجازه ندادی)؛
+                    می‌توانی ویس را ثبت کنی یا متن را خودت بنویسی.
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+
+          {voice && (
+            <div className="mt-2.5">
+              {!recording && !choiceOpen && (
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <span className="text-[12px] text-faint">🎙 نظر صوتی ثبت‌شده</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVoice(null);
+                      setVoiceText(null);
+                    }}
+                    aria-label="حذف نظر صوتی"
+                    title="حذف نظر صوتی از این عنوان"
+                    className="rounded-lg border border-[#f8717155] bg-[#f8717114] px-3 py-1.5 text-[12px] text-[#f8a1a1] transition hover:bg-[#f8717126]"
+                  >
+                    🗑 حذف ویس
+                  </button>
+                </div>
+              )}
+              <VoicePlayer src={voice} voiceText={voiceText} />
+            </div>
+          )}
+
+          <label className="mt-3 block text-[12.5px] text-mute">
+            متن نظر <small>(اختیاری — حاصل تبدیل ویس هم همین‌جا می‌نشیند)</small>
+            <textarea
+              dir="auto"
+              rows={2}
+              maxLength={600}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="مثلاً: جذاب بود ولی کند پیش رفت"
+              className={`${inputCls} resize-y leading-7`}
+            />
+          </label>
+        </div>
+
+        {/* ---------- پوستر ---------- */}
+        <div className="mt-4">
+          <div className="text-[13px] text-mute">
+            پوستر <small>(اختیاری)</small>
+          </div>
+          <div className="mt-1.5 flex items-start gap-3">
+            <div
+              className="relative w-24 shrink-0 min-[480px]:w-28"
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                handleFile(e.dataTransfer.files?.[0]);
+              }}
+            >
+              {poster ? (
+                <>
+                  <img
+                    src={poster}
+                    alt="پوستر انتخاب‌شده"
+                    referrerPolicy="no-referrer"
+                    className="aspect-2/3 w-full rounded-xl border-2 border-accent object-cover"
+                    onError={() => setPoster(null)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setPoster(null)}
+                    title="حذف پوستر"
+                    aria-label="حذف پوستر"
+                    className="absolute -top-2 -left-2 grid size-6 place-items-center rounded-full border border-line bg-panel text-[11px] leading-none hover:text-[#f87171]"
+                  >
+                    ✕
+                  </button>
+                </>
+              ) : (
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => fileRef.current?.click()}
+                  onKeyDown={(e) => { if (e.key === "Enter") fileRef.current?.click(); }}
+                  title="آپلود تصویر"
+                  className="grid aspect-2/3 w-full cursor-pointer place-items-center rounded-xl border border-dashed border-line text-faint hover:border-accent hover:text-mute"
+                >
+                  <span className="text-xl">🖼️</span>
+                </div>
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={searchPosters}
+                  disabled={searching}
+                  className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent disabled:opacity-50"
+                >
+                  {searching ? "در حال جستجو…" : "🔍 جستجوی پوستر"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
+                >
+                  ⬆️ آپلود تصویر
+                </button>
+              </div>
+              <p className="mt-1.5 text-[11.5px] leading-5 text-faint">
+                با نام فیلم از ویکی‌پدیا جستجو می‌شود؛ اگر پوسترِ پیدا شده دلخواهت نبود، تصویر را کپی کن و همین‌جا <b dir="ltr">Ctrl+V</b> بزن، فایل را آپلود کن یا روی کادر پوستر بکش و رها کن.
+              </p>
+              {uploadNote && <p className="mt-1 text-[12px] text-[#34d399]">{uploadNote}</p>}
+            </div>
+          </div>
+
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              handleFile(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+
+          {/* نتایج جستجو */}
+          {searching && (
+            <p className="mt-2.5 text-[12px] text-mute" role="status">
+              در حال جستجوی پوستر…
+            </p>
+          )}
+          {!searching && liveCands.length > 0 && (
+            <div className="mt-2.5">
+              <div className="mb-1.5 text-[12px] text-mute">
+                پوسترهای پیدا شده — یکی را انتخاب کن:
+              </div>
+              <div className="thin-scroll flex gap-2.5 overflow-x-auto pb-1.5">
+                {liveCands.map((c) => (
+                  <button
+                    key={c.url}
+                    type="button"
+                    title={c.label}
+                    aria-label={`انتخاب پوستر ${c.label}`}
+                    onClick={() => {
+                      setPoster(c.url);
+                      setUploadNote("");
+                      setSearchMsg("idle");
+                    }}
+                    /* اندازهٔ ثابت و یکنواخت برای همهٔ کاندیداها (حتی اگر ابعاد اصلی تصویرها فرق کند) */
+                    style={{ width: 180, height: 270 }}
+                    className={`shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                      poster === c.url ? "border-accent" : "border-transparent hover:border-[#39415a]"
+                    }`}
+                  >
+                    <img
+                      src={c.url}
+                      alt={c.label || "پوستر"}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                      style={{ objectFit: "cover" }}
+                      onError={(e) => {
+                        // خطای موقت (مثل ۴۲۹ ویکی‌مدیا) → یک بار دیگر تلاش کن، بعد حذف
+                        const img = e.currentTarget;
+                        if (!img.dataset.retried) {
+                          img.dataset.retried = "1";
+                          setTimeout(() => {
+                            img.src = img.src.includes("?")
+                              ? img.src + "&r=1"
+                              : img.src + "?r=1";
+                          }, 1500);
+                          return;
+                        }
+                        setDeadCands((f) => ({ ...f, [c.url]: true }));
+                      }}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {!searching && cands.length > 0 && liveCands.length === 0 && (
+            <div className="mt-2.5 rounded-xl border border-dashed border-[#f6a12c66] bg-[#f6a12c14] px-3.5 py-3 text-[12.5px] leading-6 text-[#f6c27c]">
+              نتایجی پیدا شد ولی تصاویرشان بارگذاری نشد (محدودیت موقت سرور تصاویر ویکی‌مدیا).
+              چند لحظه بعد دوباره «جستجوی پوستر» را بزن، یا تصویر را خودت آپلود کن.
+            </div>
+          )}
+          {!searching && liveCands.length === 0 && searchMsg === "notfound" && (
+            <div className="mt-2.5 rounded-xl border border-dashed border-[#f6a12c66] bg-[#f6a12c14] px-3.5 py-3 text-[12.5px] leading-6 text-[#f6c27c]">
+              برای «{lastQuery}» پوستری پیدا نشد. خودت یک تصویر مناسب از فیلم پیدا کن
+              (مثلاً از جستجوی گوگل)، کپی کن و <b dir="ltr">Ctrl+V</b> بزن — یا با «آپلود تصویر» اضافه‌ش کن.
+            </div>
+          )}
+          {!searching && liveCands.length === 0 && searchMsg === "error" && (
+            <div className="mt-2.5 rounded-xl border border-dashed border-[#f8717166] bg-[#f8717114] px-3.5 py-3 text-[12.5px] leading-6 text-[#f8a1a1]">
+              جستجوی پوستر ممکن نشد (اتصال اینترنت را بررسی کن). می‌توانی دوباره امتحان کنی،
+              یا تصویر را خودت پیدا کنی و با «آپلود تصویر» اضافه‌ش کنی.
+            </div>
+          )}
+        </div>
+
+        {err && <p className="mt-3 text-[13px] text-[#f87171]">{err}</p>}
+
+        <div className="mt-6 grid grid-cols-2 gap-2.5 min-[480px]:flex min-[480px]:justify-end">
+          <button type="button" onClick={close} className="rounded-xl border border-line px-4 py-2.5 text-[14px] hover:border-[#39415a]">
+            انصراف
+          </button>
+          <button type="submit" className="rounded-xl bg-accent px-5 py-2.5 text-[14px] font-bold text-accent-ink">
+            ذخیره
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}

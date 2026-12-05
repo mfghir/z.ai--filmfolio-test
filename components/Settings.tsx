@@ -1,0 +1,238 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Avatar from "@/components/Avatar";
+import {
+  catalogStore,
+  clearAvatar,
+  deriveItems,
+  deleteUser,
+  emptyStore,
+  getAvatar,
+  loadStore,
+  logActivity,
+  renameUser,
+  saveStore,
+  setAvatar,
+  type AppUser,
+} from "@/lib/storage";
+
+/* صفحهٔ تنظیمات — تصویر پروفایل، تغییر نام، پشتیبان، بازیابی لیست و حذف اکانت */
+export default function Settings({
+  me,
+  onDeleted,
+}: {
+  me: AppUser;
+  onDeleted: () => void; // پس از حذف اکانت → خروج به صفحهٔ اصلی
+}) {
+  const [name, setName] = useState(me.name);
+  const [nameMsg, setNameMsg] = useState("");
+  const [delText, setDelText] = useState("");
+  const [delErr, setDelErr] = useState("");
+  const [avatar, setAvatarState] = useState<string | null>(() => getAvatar(me.id));
+  const [avMsg, setAvMsg] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  /* آپلود تصویر پروفایل: خواندن فایل، برش مربع مرکزی و کوچک‌سازی به ۲۵۶px، ذخیرهٔ data URL در مرورگر */
+  const handleFile = (f?: File) => {
+    setAvMsg("");
+    if (!f) return;
+    if (!f.type.startsWith("image/")) {
+      setAvMsg("فایل انتخاب‌شده عکس نیست");
+      return;
+    }
+    if (f.size > 5 * 1024 * 1024) {
+      setAvMsg("حجم عکس حداکثر ۵ مگابایت");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const S = 256; // خروجی مربع ۲۵۶×۲۵۶ — حجم کم برای localStorage
+        const canvas = document.createElement("canvas");
+        canvas.width = S;
+        canvas.height = S;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          setAvMsg("پردازش عکس ممکن نشد");
+          return;
+        }
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2;
+        const sy = (img.height - side) / 2;
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        setAvatar(me.id, dataUrl);
+        setAvatarState(dataUrl);
+        logActivity("avatar", me.id, me.name);
+      };
+      img.onerror = () => setAvMsg("این فایل به‌عنوان عکس باز نشد");
+      img.src = reader.result as string;
+    };
+    reader.onerror = () => setAvMsg("خواندن فایل ممکن نشد");
+    reader.readAsDataURL(f);
+  };
+
+  const removeAvatar = () => {
+    clearAvatar(me.id);
+    setAvatarState(null);
+    logActivity("avatar", me.id, me.name, "حذف تصویر");
+  };
+
+  /* تغییر نام نمایشی — داده‌ها با آیدی کاربر حفظ می‌شوند */
+  const submitName = (e: React.FormEvent) => {
+    e.preventDefault();
+    setNameMsg("");
+    if (!renameUser(me.id, name)) {
+      setNameMsg("این نام قبلاً گرفته شده یا کوتاه است");
+      return;
+    }
+    logActivity("name-change", me.id, me.name, name.trim());
+    location.reload(); // نام در نشست و ساید‌بار هم به‌روز شود
+  };
+
+  /* دانلود پشتیبان JSON از لیست */
+  const downloadBackup = () => {
+    const data = JSON.stringify({ user: me.name, items: deriveItems(loadStore(me.id)) }, null, 2);
+    const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `filmfolio-${me.name}-backup.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    logActivity("backup", me.id, me.name);
+  };
+
+  /* بازیابی لیست — ادمین به کاتالوگ کامل برمی‌گردد، کاربر عادی به لیست خالی */
+  const resetList = () => {
+    const msg = me.role === "admin"
+      ? "لیست ادمین به کاتالوگ کامل سایت (۵۷۳ عنوان) برگردد؟ ویرایش‌ها و عنوان‌های اضافه‌شده پاک می‌شوند."
+      : "همهٔ عنوان‌ها و نظرات لیستت پاک شود؟";
+    if (!confirm(msg)) return;
+    saveStore(me.role === "admin" ? catalogStore() : emptyStore(), me.id);
+    logActivity("reset-data", me.id, me.name);
+    location.reload();
+  };
+
+  /* حذف کامل اکانت — باید نام کاربری را تایپ کند */
+  const deleteAccount = () => {
+    setDelErr("");
+    if (delText.trim() !== me.name) {
+      setDelErr("برای تأیید، نام کاربری‌ات را دقیقاً بنویس");
+      return;
+    }
+    if (!confirm(`اکانت «${me.name}» و کل لیستش برای همیشه حذف شود؟`)) return;
+    deleteUser(me.id);
+    logActivity("account-deleted", null, me.name);
+    onDeleted();
+  };
+
+  const inputCls =
+    "mt-1 w-full rounded-xl border border-line bg-panel px-4 py-3 text-[14px] outline-none placeholder:text-faint focus:border-accent";
+
+  return (
+    <div className="mx-auto max-w-xl">
+      <h1 className="text-[clamp(1.35rem,4.5vw,1.9rem)] font-extrabold leading-relaxed">تنظیمات</h1>
+      <p className="mt-1 text-[13px] text-mute">نام نمایشی، پشتیبان‌گیری و مدیریت حساب.</p>
+
+      {/* تصویر پروفایل */}
+      <section className="mt-5 rounded-2xl border border-line bg-panel p-5">
+        <h2 className="text-[14.5px] font-extrabold">تصویر پروفایل</h2>
+        <p className="mt-1 text-[12px] text-faint">
+          در کارت کاربران صفحهٔ اصلی، ساید‌بار، فالوها و پروفایل عمومی نشان داده می‌شود؛ به مربع برش
+          می‌خورد و کوچک ذخیره می‌شود.
+        </p>
+        <div className="mt-3.5 flex flex-wrap items-center gap-4">
+          {avatar ? (
+            <img
+              src={avatar}
+              alt={me.name}
+              className="h-16 w-16 shrink-0 rounded-2xl object-cover"
+            />
+          ) : (
+            <Avatar uid={me.id} name={me.name} size={64} />
+          )}
+          <div className="flex flex-wrap gap-2.5 text-[13px]">
+            <button
+              onClick={() => fileRef.current?.click()}
+              className="rounded-xl bg-accent px-4 py-2.5 font-bold text-accent-ink transition hover:brightness-110"
+            >
+              🖼 {avatar ? "تغییر تصویر" : "آپلود تصویر"}
+            </button>
+            {avatar && (
+              <button
+                onClick={removeAvatar}
+                className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute transition hover:border-[#f87171] hover:text-[#f87171]"
+              >
+                🗑 حذف تصویر
+              </button>
+            )}
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              handleFile(e.target.files?.[0]);
+              e.target.value = ""; // انتخاب دوبارهٔ همان فایل هم کار کند
+            }}
+          />
+        </div>
+        {avMsg && <p className="mt-2.5 text-[12px] text-[#f8a1a1]">{avMsg}</p>}
+      </section>
+
+      {/* نام نمایشی */}
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+        <h2 className="text-[14.5px] font-extrabold">نام نمایشی</h2>
+        <p className="mt-1 text-[12px] text-faint">این نام در لیست کاربران، پروفایل عمومی و فالوها دیده می‌شود.</p>
+        <form onSubmit={submitName} className="mt-3 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:items-end">
+          <label className="flex-1 text-[12.5px] text-mute">
+            نام کاربری
+            <input dir="auto" value={name} onChange={(e) => setName(e.target.value)} maxLength={30} className={inputCls} />
+          </label>
+          <button type="submit" className="h-fit rounded-xl bg-accent px-4 py-3 text-[13px] font-bold text-accent-ink">
+            ذخیره
+          </button>
+        </form>
+        {nameMsg && <p className="mt-2 text-[12px] text-[#f8a1a1]">{nameMsg}</p>}
+      </section>
+
+      {/* پشتیبان و بازیابی */}
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+        <h2 className="text-[14.5px] font-extrabold">داده‌های لیست</h2>
+        <div className="mt-3 flex flex-wrap gap-2.5 text-[13px]">
+          <button onClick={downloadBackup} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-accent/60 hover:text-ink">
+            ⬇ دانلود پشتیبان JSON
+          </button>
+          <button onClick={resetList} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-[#f6a12c] hover:text-[#f6b76c]">
+            ♻ بازیابی لیست به حالت اولیه
+          </button>
+        </div>
+      </section>
+
+      {/* ناحیهٔ خطر */}
+      <section className="mt-4 rounded-2xl border border-[#f8717140] bg-[#f8717108] p-5">
+        <h2 className="text-[14.5px] font-extrabold text-[#f8a1a1]">منطقهٔ خطر</h2>
+        <p className="mt-1 text-[12px] leading-6 text-faint">
+          حذف اکانت یعنی پروفایل، لیست و نظراتت برای همیشه از این مرورگر پاک می‌شود. برای تأیید، نام کاربری‌ات
+          (<b className="text-ink" dir="auto">{me.name}</b>) را در کادر زیر بنویس.
+        </p>
+        <div className="mt-3 flex flex-col gap-2.5 min-[480px]:flex-row min-[480px]:items-end">
+          <label className="flex-1 text-[12.5px] text-mute">
+            نام کاربری
+            <input dir="auto" value={delText} onChange={(e) => setDelText(e.target.value)} placeholder={me.name} className={inputCls} />
+          </label>
+          <button
+            onClick={deleteAccount}
+            className="h-fit rounded-xl border border-[#f8717155] px-4 py-3 text-[13px] font-bold text-[#f8a1a1] transition hover:bg-[#f8717114]"
+          >
+            حذف اکانت من
+          </button>
+        </div>
+        {delErr && <p className="mt-2 text-[12px] text-[#f8a1a1]">{delErr}</p>}
+      </section>
+    </div>
+  );
+}

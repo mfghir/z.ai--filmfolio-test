@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { loadUsers, saveUsers, logActivity, type AppUser } from "@/lib/storage";
+import {
+  authSignUp,
+  authSignIn,
+  authGoogle,
+  authResetEmail,
+  emailByUsername,
+} from "@/lib/db";
+import { bootApp, dbState, logActivity } from "@/lib/storage";
 
 type Tab = "login" | "signup" | "forgot";
 
@@ -14,19 +21,18 @@ const GOOGLE_LOGO = (
   </svg>
 );
 
-/* صفحهٔ ورود/ثبت‌نام FilmFolio — نسخهٔ نمایشی (بدون سرور)
-   شامل: ورود با نام کاربری و رمز، ثبت‌نام، بازیابی رمز فراموش‌شده و ورود با گوگل (شبیه‌سازی OAuth) */
-export default function AuthScreen({ onAuth }: { onAuth: (u: AppUser) => void }) {
+/* صفحهٔ ورود/ثبت‌نام FilmFolio — احراز هویت واقعی با Supabase Auth
+   ورود با «ایمیل یا نام کاربری» + رمز، ثبت‌نام با ایمیل، بازیابی رمز با ایمیل واقعی
+   و ورود با گوگل (OAuth واقعی — باید در پنل Supabase فعال شده باشد) */
+export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
   const [tab, setTab] = useState<Tab>("login");
-  const [name, setName] = useState("");
+  const [name, setName] = useState(""); // ورود: ایمیل یا نام کاربری · ثبت‌نام: نام نمایشی
+  const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [pass2, setPass2] = useState("");
   const [err, setErr] = useState("");
   const [ok, setOk] = useState("");
-
-  /* مودال شبیه‌سازی ورود با گوگل */
-  const [googleOpen, setGoogleOpen] = useState(false);
-  const [gEmail, setGEmail] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const inputCls =
     "w-full rounded-xl border border-line bg-panel px-4 py-3 text-[14px] outline-none placeholder:text-faint focus:border-accent";
@@ -37,117 +43,113 @@ export default function AuthScreen({ onAuth }: { onAuth: (u: AppUser) => void })
     setOk("");
   };
 
-  const submit = (e?: React.FormEvent) => {
+  /* بعد از ورود موفق: لایهٔ داده را از دیتابیس تازه کن و پروفایل را بگیر */
+  const finishAuth = async (action: string) => {
+    await bootApp(); // پروفایل من را هم داخلش می‌سازد (self-heal)
+    const me = dbState().me;
+    if (!me) {
+      setErr("ورود انجام شد اما پروفایل ساخته نشد — دوباره امتحان کن");
+      return;
+    }
+    logActivity(action, me.id, me.name);
+    onAuth();
+  };
+
+  const submit = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    const n = name.trim();
     setErr("");
     setOk("");
-    if (tab === "forgot") {
-      const u = loadUsers().find((x) => x.name.toLowerCase() === n.toLowerCase());
-      if (!u) {
+    const n = name.trim();
+    setBusy(true);
+    try {
+      if (tab === "forgot") {
+        if (!n) {
+          setErr("ایمیل یا نام کاربری‌ات را بنویس");
+          return;
+        }
+        const mail = n.includes("@") ? n.trim().toLowerCase() : await emailByUsername(n);
+        if (!mail) {
+          setErr("کاربری با این نام/ایمیل پیدا نشد");
+          return;
+        }
+        const res = await authResetEmail(mail);
+        if (!res.ok) {
+          setErr(res.err ?? "ارسال لینک ممکن نشد");
+          return;
+        }
+        setOk(`لینک بازیابی رمز به ${mail} رفت — از داخل همان ایمیل رمز جدید بگذار.`);
+        return;
+      }
+
+      if (tab === "signup") {
+        if (n.length < 2) {
+          setErr("نام نمایشی حداقل ۲ حرف باشد");
+          return;
+        }
+        if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+          setErr("ایمیل معتبر نیست");
+          return;
+        }
+        if (pass.length < 6) {
+          setErr("رمز عبور حداقل ۶ کاراکتر باشد");
+          return;
+        }
+        if (pass2 !== pass) {
+          setErr("تکرار رمز با رمز عبور یکی نیست");
+          return;
+        }
+        // نام نمایشی تکراری؟
+        const taken = await emailByUsername(n);
+        if (taken) {
+          setErr("این نام قبلاً ثبت شده — نام دیگری انتخاب کن");
+          return;
+        }
+        const res = await authSignUp(n, email.trim().toLowerCase(), pass);
+        if (!res.ok) {
+          setErr(res.err ?? "ثبت‌نام انجام نشد");
+          return;
+        }
+        if (res.needConfirm) {
+          setOk("حساب ساخته شد ✔ یک ایمیل تأیید برایت رفت — بعد از تأیید وارد شو.");
+          setPass("");
+          setPass2("");
+          return;
+        }
+        await finishAuth("signup");
+        return;
+      }
+
+      /* ورود — با ایمیل یا نام کاربری */
+      if (!n || !pass) {
+        setErr("ایمیل/نام کاربری و رمز عبور را وارد کن");
+        return;
+      }
+      const mail = n.includes("@") ? n.trim().toLowerCase() : await emailByUsername(n);
+      if (!mail) {
         setErr("کاربری با این نام پیدا نشد");
         return;
       }
-      if (u.provider === "google") {
-        setErr("این اکانت با گوگل ساخته شده — از دکمهٔ «ورود با گوگل» استفاده کن");
+      const res = await authSignIn(mail, pass);
+      if (!res.ok) {
+        setErr(res.err ?? "ورود انجام نشد");
         return;
       }
-      if (pass.length < 4) {
-        setErr("رمز جدید حداقل ۴ کاراکتر باشد");
-        return;
-      }
-      if (pass2 !== pass) {
-        setErr("تکرار رمز با رمز جدید یکی نیست");
-        return;
-      }
-      const users = loadUsers().map((x) => (x.id === u.id ? { ...x, pass } : x));
-      saveUsers(users);
-      logActivity("reset-password", u.id, u.name);
-      setOk("رمز عوض شد ✔ حالا وارد شو");
-      setPass("");
-      setPass2("");
-      setTab("login");
-      return;
-    }
-    if (n.length < 2) {
-      setErr("نام کاربری حداقل ۲ حرف باشد");
-      return;
-    }
-    if (pass.length < 4) {
-      setErr("رمز عبور حداقل ۴ کاراکتر باشد");
-      return;
-    }
-    const users = loadUsers();
-    if (tab === "signup") {
-      if (users.some((u) => u.name.toLowerCase() === n.toLowerCase())) {
-        setErr("این نام قبلاً ثبت شده — وارد شو یا نام دیگری انتخاب کن");
-        return;
-      }
-      const u: AppUser = {
-        id: "usr-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        name: n,
-        pass,
-        provider: "local",
-        email: null,
-        role: "user",
-        createdAt: Date.now(),
-      };
-      saveUsers([...users, u]);
-      logActivity("signup", u.id, n);
-      onAuth(u);
-    } else {
-      const u = users.find((x) => x.name.toLowerCase() === n.toLowerCase());
-      if (!u) {
-        setErr("کاربری با این نام پیدا نشد");
-        return;
-      }
-      if (u.provider === "google") {
-        setErr("این اکانت با گوگل ساخته شده — از دکمهٔ «ورود با گوگل» استفاده کن");
-        return;
-      }
-      if (u.pass !== pass) {
-        setErr("رمز عبور درست نیست — فراموشش کردی؟ از «بازیابی رمز» استفاده کن");
-        return;
-      }
-      logActivity("login", u.id, n);
-      onAuth(u);
+      await finishAuth("login");
+    } finally {
+      setBusy(false);
     }
   };
 
-  /* ورود با گوگل — شبیه‌سازی انتخاب‌گر گوگل (نسخهٔ واقعی: OAuth) */
-  const googleSubmit = () => {
-    const email = gEmail.trim().toLowerCase();
+  const googleSubmit = async () => {
     setErr("");
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
-      setErr("ایمیل معتبر نیست");
-      return;
+    setBusy(true);
+    try {
+      const res = await authGoogle();
+      if (!res.ok) setErr(res.err ?? "ورود با گوگل ممکن نشد");
+      // اگر اوکی بود مرورگر به صفحهٔ گوگل می‌رود و برگشتش با onAuthStateChange مدیریت می‌شود
+    } finally {
+      setBusy(false);
     }
-    const users = loadUsers();
-    const existing = users.find((u) => u.provider === "google" && u.email === email);
-    if (existing) {
-      logActivity("google-login", existing.id, existing.name, email);
-      setGoogleOpen(false);
-      onAuth(existing);
-      return;
-    }
-    const name = email.split("@")[0].slice(0, 24) || "کاربر گوگل";
-    if (users.some((u) => u.name.toLowerCase() === name.toLowerCase())) {
-      setErr(`نام کاربری «${name}» قبلاً گرفته شده — با ایمیل دیگری ادامه بده`);
-      return;
-    }
-    const u: AppUser = {
-      id: "usr-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      name,
-      pass: "",
-      provider: "google",
-      email,
-      role: "user",
-      createdAt: Date.now(),
-    };
-    saveUsers([...users, u]);
-    logActivity("google-login", u.id, name, email);
-    setGoogleOpen(false);
-    onAuth(u);
   };
 
   return (
@@ -192,56 +194,53 @@ export default function AuthScreen({ onAuth }: { onAuth: (u: AppUser) => void })
           <div className="mb-5">
             <div className="text-[15px] font-bold text-ink">بازیابی رمز عبور</div>
             <p className="mt-1 text-[12.5px] leading-6 text-faint">
-              نام کاربری‌ات را بزن و یک رمز جدید بگذار. (در نسخهٔ واقعی لینک بازیابی به ایمیل‌تان ارسال می‌شود؛
-              اینجا شبیه‌سازی شده است.)
+              ایمیل یا نام کاربری‌ات را بزن — لینک بازیابی رمز به ایمیلت ارسال می‌شود.
             </p>
           </div>
         )}
 
         <form onSubmit={submit} className="flex flex-col gap-3">
           <label className="block text-[12.5px] text-mute">
-            نام کاربری
+            {tab === "signup" ? "نام نمایشی" : "ایمیل یا نام کاربری"}
             <input
-              dir="auto"
+              dir={tab === "signup" ? "auto" : "ltr"}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={tab === "signup" ? "مثلاً علی" : "نامی که با آن ثبت‌نام کردی"}
-              maxLength={30}
+              placeholder={tab === "signup" ? "مثلاً علی" : tab === "forgot" ? "you@gmail.com" : "you@gmail.com یا علی"}
+              maxLength={60}
               className={`mt-1 ${inputCls}`}
             />
           </label>
 
-          {tab !== "signup" && (
+          {tab === "signup" && (
             <label className="block text-[12.5px] text-mute">
-              {tab === "forgot" ? "رمز جدید" : "رمز عبور"}
+              ایمیل
               <input
                 dir="ltr"
-                type="password"
-                value={pass}
-                onChange={(e) => setPass(e.target.value)}
-                placeholder={tab === "forgot" ? "رمز تازه‌ات" : "****"}
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@gmail.com"
                 className={`mt-1 ${inputCls}`}
               />
             </label>
           )}
+
+          <label className="block text-[12.5px] text-mute">
+            {tab === "forgot" ? "رمز جدید" : "رمز عبور"}
+            <input
+              dir="ltr"
+              type="password"
+              value={pass}
+              onChange={(e) => setPass(e.target.value)}
+              placeholder={tab === "forgot" ? "رمز تازه‌ات" : "****"}
+              className={`mt-1 ${inputCls}`}
+            />
+          </label>
 
           {tab === "signup" && (
             <label className="block text-[12.5px] text-mute">
-              رمز عبور
-              <input
-                dir="ltr"
-                type="password"
-                value={pass}
-                onChange={(e) => setPass(e.target.value)}
-                placeholder="****"
-                className={`mt-1 ${inputCls}`}
-              />
-            </label>
-          )}
-
-          {tab !== "login" && (
-            <label className="block text-[12.5px] text-mute">
-              {tab === "forgot" ? "تکرار رمز جدید" : "تکرار رمز عبور"}
+              تکرار رمز عبور
               <input
                 dir="ltr"
                 type="password"
@@ -259,16 +258,23 @@ export default function AuthScreen({ onAuth }: { onAuth: (u: AppUser) => void })
             </p>
           )}
           {ok && (
-            <p className="rounded-xl border border-[#34d39955] bg-[#34d39914] px-3.5 py-2.5 text-[12.5px] text-[#5eead4]">
+            <p className="rounded-xl border border-[#34d39955] bg-[#34d39914] px-3.5 py-2.5 text-[12.5px] leading-6 text-[#5eead4]">
               {ok}
             </p>
           )}
 
           <button
             type="submit"
-            className="mt-1 rounded-xl bg-accent px-5 py-3 text-[14px] font-bold text-accent-ink transition hover:brightness-110"
+            disabled={busy}
+            className="mt-1 rounded-xl bg-accent px-5 py-3 text-[14px] font-bold text-accent-ink transition hover:brightness-110 disabled:opacity-60"
           >
-            {tab === "login" ? "ورود به FilmFolio" : tab === "signup" ? "ساخت پروفایل جدید" : "ثبت رمز جدید"}
+            {busy
+              ? "لطفاً صبر کن…"
+              : tab === "login"
+                ? "ورود به FilmFolio"
+                : tab === "signup"
+                  ? "ساخت پروفایل جدید"
+                  : "ارسال لینک بازیابی"}
           </button>
         </form>
 
@@ -282,12 +288,9 @@ export default function AuthScreen({ onAuth }: { onAuth: (u: AppUser) => void })
             </div>
             <button
               type="button"
-              onClick={() => {
-                setGEmail("");
-                setErr("");
-                setGoogleOpen(true);
-              }}
-              className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-line bg-card px-5 py-3 text-[13.5px] font-bold text-ink transition hover:border-[#39415a]"
+              onClick={googleSubmit}
+              disabled={busy}
+              className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-line bg-card px-5 py-3 text-[13.5px] font-bold text-ink transition hover:border-[#39415a] disabled:opacity-60"
             >
               {GOOGLE_LOGO}
               ورود با گوگل
@@ -314,8 +317,8 @@ export default function AuthScreen({ onAuth }: { onAuth: (u: AppUser) => void })
         )}
 
         <p className="mt-4 text-center text-[11.5px] leading-6 text-faint">
-          نسخهٔ نمایشی: کاربران و لیست‌ها فقط در حافظهٔ همین مرورگر ساخته و ذخیره می‌شوند؛
-          «ورود با گوگل» هم شبیه‌سازی‌شده است (در نسخهٔ واقعی OAuth گوگل لازم است).
+          اکانت‌ها و لیست‌ها در دیتابیس امن ذخیره می‌شوند و از هر دستگاهی در دسترس‌اند؛
+          رمزها رمزنگاری‌شده نگهداری می‌شوند.
         </p>
       </div>
 
@@ -326,60 +329,6 @@ export default function AuthScreen({ onAuth }: { onAuth: (u: AppUser) => void })
         <span className="rounded-xl border border-line bg-panel px-2 py-3">🎧 نظر صوتی</span>
         <span className="rounded-xl border border-line bg-panel px-2 py-3">🔗 اشتراک لیست</span>
       </div>
-
-      {/* مودال شبیه‌سازی ورود با گوگل */}
-      {googleOpen && (
-        <>
-          <div
-            className="fixed inset-0 z-40 bg-[rgba(5,7,12,0.7)] backdrop-blur-[2px]"
-            onClick={() => setGoogleOpen(false)}
-          />
-          <dialog
-            open
-            className="fixed inset-0 z-50 m-auto h-fit w-[min(92vw,400px)] rounded-2xl border border-line bg-panel p-6 text-ink"
-          >
-            <div className="flex items-center justify-center gap-2.5 text-[18px] font-extrabold" dir="ltr">
-              {GOOGLE_LOGO}
-              <span className="text-ink">Sign in with Google</span>
-            </div>
-            <p className="mt-3 text-center text-[12px] leading-6 text-faint">
-              شبیه‌سازی صفحهٔ گوگل — ایمیل گوگل‌ات را وارد کن تا با آن اکانت ساخته/وارد شوی.
-            </p>
-            <label className="mt-4 block text-[12.5px] text-mute">
-              ایمیل گوگل
-              <input
-                dir="ltr"
-                type="email"
-                value={gEmail}
-                onChange={(e) => setGEmail(e.target.value)}
-                placeholder="you@gmail.com"
-                className="mt-1 w-full rounded-xl border border-line bg-card px-4 py-3 text-[14px] outline-none placeholder:text-faint focus:border-accent"
-              />
-            </label>
-            {err && (
-              <p className="mt-2.5 rounded-xl border border-[#f8717155] bg-[#f8717114] px-3.5 py-2.5 text-[12.5px] text-[#f8a1a1]">
-                {err}
-              </p>
-            )}
-            <div className="mt-4 flex justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setGoogleOpen(false)}
-                className="rounded-xl border border-line px-4 py-2.5 text-[13px] text-mute hover:border-[#39415a]"
-              >
-                انصراف
-              </button>
-              <button
-                type="button"
-                onClick={googleSubmit}
-                className="rounded-xl bg-accent px-5 py-2.5 text-[13px] font-bold text-accent-ink"
-              >
-                ادامه
-              </button>
-            </div>
-          </dialog>
-        </>
-      )}
     </div>
   );
 }

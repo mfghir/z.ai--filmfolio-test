@@ -1,0 +1,274 @@
+"use client";
+
+import { createClient } from "@supabase/supabase-js";
+import type { Store } from "./types";
+
+/* ============================================================================
+   لایهٔ دیتابیس FilmFolio — Supabase (Postgres + Auth)
+   منبع حقیقت داده‌ها این‌جاست؛ lib/storage.ts یک کِش همگام روی این لایه است.
+   کلیدهای محیطی هنگام build داخل خروجی استاتیک تزریق می‌شوند.
+   ============================================================================ */
+
+const SUPA_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const SUPA_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+
+export const envMissing = !SUPA_URL || !SUPA_KEY;
+
+export const supabase = createClient(
+  SUPA_URL || "https://placeholder.supabase.co",
+  SUPA_KEY || "public-anon-key"
+);
+
+/* ---------- ردیف‌های دیتابیس ---------- */
+export type ProfileRow = {
+  id: string;
+  username: string;
+  email: string | null;
+  role: "user" | "admin";
+  provider: string;
+  created_at: string;
+};
+type UserDataRow = { uid: string; store: Store };
+type AvatarRow = { uid: string; image_url: string | null };
+type FollowRow = { follower: string; followee: string };
+type ActivityRow = {
+  id: number;
+  uid: string | null;
+  actor_name: string | null;
+  action: string;
+  detail: string | null;
+  created_at: string;
+};
+
+/* نتیجهٔ boot: جداول ساخته نشده‌اند یا اتصال برقرار نشد */
+export type BootResult = { ok: boolean; setupMissing: boolean; offline: boolean };
+
+export type FetchAllData = BootResult & {
+  profiles: ProfileRow[];
+  stores: UserDataRow[];
+  avatars: AvatarRow[];
+  follows: FollowRow[];
+  activity: ActivityRow[];
+};
+
+const emptyData = (): Omit<FetchAllData, keyof BootResult> => ({
+  profiles: [],
+  stores: [],
+  avatars: [],
+  follows: [],
+  activity: [],
+});
+
+const isMissingTable = (msg?: string) =>
+  !!msg && (msg.includes("PGRST205") || msg.includes("Could not find the table"));
+
+/* خواندن همهٔ داده‌های عمومی + پروفایل من — در شروع برنامه و بعد از هر ورود */
+export async function fetchAll(): Promise<FetchAllData> {
+  if (envMissing) return { ok: false, setupMissing: true, offline: false, ...emptyData() };
+  try {
+    const [profiles, stores, avatars, follows, activity] = await Promise.all([
+      supabase.from("profiles").select("*").order("created_at", { ascending: true }),
+      supabase.from("user_data").select("uid,store"),
+      supabase.from("avatars").select("uid,image_url"),
+      supabase.from("follows").select("follower,followee"),
+      supabase.from("activity").select("*").order("created_at", { ascending: false }).limit(300),
+    ]);
+    const firstErr = profiles.error ?? stores.error ?? avatars.error ?? follows.error ?? activity.error;
+    if (isMissingTable(firstErr?.message))
+      return { ok: false, setupMissing: true, offline: false, ...emptyData() };
+    if (firstErr) return { ok: false, setupMissing: false, offline: true, ...emptyData() };
+    return {
+      ok: true,
+      setupMissing: false,
+      offline: false,
+      profiles: (profiles.data ?? []) as ProfileRow[],
+      stores: (stores.data ?? []) as UserDataRow[],
+      avatars: (avatars.data ?? []) as AvatarRow[],
+      follows: (follows.data ?? []) as FollowRow[],
+      activity: (activity.data ?? []) as ActivityRow[],
+    };
+  } catch {
+    return { ok: false, setupMissing: false, offline: true, ...emptyData() };
+  }
+}
+
+/* ---------- پروفایل من (self-heal: اگر ردیف پروفایل نبود می‌سازد) ---------- */
+export async function ensureProfile(): Promise<ProfileRow | null> {
+  const { data: auth } = await supabase.auth.getUser();
+  const u = auth?.user;
+  if (!u) return null;
+  const { data: existing } = await supabase.from("profiles").select("*").eq("id", u.id).maybeSingle();
+  if (existing) return existing as ProfileRow;
+  // ثبت‌نام‌های قبل از اجرای تریگر — پروفایل را همین‌جا می‌سازیم؛ اولین پروفایل کل سایت = ادمین
+  const { count } = await supabase.from("profiles").select("*", { count: "exact", head: true });
+  const base = (u.user_metadata?.username as string) || (u.email ?? "user").split("@")[0];
+  let username = base.slice(0, 30) || "user";
+  for (let i = 2; i < 50; i++) {
+    const dup = await supabase.from("profiles").select("id").ilike("username", username).maybeSingle();
+    if (!dup.data) break;
+    username = `${base.slice(0, 26)}-${i}`;
+  }
+  const provider = (u.app_metadata?.provider as string) === "google" ? "google" : "email";
+  const { data: created, error } = await supabase
+    .from("profiles")
+    .insert({
+      id: u.id,
+      username,
+      email: u.email ?? null,
+      role: (count ?? 0) === 0 ? "admin" : "user",
+      provider,
+    })
+    .select("*")
+    .single();
+  if (error) {
+    console.warn("ensureProfile:", error.message);
+    return null;
+  }
+  return created as ProfileRow;
+}
+
+/* ---------- اعمال کوچک روی دیتابیس (کِش در storage.ts را به‌روز نگه می‌دارند) ---------- */
+
+export async function saveStoreRow(uid: string, store: Store) {
+  const { error } = await supabase
+    .from("user_data")
+    .upsert({ uid, store, updated_at: new Date().toISOString() }, { onConflict: "uid" });
+  if (error) console.warn("saveStore:", error.message);
+}
+
+export async function setAvatarRow(uid: string, dataUrl: string) {
+  const { error } = await supabase.from("avatars").upsert({ uid, image_url: dataUrl }, { onConflict: "uid" });
+  if (error) console.warn("setAvatar:", error.message);
+}
+
+export async function clearAvatarRow(uid: string) {
+  const { error } = await supabase.from("avatars").delete().eq("uid", uid);
+  if (error) console.warn("clearAvatar:", error.message);
+}
+
+export async function insertFollowRow(follower: string, followee: string) {
+  const { error } = await supabase.from("follows").insert({ follower, followee });
+  if (error && error.code !== "23505") console.warn("follow:", error.message); // تکراری = بی‌اهمیت
+}
+
+export async function deleteFollowRow(follower: string, followee: string) {
+  const { error } = await supabase.from("follows").delete().eq("follower", follower).eq("followee", followee);
+  if (error) console.warn("unfollow:", error.message);
+}
+
+export async function insertActivityRow(e: { uid: string | null; actor_name: string; action: string; detail?: string }) {
+  const { error } = await supabase.from("activity").insert({
+    uid: e.uid,
+    actor_name: e.actor_name,
+    action: e.action,
+    detail: e.detail ?? null,
+  });
+  if (error) console.warn("activity:", error.message);
+}
+
+/* حذف پروفایل (خود کاربر یا ادمین) — cascade داده‌ها و فالوها را هم پاک می‌کند */
+export async function deleteProfileRow(uid: string): Promise<boolean> {
+  const { error } = await supabase.from("profiles").delete().eq("id", uid);
+  if (error) {
+    console.warn("deleteProfile:", error.message);
+    return false;
+  }
+  return true;
+}
+
+export async function renameProfileRow(uid: string, username: string): Promise<boolean> {
+  const { error } = await supabase.from("profiles").update({ username }).eq("id", uid);
+  if (error) {
+    console.warn("rename:", error.message);
+    return false;
+  }
+  return true;
+}
+
+/* ایمیل از روی نام کاربری — برای ورود/بازیابی رمز فقط با نام کاربری */
+export async function emailByUsername(username: string): Promise<string | null> {
+  const { data } = await supabase
+    .from("profiles")
+    .select("email")
+    .ilike("username", username)
+    .limit(1)
+    .maybeSingle();
+  return (data as { email: string | null } | null)?.email ?? null;
+}
+
+/* ---------- احراز هویت ---------- */
+
+export type AuthOutcome = { ok: boolean; err?: string; needConfirm?: boolean };
+
+export async function authSignUp(username: string, email: string, password: string): Promise<AuthOutcome> {
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { username } },
+  });
+  if (error) return { ok: false, err: faAuthError(error.message) };
+  if (!data.session) return { ok: true, needConfirm: true }; // تأیید ایمیل روشن است
+  return { ok: true };
+}
+
+export async function authSignIn(email: string, password: string): Promise<AuthOutcome> {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return { ok: false, err: faAuthError(error.message) };
+  return { ok: true };
+}
+
+export async function authGoogle(): Promise<AuthOutcome> {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: window.location.origin + window.location.pathname },
+  });
+  if (error) {
+    const m = error.message.toLowerCase();
+    if (m.includes("provider") || m.includes("not enabled") || m.includes("unsupported"))
+      return { ok: false, err: "ورود با گوگل هنوز فعال نشده — در پنل Supabase: Authentication → Providers → Google را فعال کن" };
+    return { ok: false, err: faAuthError(error.message) };
+  }
+  return { ok: true }; // مرورگر به صفحهٔ گوگل می‌رود
+}
+
+export async function authResetEmail(email: string): Promise<AuthOutcome> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname,
+  });
+  if (error) return { ok: false, err: faAuthError(error.message) };
+  return { ok: true };
+}
+
+/* تغییر رمز: اول تأیید رمز فعلی (اگر اکانت رمز دارد)، بعد به‌روزرسانی */
+export async function authChangePassword(
+  email: string,
+  current: string | null,
+  next: string
+): Promise<AuthOutcome> {
+  if (current) {
+    const { error } = await supabase.auth.signInWithPassword({ email, password: current });
+    if (error) return { ok: false, err: "رمز فعلی درست نیست" };
+  }
+  const { error } = await supabase.auth.updateUser({ password: next });
+  if (error) return { ok: false, err: faAuthError(error.message) };
+  return { ok: true };
+}
+
+export async function authSignOut() {
+  await supabase.auth.signOut();
+}
+
+/* پیام‌های خطای auth به فارسی */
+function faAuthError(msg: string): string {
+  const m = msg.toLowerCase();
+  if (m.includes("invalid login")) return "ایمیل یا رمز عبور درست نیست";
+  if (m.includes("user already registered") || m.includes("already been registered"))
+    return "این ایمیل قبلاً ثبت شده — وارد شو";
+  if (m.includes("email address") && m.includes("invalid")) return "ایمیل معتبر نیست";
+  if (m.includes("password") && (m.includes("short") || m.includes("at least") || m.includes("6 char")))
+    return "رمز عبور حداقل ۶ کاراکتر باشد";
+  if (m.includes("rate limit")) return "چند تلاش پشت‌سرهم — کمی صبر کن و دوباره امتحان کن";
+  if (m.includes("signup requires") || m.includes("confirmation")) return "ثبت‌نام نیاز به تأیید ایمیل دارد";
+  if (m.includes("failed to fetch") || m.includes("network")) return "اتصال به سرور برقرار نشد — اینترنت را چک کن";
+  return "خطا در ارتباط با سرور: " + msg;
+}

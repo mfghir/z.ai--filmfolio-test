@@ -10,7 +10,6 @@ import {
   loadUsers,
   logActivity,
   userStats,
-  ADMIN_ID,
   type AppUser,
 } from "@/lib/storage";
 
@@ -30,7 +29,7 @@ export default function AdminUsers({ me, onOpenProfile }: { me: AppUser; onOpenP
   }, [users, tick]);
 
   const handleDelete = (u: AppUser) => {
-    if (u.id === ADMIN_ID) return;
+    if (u.id === me.id) return; // ادمین خودش را از این‌جا حذف نمی‌کند (از تنظیمات، حذف اکانت)
     if (!confirm(`کاربر «${u.name}» و کل لیستش حذف شود؟ این کار برگشت‌پذیر نیست.`)) return;
     deleteUser(u.id);
     logActivity("user-deleted", null, me.name, u.name);
@@ -100,7 +99,7 @@ export default function AdminUsers({ me, onOpenProfile }: { me: AppUser; onOpenP
                   </button>
                 </td>
                 <td className="px-3.5 py-3 text-center">
-                  {u.id === ADMIN_ID ? (
+                  {u.role === "admin" ? (
                     <span className="text-faint">—</span>
                   ) : (
                     <button

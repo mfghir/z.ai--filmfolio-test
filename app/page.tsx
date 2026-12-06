@@ -13,15 +13,8 @@ import Landing from "@/components/Landing";
 import Settings from "@/components/Settings";
 import UserDash from "@/components/UserDash";
 import Watchlist from "@/components/Watchlist";
-import {
-  clearSession,
-  ensureAdmin,
-  loadSession,
-  loadUsers,
-  logActivity,
-  saveSession,
-  type AppUser,
-} from "@/lib/storage";
+import { authSignOut, supabase } from "@/lib/db";
+import { bootApp, dbState, loadUsers, logActivity, onData, type AppUser } from "@/lib/storage";
 
 type View =
   | { kind: "home" } // لندینگ عمومی
@@ -63,9 +56,12 @@ const hashOf = (v: View) => {
 };
 
 export default function FilmFolio() {
-  const [ready, setReady] = useState(false);
+  const [booted, setBooted] = useState(false);
+  const [setupMissing, setSetupMissing] = useState(false);
+  const [offline, setOffline] = useState(false);
   const [session, setSession] = useState<AppUser | null>(null);
   const [view, setView] = useState<View>({ kind: "home" });
+  const [, setTick] = useState(0);
 
   const navigate = useCallback((v: View) => {
     setView(v);
@@ -80,51 +76,92 @@ export default function FilmFolio() {
   }, []);
 
   useEffect(() => {
-    ensureAdmin(); // حساب ادمین پیش‌فرض همیشه هست
-    const uid = loadSession();
-    const u = uid ? loadUsers().find((x) => x.id === uid) ?? null : null;
-    setSession(u);
-    const h = parseHash();
-    let v: View = h;
-    if (u && h.kind === "auth") v = { kind: "dash" }; // لاگین است → داشبورد خودش
-    if (!u && h.kind === "admin-login") v = { kind: "admin-login" }; // مهمان → ورود ادمین
-    setView(v);
-    setReady(true);
-    const onHash = () => setView(parseHash());
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
-  }, []);
+    let unsubAuth: (() => void) | undefined;
+    let unsubData: (() => void) | undefined;
+    let alive = true;
+
+    /* هر نوشتن در کِش → یک رندر تازه */
+    unsubData = onData(() => setTick((t) => t + 1));
+
+    void (async () => {
+      const res = await bootApp(); // خواندن همهٔ داده‌ها از Supabase + پروفایل من
+      if (!alive) return;
+      if (!res.ok) {
+        setSetupMissing(res.setupMissing);
+        setOffline(res.offline);
+      }
+      setSession(dbState().me);
+      const h = parseHash();
+      const me = dbState().me;
+      let v: View = h;
+      if (me && h.kind === "auth") v = { kind: me.role === "admin" ? "site" : "dash" }; // لاگین است → پنل خودش
+      setView(v);
+      setBooted(true);
+
+      // برگشت از ورود با گوگل و تغییر نشست در تب‌های دیگر
+      const { data } = supabase.auth.onAuthStateChange((ev) => {
+        if (ev === "SIGNED_IN") {
+          void (async () => {
+            await bootApp();
+            const next = dbState().me;
+            if (!next || !alive) return;
+            setSession(next);
+            setSetupMissing(false);
+            setOffline(false);
+            navigate(next.role === "admin" ? { kind: "site" } : { kind: "dash" });
+          })();
+        }
+        if (ev === "SIGNED_OUT" && alive) {
+          setSession(null);
+          navigate({ kind: "home" });
+        }
+      });
+      unsubAuth = () => data.subscription.unsubscribe();
+
+      const onHash = () => setView(parseHash());
+      window.addEventListener("hashchange", onHash);
+      return () => window.removeEventListener("hashchange", onHash);
+    })();
+
+    return () => {
+      alive = false;
+      unsubData?.();
+      unsubAuth?.();
+    };
+  }, [navigate]);
 
   const handleLogout = useCallback(() => {
-    const uid = loadSession();
-    const name = uid ? loadUsers().find((x) => x.id === uid)?.name ?? "" : "";
-    if (uid) logActivity("logout", uid, name);
-    clearSession();
+    const me = dbState().me;
+    if (me) logActivity("logout", me.id, me.name);
+    void authSignOut(); // رویداد SIGNED_OUT هم.session را پاک و خانه را نشان می‌دهد
     setSession(null);
     navigate({ kind: "home" });
   }, [navigate]);
 
-  const handleAuth = useCallback(
-    (u: AppUser) => {
-      saveSession(u.id);
-      setSession(u);
-      navigate(u.role === "admin" ? { kind: "site" } : { kind: "dash" });
-    },
-    [navigate]
-  );
+  /* بعد از ورود موفق در AuthScreen — نشست از کِش می‌آید */
+  const handleAuth = useCallback(() => {
+    const me = dbState().me;
+    if (!me) return;
+    setSession(me);
+    navigate(me.role === "admin" ? { kind: "site" } : { kind: "dash" });
+  }, [navigate]);
 
   const openProfile = (uid: string) => navigate({ kind: "profile", uid });
   const goHome = () => navigate({ kind: "home" });
   const goAuth = () => navigate({ kind: "auth" });
 
-  if (!ready) return <div className="min-h-dvh" />; // جلوگیری از ناهماهنگی SSR
+  /* لودینگ اولیه */
+  if (!booted) return <Splash />;
+
+  /* دیتابیس آماده نیست — راهنمای راه‌اندازی */
+  if (setupMissing || offline) return <SetupNotice offline={offline} />;
 
   /* ---------- صفحات عمومی ---------- */
   if (view.kind === "auth") return <AuthScreen onAuth={handleAuth} />;
 
   if (view.kind === "admin-login") {
-    if (session?.role === "admin") return <AdminShell me={session} kind="site" session={session} onLogout={handleLogout} nav={nav} openProfile={openProfile} goHome={goHome} />;
-    return <AdminLogin onAuth={handleAuth} onHome={goHome} onUserLogin={goAuth} />;
+    if (session?.role === "admin") return <AdminShell me={session} kind="site" onLogout={handleLogout} nav={nav} openProfile={openProfile} goHome={goHome} />;
+    return <AdminLogin onHome={goHome} onUserLogin={goAuth} />;
   }
 
   if (view.kind === "profile") {
@@ -148,11 +185,11 @@ export default function FilmFolio() {
   /* ---------- صفحات ادمین (ساید‌بار کامل: بخش کاربر + بخش ادمین) ---------- */
   if (ADMIN_KINDS.includes(view.kind)) {
     if (session?.role === "admin") {
-      return <AdminShell me={session} kind={view.kind} session={session} onLogout={handleLogout} nav={nav} openProfile={openProfile} goHome={goHome} />;
+      return <AdminShell me={session} kind={view.kind} onLogout={handleLogout} nav={nav} openProfile={openProfile} goHome={goHome} />;
     }
-    // کاربر عادی → حساب خودش؛ مهمان → ورود ادمین
+    // کاربر عادی → حساب خودش؛ مهمان → راهنمای ادمین
     if (session) return <UserShell me={session} kind="dash" onLogout={handleLogout} nav={nav} openProfile={openProfile} goHome={goHome} />;
-    return <AdminLogin onAuth={handleAuth} onHome={goHome} onUserLogin={goAuth} />;
+    return <AdminLogin onHome={goHome} onUserLogin={goAuth} />;
   }
 
   /* ---------- صفحات کاربر (ساید‌بار) ---------- */
@@ -162,6 +199,61 @@ export default function FilmFolio() {
   }
 
   return <LandingView me={session} onOpen={openProfile} onLogin={goAuth} onLogout={handleLogout} nav={nav} />;
+}
+
+/* اسپلش شروع — تا خواندن داده‌ها از دیتابیس */
+function Splash() {
+  return (
+    <div className="grid min-h-dvh place-items-center">
+      <div className="text-center">
+        <div className="text-4xl">🎬</div>
+        <p className="mt-3 text-[13px] text-mute">در حال اتصال به دیتابیس…</p>
+      </div>
+    </div>
+  );
+}
+
+/* جداول Supabase ساخته نشده یا اتصال برقرار نیست */
+function SetupNotice({ offline }: { offline: boolean }) {
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 py-10 min-[480px]:px-6">
+      <div className="rounded-2xl border border-line bg-panel p-6 text-center">
+        <div className="text-4xl">{offline ? "📡" : "🛠"}</div>
+        <h1 className="mt-3 text-[clamp(1.15rem,4.5vw,1.5rem)] font-extrabold leading-relaxed">
+          {offline ? "اتصال به دیتابیس برقرار نشد" : "دیتابیس هنوز آماده نیست"}
+        </h1>
+        {offline ? (
+          <p className="mt-2.5 text-[13px] leading-7 text-mute">
+            به Supabase وصل نشدیم — اتصال اینترنت را چک کن و دوباره تلاش کن.
+          </p>
+        ) : (
+          <div className="mt-2.5 text-right">
+            <p className="text-[13px] leading-7 text-mute">
+              جداول Supabase ساخته نشده‌اند. فقط یک‌بار لازم است: فایل{" "}
+              <code dir="ltr" className="rounded bg-[#0b0e17] px-2 py-0.5 text-[12px] text-[#93c5fd]">supabase-setup.sql</code>{" "}
+              را در پنل Supabase اجرا کن:
+            </p>
+            <ol className="mt-2.5 list-decimal space-y-1.5 ps-5 text-[12.5px] leading-7 text-mute">
+              <li>
+                <span dir="ltr">supabase.com/dashboard</span> → پروژه‌ات → <b className="text-ink">SQL Editor</b>
+              </li>
+              <li>محتوای فایل را کامل Paste کن → دکمهٔ <b className="text-ink">Run</b></li>
+              <li>
+                (پیشنهادی) در <b className="text-ink">Authentication → Providers → Email</b> گزینهٔ Confirm email را خاموش کن
+              </li>
+              <li>اینجا دکمهٔ «تلاش دوباره» را بزن</li>
+            </ol>
+          </div>
+        )}
+        <button
+          onClick={() => window.location.reload()}
+          className="mt-5 rounded-xl bg-accent px-5 py-2.5 text-[13px] font-bold text-accent-ink transition hover:brightness-110"
+        >
+          تلاش دوباره
+        </button>
+      </div>
+    </div>
+  );
 }
 
 /* لندینگ عمومی — معرفی + کاربران */
@@ -228,13 +320,10 @@ function UserShell({
       {kind === "settings" && (
         <Settings
           me={me}
-          onDeleted={() => {
-            clearSession();
-            const reloadHome = () => {
-              window.location.hash = "#/";
-              window.location.reload();
-            };
-            reloadHome();
+          onDeleted={async () => {
+            await authSignOut(); // پروفایل در Settings حذف شده — نشست هم بسته شود
+            window.location.hash = "#/";
+            window.location.reload();
           }}
         />
       )}
@@ -246,7 +335,6 @@ function UserShell({
 function AdminShell({
   me,
   kind,
-  session,
   onLogout,
   nav,
   openProfile,
@@ -254,13 +342,11 @@ function AdminShell({
 }: {
   me: AppUser;
   kind: string;
-  session: AppUser | null;
   onLogout: () => void;
   nav: (h: string) => void;
   openProfile: (uid: string) => void;
   goHome: () => void;
 }) {
-  void session; // session همان me است؛ برای هم‌شکلی امضا
   return (
     <AppLayout me={me} active={kind} onNav={nav} onLogout={onLogout}>
       {kind === "site" && <AdminOverview me={me} onNav={nav} onOpenProfile={openProfile} />}
@@ -285,8 +371,8 @@ function AdminShell({
       {kind === "settings" && (
         <Settings
           me={me}
-          onDeleted={() => {
-            clearSession();
+          onDeleted={async () => {
+            await authSignOut();
             window.location.hash = "#/";
             window.location.reload();
           }}

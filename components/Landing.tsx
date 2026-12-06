@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import Avatar from "@/components/Avatar";
-import { loadUsers, userStats, followersOf, ADMIN_ID, type AppUser } from "@/lib/storage";
+import { loadUsers, userStats, followersOf, type AppUser } from "@/lib/storage";
 import { faNum } from "@/lib/constants";
 
 /* صفحهٔ اصلی FilmFolio — معرفی سایت + لیست کاربران اکانت‌دار (مهمان هم می‌بیند) */
@@ -162,7 +162,7 @@ export default function Landing({
         <div className="mt-5 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 min-[760px]:grid-cols-3">
           {cards.map(({ u, st, fol }) => {
             const isMe = me?.id === u.id;
-            const isAdmin = u.id === ADMIN_ID;
+            const isAdmin = u.role === "admin";
             return (
               <button
                 key={u.id}

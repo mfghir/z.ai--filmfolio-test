@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { faNum } from "@/lib/constants";
-import { activityFa, followersOf, loadActivity, loadUsers, userStats, ADMIN_ID, type AppUser } from "@/lib/storage";
+import { activityFa, followersOf, loadActivity, loadUsers, userStats, type AppUser } from "@/lib/storage";
 
 /* نمای کلی سایت — آمار کل + جدیدترین کاربران و رویدادها */
 export default function AdminOverview({
@@ -87,7 +87,7 @@ export default function AdminOverview({
                   {u.role === "admin" && <span className="shrink-0 rounded-full bg-[#f6a12c1f] px-2 py-0.5 text-[10px] font-bold text-[#f6b76c]">مدیر</span>}
                 </span>
                 <span className="shrink-0 text-[11px] text-faint">
-                  {u.id === ADMIN_ID ? "—" : new Date(u.createdAt).toLocaleDateString("fa-IR")}
+                  {u.role === "admin" ? "—" : new Date(u.createdAt).toLocaleDateString("fa-IR")}
                 </span>
               </button>
             ))}

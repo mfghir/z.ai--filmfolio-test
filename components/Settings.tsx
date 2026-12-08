@@ -241,7 +241,7 @@ export default function Settings({
           <button onClick={downloadBackup} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-accent/60 hover:text-ink">
             ⬇ دانلود پشتیبان JSON
           </button>
-          <button onClick={resetList} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-[#f6a12c] hover:text-[#f6b76c]">
+          <button onClick={resetList} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-[#e54ed0] hover:text-[#f086dc]">
             ♻ بازیابی لیست به حالت اولیه
           </button>
         </div>

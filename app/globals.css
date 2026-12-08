@@ -14,33 +14,43 @@
   --font-sans: var(--font-vazirmatn), "Segoe UI", Tahoma, sans-serif;
 }
 
-/* تم دارک — پیش‌فرض */
+/* تم دارک — پالت Galaxy (پیش‌فرض) */
 :root {
-  --bg: #0e1016;
-  --panel: #161a24;
-  --card: #171c28;
-  --line: #262c3d;
-  --ink: #e9e7e0;
-  --mute: #9aa3b5;
-  --faint: #6b7488;
-  --accent: #f2b53b;
-  --accent-ink: #231a06;
-  --backdrop: rgba(5, 7, 12, 0.65);
+  --bg: #0b0618;
+  --panel: #150a2a;
+  --card: #180d2f;
+  --line: #2c1b4d;
+  --ink: #f2e7f5;
+  --mute: #b1a2c7;
+  --faint: #7d6e95;
+  --accent: #e54ed0;
+  --accent-ink: #20051a;
+  --backdrop: rgba(8, 4, 18, 0.72);
+  /* رنگ‌های لوگوی تایپوگرافیک — روی دارک */
+  --logo-film: #ffe4f2;
+  --logo-accent: #e54ed0;
+  --logo-clapper: #9f45b0;
+  --logo-hole: #0b0618;
   color-scheme: dark;
 }
 
-/* تم لایت */
+/* تم لایت — پالت Galaxy */
 html[data-theme="light"] {
-  --bg: #f3f1ea;
-  --panel: #faf8f2;
-  --card: #fdfbf6;
-  --line: #e3ded1;
-  --ink: #2b2822;
-  --mute: #5f5c52;
-  --faint: #8f8a7a;
-  --accent: #d99a1f;
-  --accent-ink: #231a06;
-  --backdrop: rgba(43, 40, 34, 0.45);
+  --bg: #fff5fa;
+  --panel: #ffe4f2;
+  --card: #fffafd;
+  --line: #f0c6e4;
+  --ink: #1d0f33;
+  --mute: #6b5a80;
+  --faint: #9b8aad;
+  --accent: #e54ed0;
+  --accent-ink: #20051a;
+  --backdrop: rgba(60, 20, 50, 0.45);
+  /* رنگ‌های لوگو — روی لایت */
+  --logo-film: #00076f;
+  --logo-accent: #e54ed0;
+  --logo-clapper: #00076f;
+  --logo-hole: #fff5fa;
   color-scheme: light;
 }
 
@@ -57,7 +67,7 @@ body {
 }
 
 ::selection {
-  background: rgba(242, 181, 59, 0.35);
+  background: rgba(229, 78, 208, 0.35);
 }
 
 dialog::backdrop {

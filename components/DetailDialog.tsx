@@ -76,7 +76,7 @@ export default function DetailDialog({
             onClick={onClose}
             aria-label="بستن"
             title="بستن (Esc)"
-            className="grid size-8 shrink-0 place-items-center rounded-lg border border-line text-mute hover:border-[#39415a] hover:text-ink"
+            className="grid size-8 shrink-0 place-items-center rounded-lg border border-line text-mute hover:border-[#453268] hover:text-ink"
           >
             {CloseIcon}
           </button>

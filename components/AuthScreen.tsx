@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Logo from "@/components/Logo";
 import {
   authSignUp,
   authSignIn,
@@ -156,13 +157,10 @@ export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col justify-center px-4 py-10 min-[480px]:px-6">
       {/* برند */}
       <header className="mb-8 text-center">
-        <div className="mb-3 flex items-center justify-center gap-2.5">
-          <span className="text-3xl">🎬</span>
-          <span className="text-[clamp(1.6rem,6vw,2.4rem)] font-extrabold tracking-wide text-ink" dir="ltr">
-            FilmFolio
-          </span>
+        <div className="mb-3 flex items-center justify-center">
+          <Logo height={52} />
         </div>
-        <h1 className="bg-gradient-to-l from-accent via-[#f6d98a] to-accent bg-clip-text text-[clamp(1.25rem,4.5vw,1.9rem)] font-extrabold leading-relaxed text-transparent">
+        <h1 className="bg-gradient-to-l from-accent via-[#f7a8e8] to-accent bg-clip-text text-[clamp(1.25rem,4.5vw,1.9rem)] font-extrabold leading-relaxed text-transparent">
           پروندهٔ فیلم‌هایی که دیدی — با نظرت، برای دوستانت
         </h1>
       </header>
@@ -290,7 +288,7 @@ export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
               type="button"
               onClick={googleSubmit}
               disabled={busy}
-              className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-line bg-card px-5 py-3 text-[13.5px] font-bold text-ink transition hover:border-[#39415a] disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-line bg-card px-5 py-3 text-[13.5px] font-bold text-ink transition hover:border-[#453268] disabled:opacity-60"
             >
               {GOOGLE_LOGO}
               ورود با گوگل

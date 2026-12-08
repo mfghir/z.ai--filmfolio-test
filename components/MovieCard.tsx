@@ -46,7 +46,7 @@ export default function MovieCard({
   return (
     <article
       onClick={() => onOpen(item)}
-      className="group flex cursor-pointer flex-col gap-2 rounded-2xl border border-line bg-card p-3 transition hover:-translate-y-0.5 hover:border-[#39415a]"
+      className="group flex cursor-pointer flex-col gap-2 rounded-2xl border border-line bg-card p-3 transition hover:-translate-y-0.5 hover:border-[#453268]"
       title="دیدن جزئیات"
     >
       <div className="relative">

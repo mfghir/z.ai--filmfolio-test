@@ -391,7 +391,7 @@ export default function Watchlist({
       small ? "px-3.5 py-2 text-[12.5px]" : "px-[18px] py-[10px] text-[13.5px]"
     }`;
   const pillOn = "border-accent bg-accent/10 text-ink";
-  const pillOff = "border-line bg-panel text-mute hover:border-[#39415a]";
+  const pillOff = "border-line bg-panel text-mute hover:border-[#453268]";
 
   return (
     <div className={embedded ? "" : "mx-auto max-w-6xl px-4 min-[480px]:px-6"}>
@@ -410,7 +410,7 @@ export default function Watchlist({
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={onHome}
-              className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[13px] text-mute transition hover:border-[#39415a] hover:text-ink"
+              className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[13px] text-mute transition hover:border-[#453268] hover:text-ink"
             >
               → خانه
             </button>
@@ -437,7 +437,7 @@ export default function Watchlist({
           </div>
         </div>
 
-        <h1 className="mt-4 bg-gradient-to-l from-accent via-[#f6d98a] to-accent bg-clip-text text-[clamp(1.5rem,5.5vw,2.6rem)] font-extrabold leading-[1.45] text-transparent">
+        <h1 className="mt-4 bg-gradient-to-l from-accent via-[#f7a8e8] to-accent bg-clip-text text-[clamp(1.5rem,5.5vw,2.6rem)] font-extrabold leading-[1.45] text-transparent">
           {isOwn ? (
             <>
               هر چیزی که دیدم،
@@ -578,10 +578,10 @@ export default function Watchlist({
           <option value="year">مرتب‌سازی: سال (جدیدترین)</option>
           <option value="added">مرتب‌سازی: ترتیب افزودن</option>
         </select>
-        <button onClick={dice} className="rounded-xl border border-line bg-panel px-4 py-2.5 text-[13px] hover:border-[#39415a]">
+        <button onClick={dice} className="rounded-xl border border-line bg-panel px-4 py-2.5 text-[13px] hover:border-[#453268]">
           🎲 شانسی
         </button>
-        <button onClick={share} className="rounded-xl border border-line bg-panel px-4 py-2.5 text-[13px] hover:border-[#39415a]">
+        <button onClick={share} className="rounded-xl border border-line bg-panel px-4 py-2.5 text-[13px] hover:border-[#453268]">
           🔗 اشتراک‌گذاری
         </button>
         {isOwn && (
@@ -702,7 +702,7 @@ export default function Watchlist({
             <button
               onClick={() => gotoPage(page - 1)}
               disabled={page === 1}
-              className="rounded-lg border border-line bg-panel px-3 py-1.5 text-[12.5px] text-mute transition hover:border-[#39415a] disabled:opacity-40"
+              className="rounded-lg border border-line bg-panel px-3 py-1.5 text-[12.5px] text-mute transition hover:border-[#453268] disabled:opacity-40"
             >
               ‹ قبلی
             </button>
@@ -717,7 +717,7 @@ export default function Watchlist({
                   className={
                     p === page
                       ? "min-w-8 rounded-lg bg-accent px-2.5 py-1.5 text-[12.5px] font-bold text-accent-ink"
-                      : "min-w-8 rounded-lg border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-mute transition hover:border-[#39415a]"
+                      : "min-w-8 rounded-lg border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-mute transition hover:border-[#453268]"
                   }
                 >
                   {faNum(p)}
@@ -727,7 +727,7 @@ export default function Watchlist({
             <button
               onClick={() => gotoPage(page + 1)}
               disabled={page === totalPages}
-              className="rounded-lg border border-line bg-panel px-3 py-1.5 text-[12.5px] text-mute transition hover:border-[#39415a] disabled:opacity-40"
+              className="rounded-lg border border-line bg-panel px-3 py-1.5 text-[12.5px] text-mute transition hover:border-[#453268] disabled:opacity-40"
             >
               بعدی ›
             </button>
@@ -742,10 +742,10 @@ export default function Watchlist({
         <details className="mt-11 rounded-2xl border border-line bg-panel px-5 py-2">
           <summary className="cursor-pointer py-3 font-bold">پشتیبان‌گیری و انتشار نظرات برای همه</summary>
           <div className="flex flex-wrap gap-2.5 pb-3 pt-1">
-            <button onClick={exportJson} className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#39415a]">
+            <button onClick={exportJson} className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#453268]">
               ⬇️ خروجی JSON
             </button>
-            <label className="cursor-pointer rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#39415a]">
+            <label className="cursor-pointer rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#453268]">
               ⬆️ ورودی JSON
               <input type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importJson(f); e.target.value = ""; }} />
             </label>
@@ -798,7 +798,7 @@ export default function Watchlist({
       {/* دیالوگ شانسی */}
       {pick && (
         <>
-          <div className="fixed inset-0 z-40 bg-[rgba(5,7,12,0.65)] backdrop-blur-[2px]" onClick={() => setPick(null)} />
+          <div className="fixed inset-0 z-40 bg-[rgba(8,4,18,0.7)] backdrop-blur-[2px]" onClick={() => setPick(null)} />
           <dialog open className="fixed inset-0 z-50 m-auto h-fit max-h-[88dvh] w-[min(92vw,420px)] overflow-y-auto rounded-2xl border border-line bg-panel p-5 text-center text-ink min-[480px]:p-6">
             <div className="text-4xl">🎲</div>
             <div className="mt-1 text-[13px] text-mute">از فهرست فعلی، این یکی را ببین:</div>
@@ -814,7 +814,7 @@ export default function Watchlist({
                   e.stopPropagation();
                   setPick(visible[Math.floor(Math.random() * visible.length)]);
                 }}
-                className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#39415a]"
+                className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#453268]"
               >
                 یکی دیگه 🎲
               </button>
@@ -827,7 +827,7 @@ export default function Watchlist({
       )}
 
       <div
-        className={`fixed bottom-5 left-1/2 z-50 max-w-[88vw] -translate-x-1/2 rounded-xl border border-[#39415a] bg-[#1d2432] px-5 py-2.5 text-center text-[13px] transition ${toast ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
+        className={`fixed bottom-5 left-1/2 z-50 max-w-[88vw] -translate-x-1/2 rounded-xl border border-[#453268] bg-[#1d2432] px-5 py-2.5 text-center text-[13px] transition ${toast ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
         role="status"
       >
         {toast}

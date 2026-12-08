@@ -37,7 +37,7 @@ export default function ConfirmModal({
   return (
     <div className="fixed inset-0 z-[90] grid place-items-center px-4">
       <div
-        className="absolute inset-0 bg-[rgba(5,7,12,0.7)] backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[rgba(8,4,18,0.72)] backdrop-blur-[2px]"
         onClick={onCancel}
       />
       <div

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
 import ConfirmModal from "@/components/ConfirmModal";
+import Logo from "@/components/Logo";
 import { faNum } from "@/lib/constants";
 import { followersOf, followingOf, type AppUser } from "@/lib/storage";
 import { getTheme, setTheme, type Theme } from "@/lib/theme";
@@ -196,11 +197,8 @@ export default function AppLayout({
       <header className="sticky top-0 z-50 border-b border-line bg-panel/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1280px] items-center gap-2 px-4 py-2.5 min-[480px]:px-6 min-[900px]:px-8">
           {/* برند */}
-          <button onClick={() => go("#/")} className="flex shrink-0 items-center gap-2">
-            <span className="text-lg">🎬</span>
-            <span className="text-[15px] font-extrabold text-ink" dir="ltr">
-              FilmFolio
-            </span>
+          <button onClick={() => go("#/")} className="flex shrink-0 items-center" aria-label="FilmFolio">
+            <Logo height={30} />
           </button>
 
           {/* همبرگر موبایل */}
@@ -251,7 +249,7 @@ export default function AppLayout({
       {drawer && (
         <>
           <div
-            className="fixed inset-0 z-[60] bg-[rgba(5,7,12,0.7)] backdrop-blur-[2px] lg:hidden"
+            className="fixed inset-0 z-[60] bg-[rgba(8,4,18,0.72)] backdrop-blur-[2px] lg:hidden"
             onClick={() => setDrawer(false)}
           />
           <aside className="fixed inset-y-0 right-0 z-[70] flex w-[280px] max-w-[86vw] flex-col overflow-y-auto border-l border-line bg-panel px-3 py-5 lg:hidden">

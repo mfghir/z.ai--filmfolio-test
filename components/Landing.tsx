@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import Avatar from "@/components/Avatar";
+import Logo from "@/components/Logo";
 import { loadUsers, userStats, followersOf, type AppUser } from "@/lib/storage";
 import { faNum } from "@/lib/constants";
 
@@ -40,12 +41,10 @@ export default function Landing({
       <header className="flex flex-wrap items-center justify-between gap-3 pt-6">
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="flex items-center gap-2.5"
+          className="flex items-center"
+          aria-label="FilmFolio"
         >
-          <span className="text-2xl">🎬</span>
-          <span className="text-[17px] font-extrabold tracking-wide text-ink" dir="ltr">
-            FilmFolio
-          </span>
+          <Logo height={34} />
         </button>
         <div className="flex flex-wrap items-center gap-2">
           {/* لینک‌های بخش‌های صفحه */}
@@ -66,7 +65,7 @@ export default function Landing({
               {me.role === "admin" && (
                 <button
                   onClick={onAdminPanel}
-                  className="rounded-xl border border-[#f6a12c55] bg-[#f6a12c14] px-3.5 py-2 text-[13px] font-bold text-[#f6b76c] transition hover:brightness-125"
+                  className="rounded-xl border border-[#e54ed055] bg-[#e54ed014] px-3.5 py-2 text-[13px] font-bold text-[#f086dc] transition hover:brightness-125"
                 >
                   🔒 پنل ادمین
                 </button>
@@ -97,7 +96,7 @@ export default function Landing({
             <>
               <button
                 onClick={onLogin}
-                className="rounded-xl border border-line bg-panel px-4 py-2 text-[13px] text-mute transition hover:border-[#39415a] hover:text-ink"
+                className="rounded-xl border border-line bg-panel px-4 py-2 text-[13px] text-mute transition hover:border-[#453268] hover:text-ink"
               >
                 ورود
               </button>
@@ -114,7 +113,7 @@ export default function Landing({
 
       {/* هیرو — معرفی FilmFolio */}
       <section className="pt-12 text-center">
-        <h1 className="bg-gradient-to-l from-accent via-[#f6d98a] to-accent bg-clip-text text-[clamp(1.7rem,6vw,3rem)] font-extrabold leading-[1.5] text-transparent">
+        <h1 className="bg-gradient-to-l from-accent via-[#f7a8e8] to-accent bg-clip-text text-[clamp(1.7rem,6vw,3rem)] font-extrabold leading-[1.5] text-transparent">
           فیلمفولیو، پورتفولیوی فیلم‌های شما
         </h1>
         <p className="mx-auto mt-4 max-w-[62ch] text-[14.5px] leading-8 text-mute">
@@ -131,7 +130,7 @@ export default function Landing({
             </button>
             <a
               href="#کاربران"
-              className="rounded-xl border border-line bg-panel px-6 py-3 text-[14px] text-mute transition hover:border-[#39415a] hover:text-ink"
+              className="rounded-xl border border-line bg-panel px-6 py-3 text-[14px] text-mute transition hover:border-[#453268] hover:text-ink"
             >
               دیدن لیست کاربران ↓
             </a>
@@ -183,7 +182,7 @@ export default function Landing({
                 className={`flex items-center gap-3.5 rounded-2xl border p-4 text-right transition hover:-translate-y-0.5 ${
                   isMe
                     ? "border-accent/70 bg-accent/5"
-                    : "border-line bg-panel hover:border-[#39415a]"
+                    : "border-line bg-panel hover:border-[#453268]"
                 }`}
               >
                 <Avatar uid={u.id} name={u.name} size={52} />
@@ -198,7 +197,7 @@ export default function Landing({
                       </span>
                     )}
                     {isAdmin && (
-                      <span className="rounded-full bg-[#f6a12c1f] px-2 py-0.5 text-[10.5px] font-bold text-[#f6b76c]">
+                      <span className="rounded-full bg-[#e54ed01f] px-2 py-0.5 text-[10.5px] font-bold text-[#f086dc]">
                         مدیر
                       </span>
                     )}

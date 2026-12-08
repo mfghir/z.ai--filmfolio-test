@@ -755,7 +755,7 @@ export default function AddDialog({
           type="button"
           onClick={close}
           aria-label="بستن"
-          className="grid size-8 shrink-0 place-items-center rounded-lg border border-line text-mute hover:border-[#39415a] hover:text-ink"
+          className="grid size-8 shrink-0 place-items-center rounded-lg border border-line text-mute hover:border-[#453268] hover:text-ink"
         >
           ✕
         </button>
@@ -845,7 +845,7 @@ export default function AddDialog({
               className={`rounded-xl border px-4 py-2 text-[13px] transition ${
                 vote === 1
                   ? "border-[#34d399] bg-[#34d3991f] font-bold text-[#34d399]"
-                  : "border-line bg-card text-mute hover:border-[#39415a]"
+                  : "border-line bg-card text-mute hover:border-[#453268]"
               }`}
             >
               👍 لایک
@@ -857,7 +857,7 @@ export default function AddDialog({
               className={`rounded-xl border px-4 py-2 text-[13px] transition ${
                 vote === -1
                   ? "border-[#f87171] bg-[#f871711f] font-bold text-[#f8a1a1]"
-                  : "border-line bg-card text-mute hover:border-[#39415a]"
+                  : "border-line bg-card text-mute hover:border-[#453268]"
               }`}
             >
               👎 دیس‌لایک
@@ -899,7 +899,7 @@ export default function AddDialog({
 
           {/* سوال بعد از ضبط: ویس یا متن؟ */}
           {choiceOpen && (
-            <div className="mt-2.5 rounded-xl border border-[#f2b53b55] bg-[#f2b53b0f] px-3.5 py-3.5">
+            <div className="mt-2.5 rounded-xl border border-[#e54ed055] bg-[#e54ed00f] px-3.5 py-3.5">
               <div className="text-[13.5px] font-bold text-accent">
                 نظر ضبط شد — چطور ثبت بشه؟
               </div>
@@ -1096,7 +1096,7 @@ export default function AddDialog({
                     /* اندازهٔ ثابت و یکنواخت برای همهٔ کاندیداها (حتی اگر ابعاد اصلی تصویرها فرق کند) */
                     style={{ width: 180, height: 270 }}
                     className={`shrink-0 overflow-hidden rounded-lg border-2 transition ${
-                      poster === c.url ? "border-accent" : "border-transparent hover:border-[#39415a]"
+                      poster === c.url ? "border-accent" : "border-transparent hover:border-[#453268]"
                     }`}
                   >
                     <img
@@ -1127,13 +1127,13 @@ export default function AddDialog({
             </div>
           )}
           {!searching && cands.length > 0 && liveCands.length === 0 && (
-            <div className="mt-2.5 rounded-xl border border-dashed border-[#f6a12c66] bg-[#f6a12c14] px-3.5 py-3 text-[12.5px] leading-6 text-[#f6c27c]">
+            <div className="mt-2.5 rounded-xl border border-dashed border-[#e54ed066] bg-[#e54ed014] px-3.5 py-3 text-[12.5px] leading-6 text-[#f6c27c]">
               نتایجی پیدا شد ولی تصاویرشان بارگذاری نشد (محدودیت موقت سرور تصاویر ویکی‌مدیا).
               چند لحظه بعد دوباره «جستجوی پوستر» را بزن، یا تصویر را خودت آپلود کن.
             </div>
           )}
           {!searching && liveCands.length === 0 && searchMsg === "notfound" && (
-            <div className="mt-2.5 rounded-xl border border-dashed border-[#f6a12c66] bg-[#f6a12c14] px-3.5 py-3 text-[12.5px] leading-6 text-[#f6c27c]">
+            <div className="mt-2.5 rounded-xl border border-dashed border-[#e54ed066] bg-[#e54ed014] px-3.5 py-3 text-[12.5px] leading-6 text-[#f6c27c]">
               برای «{lastQuery}» پوستری پیدا نشد. خودت یک تصویر مناسب از فیلم پیدا کن
               (مثلاً از جستجوی گوگل)، کپی کن و <b dir="ltr">Ctrl+V</b> بزن — یا با «آپلود تصویر» اضافه‌ش کن.
             </div>
@@ -1149,7 +1149,7 @@ export default function AddDialog({
         {err && <p className="mt-3 text-[13px] text-[#f87171]">{err}</p>}
 
         <div className="mt-6 grid grid-cols-2 gap-2.5 min-[480px]:flex min-[480px]:justify-end">
-          <button type="button" onClick={close} className="rounded-xl border border-line px-4 py-2.5 text-[14px] hover:border-[#39415a]">
+          <button type="button" onClick={close} className="rounded-xl border border-line px-4 py-2.5 text-[14px] hover:border-[#453268]">
             انصراف
           </button>
           <button type="submit" className="rounded-xl bg-accent px-5 py-2.5 text-[14px] font-bold text-accent-ink">

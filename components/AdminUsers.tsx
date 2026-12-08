@@ -79,7 +79,7 @@ export default function AdminUsers({ me, onOpenProfile }: { me: AppUser; onOpenP
                       <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold text-accent">شما</span>
                     )}
                     {u.role === "admin" && (
-                      <span className="rounded-full bg-[#f6a12c1f] px-2 py-0.5 text-[10px] font-bold text-[#f6b76c]">مدیر</span>
+                      <span className="rounded-full bg-[#e54ed01f] px-2 py-0.5 text-[10px] font-bold text-[#f086dc]">مدیر</span>
                     )}
                   </span>
                 </td>

@@ -1,32 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
+import ConfirmModal from "@/components/ConfirmModal";
 import { faNum } from "@/lib/constants";
 import { followersOf, followingOf, type AppUser } from "@/lib/storage";
+import { getTheme, setTheme, type Theme } from "@/lib/theme";
 
-/* بخش‌های اصلی سایت — لینک‌های نوبار */
+/* بخش‌های اصلی سایت — گروه اول سایدبار */
 const SECTIONS: { key: string; icon: string; label: string; hash: string }[] = [
   { key: "dash", icon: "🏠", label: "داشبورد", hash: "#/dash" },
   { key: "my-list", icon: "🎞", label: "لیست فیلم و سریال من", hash: "#/my-list" },
   { key: "follows", icon: "👥", label: "فالوها", hash: "#/follows" },
 ];
 
-/* گزینه‌های حساب — داخل ساب‌منوی آواتار */
+/* حساب من — گروه دوم سایدبار */
 const ACCOUNT: { key: string; icon: string; label: string; hash: string }[] = [
   { key: "public", icon: "👁", label: "پروفایل عمومی من", hash: "" }, // با آیدی کاربر ساخته می‌شود
   { key: "password", icon: "🔑", label: "تغییر رمز عبور", hash: "#/password" },
   { key: "settings", icon: "⚙️", label: "تنظیمات", hash: "#/settings" },
 ];
 
-/* پنل مدیریت — فقط ادمین؛ داخل ساب‌منو می‌ماند، نه پخش‌شده در نوبار */
+/* پنل مدیریت — فقط ادمین */
 const ADMIN: { key: string; icon: string; label: string; hash: string }[] = [
   { key: "site", icon: "📊", label: "نمای کلی سایت", hash: "#/site" },
   { key: "site-users", icon: "🧑‍💼", label: "مدیریت کاربران", hash: "#/site-users" },
   { key: "site-activity", icon: "📜", label: "فعالیت سایت", hash: "#/site-activity" },
 ];
 
-/* چیدمان حساب: نوبار بالای سایت (بخش‌ها + آواتار با ساب‌منو) + دراور موبایل */
+/* چیدمان پنل: نوبار بالای سایت (برند + آواتار با ساب‌منوی مختصر)
+   + سایدبار دسکتاپ (بخش‌های سایت، حساب من، پنل مدیریت)
+   + دراور موبایل. خروج با مودال تأیید. */
 export default function AppLayout({
   me,
   active, // کلید آیتم فعال برای هایلایت
@@ -42,6 +46,13 @@ export default function AppLayout({
 }) {
   const [menu, setMenu] = useState(false); // ساب‌منوی آواتار
   const [drawer, setDrawer] = useState(false); // دراور موبایل
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [theme, setThemeState] = useState<Theme>("dark");
+
+  /* بعد از mount تم واقعی خوانده شود — با prerender تداخل نداشته باشد */
+  useEffect(() => {
+    setThemeState(getTheme());
+  }, []);
 
   const closeAll = () => {
     setMenu(false);
@@ -55,12 +66,11 @@ export default function AppLayout({
     it.key === "public" ? `#/u/${encodeURIComponent(me.id)}` : it.hash;
   const followsCount = followingOf(me.id).length;
 
-  const linkCls = (key: string) =>
-    `flex items-center gap-2 rounded-xl px-3 py-2 text-[13.5px] transition ${
-      active === key
-        ? "bg-accent/15 font-bold text-accent"
-        : "text-mute hover:bg-card hover:text-ink"
-    }`;
+  const toggleTheme = () => {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    setTheme(next); // ذخیره + اعمال فوری روی html
+    setThemeState(next);
+  };
 
   const menuCls = (key: string) =>
     `flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-right text-[13.5px] transition ${
@@ -73,57 +83,8 @@ export default function AppLayout({
     <div className="px-3 pb-1 pt-2 text-[10.5px] font-bold text-faint">{t}</div>
   );
 
-  /* ساب‌منوی آواتار — حساب من + پنل ادمین + خروج */
-  const avatarMenu = (
-    <div className="w-[280px] max-w-[84vw] overflow-hidden rounded-2xl border border-line bg-panel shadow-2xl">
-      <div className="flex items-center gap-3 border-b border-line bg-card px-4 py-3">
-        <Avatar uid={me.id} name={me.name} size={40} />
-        <span className="min-w-0">
-          <b className="block truncate text-[13.5px]" dir="auto">
-            {me.name}
-          </b>
-          <span className="text-[11px] text-faint">
-            {me.role === "admin" ? "ادمین سایت" : me.provider === "google" ? "اکانت گوگل" : "اکانت ایمیل/رمز"}
-            {" · "}
-            {faNum(followersOf(me.id).length)} فالوکننده
-          </span>
-        </span>
-      </div>
-      <div className="flex flex-col gap-0.5 p-2">
-        <button onClick={() => go("#/")} className={menuCls("home")}>
-          <span aria-hidden>🌐</span> صفحهٔ اصلی سایت
-        </button>
-        {ACCOUNT.map((it) => (
-          <button key={it.key} onClick={() => go(target(it))} className={menuCls(it.key)}>
-            <span aria-hidden>{it.icon}</span> {it.label}
-          </button>
-        ))}
-        {me.role === "admin" && (
-          <>
-            {groupLabel("پنل مدیریت")}
-            {ADMIN.map((it) => (
-              <button key={it.key} onClick={() => go(target(it))} className={menuCls(it.key)}>
-                <span aria-hidden>{it.icon}</span> {it.label}
-              </button>
-            ))}
-          </>
-        )}
-        <div className="my-1.5 border-t border-line" />
-        <button
-          onClick={() => {
-            closeAll();
-            onLogout();
-          }}
-          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-right text-[13.5px] text-mute transition hover:bg-card hover:text-[#f87171]"
-        >
-          <span aria-hidden>🚪</span> خروج از حساب
-        </button>
-      </div>
-    </div>
-  );
-
-  /* دراور موبایل — همهٔ بخش‌ها + حساب + پنل */
-  const drawerBody = (
+  /* بدنهٔ سایدبار/دراور — کارت کاربر + همهٔ گروه‌ها + خروج */
+  const panelBody = (
     <>
       <div className="mb-3 flex items-center gap-3 rounded-2xl border border-line bg-card px-3 py-3">
         <Avatar uid={me.id} name={me.name} size={40} />
@@ -177,7 +138,7 @@ export default function AppLayout({
         <button
           onClick={() => {
             closeAll();
-            onLogout();
+            setConfirmLogout(true);
           }}
           className="flex w-full items-center gap-2.5 rounded-xl border border-line bg-panel px-3 py-2.5 text-[13.5px] text-mute transition hover:border-[#f87171] hover:text-[#f87171]"
         >
@@ -185,6 +146,48 @@ export default function AppLayout({
         </button>
       </div>
     </>
+  );
+
+  /* ساب‌منوی مختصر آواتار — فقط موارد لازم */
+  const avatarMenu = (
+    <div className="w-[240px] max-w-[84vw] overflow-hidden rounded-2xl border border-line bg-panel shadow-2xl">
+      <div className="flex items-center gap-3 border-b border-line bg-card px-4 py-3">
+        <Avatar uid={me.id} name={me.name} size={36} />
+        <span className="min-w-0">
+          <b className="block truncate text-[13px]" dir="auto">
+            {me.name}
+          </b>
+          <span className="text-[10.5px] text-faint">
+            {me.role === "admin" ? "ادمین سایت" : me.provider === "google" ? "اکانت گوگل" : "اکانت ایمیل/رمز"}
+          </span>
+        </span>
+      </div>
+      <div className="flex flex-col gap-0.5 p-2">
+        <button onClick={() => go("#/")} className={menuCls("home")}>
+          <span aria-hidden>🌐</span> صفحهٔ اصلی سایت
+        </button>
+        <button onClick={() => go(target(ACCOUNT[0]))} className={menuCls("public")}>
+          <span aria-hidden>👁</span> پروفایل عمومی من
+        </button>
+        <button onClick={() => go("#/settings")} className={menuCls("settings")}>
+          <span aria-hidden>⚙️</span> تنظیمات
+        </button>
+        <button onClick={toggleTheme} className={menuCls("theme")}>
+          <span aria-hidden>{theme === "dark" ? "☀️" : "🌙"}</span>
+          {theme === "dark" ? "تم لایت" : "تم دارک"}
+        </button>
+        <div className="my-1 border-t border-line" />
+        <button
+          onClick={() => {
+            closeAll();
+            setConfirmLogout(true);
+          }}
+          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-right text-[13.5px] text-mute transition hover:bg-card hover:text-[#f87171]"
+        >
+          <span aria-hidden>🚪</span> خروج از حساب
+        </button>
+      </div>
+    </div>
   );
 
   return (
@@ -200,21 +203,6 @@ export default function AppLayout({
             </span>
           </button>
 
-          {/* بخش‌های سایت — دسکتاپ */}
-          <nav className="ms-2 hidden items-center gap-1 lg:flex">
-            {SECTIONS.map((it) => (
-              <button key={it.key} onClick={() => go(it.hash)} className={linkCls(it.key)}>
-                <span aria-hidden>{it.icon}</span>
-                {it.label === "لیست فیلم و سریال من" ? "لیست من" : it.label}
-                {it.key === "follows" && followsCount > 0 && (
-                  <span className="rounded-full bg-card px-2 py-0.5 text-[10.5px] text-faint">
-                    {faNum(followsCount)}
-                  </span>
-                )}
-              </button>
-            ))}
-          </nav>
-
           {/* همبرگر موبایل */}
           <button
             onClick={() => {
@@ -227,7 +215,7 @@ export default function AppLayout({
             ☰
           </button>
 
-          {/* آواتار + ساب‌منو */}
+          {/* آواتار + ساب‌منوی مختصر */}
           <span className="relative ms-auto">
             <button
               onClick={() => setMenu(!menu)}
@@ -242,9 +230,7 @@ export default function AppLayout({
                 {menu ? "▲" : "▼"}
               </span>
             </button>
-            {menu && (
-              <div className="absolute top-full end-0 mt-2 z-50">{avatarMenu}</div>
-            )}
+            {menu && <div className="absolute top-full end-0 mt-2 z-50">{avatarMenu}</div>}
           </span>
         </div>
       </header>
@@ -252,14 +238,22 @@ export default function AppLayout({
       {/* پس‌زمینهٔ بستن ساب‌منو */}
       {menu && <div className="fixed inset-0 z-40" onClick={() => setMenu(false)} />}
 
-      <div className="mx-auto max-w-[1280px]">
-        <main className="min-w-0 px-4 py-6 min-[480px]:px-6 min-[900px]:px-8">{children}</main>
+      <div className="mx-auto flex max-w-[1280px]">
+        {/* سایدبار پنل — دسکتاپ */}
+        <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col overflow-y-auto border-l border-line bg-panel/40 px-3 pb-5 pt-[68px] lg:flex">
+          {panelBody}
+        </aside>
+
+        <main className="min-w-0 flex-1 px-4 py-6 min-[480px]:px-6 min-[900px]:px-8">{children}</main>
       </div>
 
       {/* دراور موبایل */}
       {drawer && (
         <>
-          <div className="fixed inset-0 z-[60] bg-[rgba(5,7,12,0.7)] backdrop-blur-[2px] lg:hidden" onClick={() => setDrawer(false)} />
+          <div
+            className="fixed inset-0 z-[60] bg-[rgba(5,7,12,0.7)] backdrop-blur-[2px] lg:hidden"
+            onClick={() => setDrawer(false)}
+          />
           <aside className="fixed inset-y-0 right-0 z-[70] flex w-[280px] max-w-[86vw] flex-col overflow-y-auto border-l border-line bg-panel px-3 py-5 lg:hidden">
             <div className="mb-3 flex items-center justify-between px-1">
               <span className="text-[15px] font-extrabold text-ink">منو</span>
@@ -271,10 +265,24 @@ export default function AppLayout({
                 ✕
               </button>
             </div>
-            {drawerBody}
+            {panelBody}
           </aside>
         </>
       )}
+
+      {/* مودال تأیید خروج */}
+      <ConfirmModal
+        open={confirmLogout}
+        title="خروج از حساب"
+        message="از حساب‌ات خارج می‌شوی؟ نگران نباش، لیستت در دیتابیس امن است و با ورود دوباره از هر دستگاهی در دسترس می‌ماند."
+        confirmLabel="بله، خروج"
+        danger={false}
+        onConfirm={() => {
+          setConfirmLogout(false);
+          onLogout();
+        }}
+        onCancel={() => setConfirmLogout(false)}
+      />
     </div>
   );
 }

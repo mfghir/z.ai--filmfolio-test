@@ -32,6 +32,7 @@ export default function Landing({
     return ordered.map((u) => ({ u, st: userStats(u.id), fol: followersOf(u.id).length }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const admin = cards.find((c) => c.u.role === "admin")?.u; // برای بخش ارتباط با ما
 
   return (
     <div className="mx-auto max-w-5xl px-4 min-[480px]:px-6">
@@ -47,6 +48,19 @@ export default function Landing({
           </span>
         </button>
         <div className="flex flex-wrap items-center gap-2">
+          {/* لینک‌های بخش‌های صفحه */}
+          <a
+            href="#درباره"
+            className="hidden rounded-xl border border-line bg-panel px-3.5 py-2 text-[13px] text-mute transition hover:border-accent/60 hover:text-ink sm:block"
+          >
+            درباره ما
+          </a>
+          <a
+            href="#تماس"
+            className="hidden rounded-xl border border-line bg-panel px-3.5 py-2 text-[13px] text-mute transition hover:border-accent/60 hover:text-ink sm:block"
+          >
+            ارتباط با ما
+          </a>
           {me ? (
             <>
               {me.role === "admin" && (
@@ -101,9 +115,7 @@ export default function Landing({
       {/* هیرو — معرفی FilmFolio */}
       <section className="pt-12 text-center">
         <h1 className="bg-gradient-to-l from-accent via-[#f6d98a] to-accent bg-clip-text text-[clamp(1.7rem,6vw,3rem)] font-extrabold leading-[1.5] text-transparent">
-          پروندهٔ فیلم‌هایی که دیدی —
-          <br />
-          با نظرت، برای دوستانت
+          فیلمفولیو، پورتفولیوی فیلم‌های شما
         </h1>
         <p className="mx-auto mt-4 max-w-[62ch] text-[14.5px] leading-8 text-mute">
           FilmFolio جایی است که لیست فیلم‌ها، سریال‌ها و انیمه‌های دیده‌شده‌ات را با نظر تک‌کلمه‌ای‌ات ثبت می‌کنی؛
@@ -214,10 +226,48 @@ export default function Landing({
         </div>
       </section>
 
+      {/* درباره ما */}
+      <section id="درباره" className="pt-14">
+        <h2 className="text-[clamp(1.3rem,4.5vw,1.8rem)] font-extrabold leading-relaxed">درباره ما</h2>
+        <p className="mt-2.5 max-w-[70ch] text-[13.5px] leading-8 text-mute">
+          FilmFolio یک پروژهٔ شخصی و دوستانه است: پورتفولیوی فیلم‌ها و سریال‌هایی که دیده‌ای، با امتیاز
+          شش‌سطحی، نظر صوتی و پروفایل عمومی. کاتالوگ سایت ۵۷۳ عنوان دارد؛ هر کاربر لیست خودش را می‌سازد،
+          به لیست دوستانش فالو می‌دهد و نظراتشان را لایک می‌کند.
+        </p>
+        <p className="mt-2 max-w-[70ch] text-[13.5px] leading-8 text-mute">
+          هدفمان ساده است: دیگر سرِ «چه‌ای ببینیم؟» معطل نمانی — لیست دوستانت را باز می‌کنی، امتیازها و
+          نظراتشان را می‌بینی و از میانشان فیلم بعدی‌ات را انتخاب می‌کنی.
+        </p>
+      </section>
+
+      {/* ارتباط با ما */}
+      <section id="تماس" className="pt-14">
+        <h2 className="text-[clamp(1.3rem,4.5vw,1.8rem)] font-extrabold leading-relaxed">ارتباط با ما</h2>
+        <p className="mt-2.5 max-w-[70ch] text-[13.5px] leading-8 text-mute">
+          سؤال، پیشنهاد یا مشکلی در سایت داری؟ سریع‌ترین راه ارتباط با ما، پروفایل ادمین سایت است؛
+          از کارت کاربران در همین صفحه هم می‌توانی به آن برسی.
+        </p>
+        {admin && (
+          <button
+            onClick={() => onOpen(admin.id)}
+            className="mt-4 flex items-center gap-3.5 rounded-2xl border border-accent/70 bg-accent/5 p-4 text-right transition hover:-translate-y-0.5"
+          >
+            <Avatar uid={admin.id} name={admin.name} size={48} />
+            <span className="min-w-0 flex-1">
+              <b className="block text-[14.5px]" dir="auto">
+                {admin.name}
+              </b>
+              <span className="text-[12px] text-faint">ادمین سایت — از این‌جا در تماس باش</span>
+            </span>
+            <span className="shrink-0 text-[12px] text-faint">→</span>
+          </button>
+        )}
+      </section>
+
       <footer className="pb-10 pt-12 text-center text-[12.5px] text-faint">
         <p>
-          FilmFolio — ایده از کیس‌استادی تجربهٔ کاربر: ثبت لیست فیلم‌های دیده‌شده و اشتراک‌گذاری نظرات.
-          نسخهٔ نمایشی بدون سرور؛ کاربران و داده‌ها در همین مرورگر می‌مانند.
+          FilmFolio — پورتفولیوی فیلم‌های شما. داده‌ها در دیتابیس امن ذخیره می‌شود؛ از هر دستگاهی که وارد
+          شوی، لیستت همراهت است.
         </p>
         <button
           onClick={onAdminLogin}

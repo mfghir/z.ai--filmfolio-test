@@ -30,7 +30,16 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fa" dir="rtl" className={vazirmatn.variable}>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {/* تم ذخیره‌شده قبل از نقاشی صفحه اعمال شود تا فلشِ تم اشتباه نبینیم */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('filmfolio-theme');document.documentElement.dataset.theme=t==='light'?'light':'dark'}catch(e){}",
+          }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

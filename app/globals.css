@@ -1,16 +1,47 @@
 @import "tailwindcss";
 
-@theme {
-  --color-bg: #0e1016;
-  --color-panel: #161a24;
-  --color-card: #171c28;
-  --color-line: #262c3d;
-  --color-ink: #e9e7e0;
-  --color-mute: #9aa3b5;
-  --color-faint: #6b7488;
-  --color-accent: #f2b53b;
-  --color-accent-ink: #231a06;
+/* رنگ‌ها به‌صورت متغیر CSS — با تغییر data-theme روی html کل سایت عوض می‌شود */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
   --font-sans: var(--font-vazirmatn), "Segoe UI", Tahoma, sans-serif;
+}
+
+/* تم دارک — پیش‌فرض */
+:root {
+  --bg: #0e1016;
+  --panel: #161a24;
+  --card: #171c28;
+  --line: #262c3d;
+  --ink: #e9e7e0;
+  --mute: #9aa3b5;
+  --faint: #6b7488;
+  --accent: #f2b53b;
+  --accent-ink: #231a06;
+  --backdrop: rgba(5, 7, 12, 0.65);
+  color-scheme: dark;
+}
+
+/* تم لایت */
+html[data-theme="light"] {
+  --bg: #f3f1ea;
+  --panel: #faf8f2;
+  --card: #fdfbf6;
+  --line: #e3ded1;
+  --ink: #2b2822;
+  --mute: #5f5c52;
+  --faint: #8f8a7a;
+  --accent: #d99a1f;
+  --accent-ink: #231a06;
+  --backdrop: rgba(43, 40, 34, 0.45);
+  color-scheme: light;
 }
 
 html {
@@ -22,6 +53,7 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   line-height: 1.7;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 ::selection {
@@ -29,7 +61,7 @@ body {
 }
 
 dialog::backdrop {
-  background: rgba(5, 7, 12, 0.65);
+  background: var(--backdrop);
   backdrop-filter: blur(2px);
 }
 

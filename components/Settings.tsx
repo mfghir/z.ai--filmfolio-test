@@ -1,7 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Avatar from "@/components/Avatar";
+import ConfirmModal from "@/components/ConfirmModal";
+import { getTheme, setTheme, type Theme } from "@/lib/theme";
 import {
   catalogStore,
   clearAvatar,
@@ -32,6 +34,12 @@ export default function Settings({
   const [avatar, setAvatarState] = useState<string | null>(() => getAvatar(me.id));
   const [avMsg, setAvMsg] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const [theme, setThemeState] = useState<Theme>("dark");
+  const [resetConfirm, setResetConfirm] = useState(false);
+  const [delConfirm, setDelConfirm] = useState(false);
+
+  /* تم واقعی بعد از mount خوانده شود — با prerender تداخل نداشته باشد */
+  useEffect(() => setThemeState(getTheme()), []);
 
   /* آپلود تصویر پروفایل: خواندن فایل، برش مربع مرکزی و کوچک‌سازی به ۲۵۶px، ذخیرهٔ data URL در مرورگر */
   const handleFile = (f?: File) => {
@@ -104,25 +112,28 @@ export default function Settings({
     logActivity("backup", me.id, me.name);
   };
 
-  /* بازیابی لیست — ادمین به کاتالوگ کامل برمی‌گردد، کاربر عادی به لیست خالی */
+  /* بازیابی لیست — ادمین به کاتالوگ کامل برمی‌گردد، کاربر عادی به لیست خالی (با مودال تأیید) */
   const resetList = () => {
-    const msg = me.role === "admin"
-      ? "لیست ادمین به کاتالوگ کامل سایت (۵۷۳ عنوان) برگردد؟ ویرایش‌ها و عنوان‌های اضافه‌شده پاک می‌شوند."
-      : "همهٔ عنوان‌ها و نظرات لیستت پاک شود؟";
-    if (!confirm(msg)) return;
+    setResetConfirm(true);
+  };
+  const doReset = () => {
+    setResetConfirm(false);
     saveStore(me.role === "admin" ? catalogStore() : emptyStore(), me.id);
     logActivity("reset-data", me.id, me.name);
     location.reload();
   };
 
-  /* حذف کامل اکانت — باید نام کاربری را تایپ کند */
+  /* حذف کامل اکانت — باید نام کاربری را تایپ کند، سپس مودال تأیید نهایی */
   const deleteAccount = () => {
     setDelErr("");
     if (delText.trim() !== me.name) {
       setDelErr("برای تأیید، نام کاربری‌ات را دقیقاً بنویس");
       return;
     }
-    if (!confirm(`اکانت «${me.name}» و کل لیستش برای همیشه حذف شود؟`)) return;
+    setDelConfirm(true);
+  };
+  const doDeleteAccount = () => {
+    setDelConfirm(false);
     deleteUser(me.id);
     logActivity("account-deleted", null, me.name);
     onDeleted();
@@ -199,6 +210,30 @@ export default function Settings({
         {nameMsg && <p className="mt-2 text-[12px] text-[#f8a1a1]">{nameMsg}</p>}
       </section>
 
+      {/* ظاهر سایت — تم دارک/لایت */}
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+        <h2 className="text-[14.5px] font-extrabold">ظاهر سایت</h2>
+        <p className="mt-1 text-[12px] text-faint">تم انتخابی در همین مرورگر ذخیره می‌شود.</p>
+        <div className="mt-3 flex gap-2.5">
+          {(["dark", "light"] as Theme[]).map((t) => (
+            <button
+              key={t}
+              onClick={() => {
+                setTheme(t);
+                setThemeState(t);
+              }}
+              className={`flex-1 rounded-xl border px-4 py-3 text-[13px] transition ${
+                theme === t
+                  ? "border-accent bg-accent/15 font-bold text-accent"
+                  : "border-line bg-card text-mute hover:text-ink"
+              }`}
+            >
+              {t === "dark" ? "🌙 تم دارک" : "☀️ تم لایت"}
+            </button>
+          ))}
+        </div>
+      </section>
+
       {/* پشتیبان و بازیابی */}
       <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
         <h2 className="text-[14.5px] font-extrabold">داده‌های لیست</h2>
@@ -233,6 +268,32 @@ export default function Settings({
         </div>
         {delErr && <p className="mt-2 text-[12px] text-[#f8a1a1]">{delErr}</p>}
       </section>
+
+      {/* مودال تأیید بازیابی لیست */}
+      <ConfirmModal
+        open={resetConfirm}
+        title="بازیابی لیست"
+        message={
+          me.role === "admin"
+            ? "لیست ادمین به کاتالوگ کامل سایت (۵۷۳ عنوان) برگردد؟ ویرایش‌ها و عنوان‌های اضافه‌شده پاک می‌شوند."
+            : "همهٔ عنوان‌ها و نظرات لیستت پاک شود؟ این کار برگشت‌پذیر نیست."
+        }
+        confirmLabel="بله، بازیابی کن"
+        danger
+        onConfirm={doReset}
+        onCancel={() => setResetConfirm(false)}
+      />
+
+      {/* مودال تأیید حذف اکانت */}
+      <ConfirmModal
+        open={delConfirm}
+        title="حذف کامل اکانت"
+        message={`اکانت «${me.name}» و کل لیستش برای همیشه حذف شود؟ این کار برگشت‌پذیر نیست.`}
+        confirmLabel="بله، حذف کن"
+        danger
+        onConfirm={doDeleteAccount}
+        onCancel={() => setDelConfirm(false)}
+      />
     </div>
   );
 }

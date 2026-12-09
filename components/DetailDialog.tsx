@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
 import Poster from "./Poster";
 import VoicePlayer from "./VoicePlayer";
 import Avatar from "./Avatar";
+import { Dialog, DialogCloseX, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import type { Item, Label } from "@/lib/types";
 import {
   faNum,
@@ -16,13 +17,7 @@ import {
 } from "@/lib/constants";
 import { movieComments, movieVotes, type AppUser } from "@/lib/storage";
 
-const CloseIcon = (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-    <path d="M6 6l12 12M18 6L6 18" />
-  </svg>
-);
-
-/* مودال جزئیات عنوان.
+/* مودال جزئیات عنوان بر پایهٔ Dialog شادcn.
    - لیست خودم: نمایش + ویرایش/حذف (بدون لایک/دیس‌لایک — رأی مال ویژگی بیننده‌هاست)
    - لیست دیگران: همان جزئیات + رأی بیننده با شمارنده + کامنت‌های ثبت‌شده */
 export default function DetailDialog({
@@ -50,16 +45,6 @@ export default function DetailDialog({
   onEdit: (it: Item) => void;
   onDelete: (it: Item) => void;
 }) {
-  /* با Escape هم بسته می‌شود */
-  useEffect(() => {
-    if (!item) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [item, onClose]);
-
   if (!item) return null;
 
   const oc = ORIGIN_COLORS[item.origin] ?? "#8b93a7";
@@ -70,30 +55,13 @@ export default function DetailDialog({
   const comments = canVote ? movieComments(ownerUid!, item.id) : [];
 
   return (
-    <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-[rgba(8,4,18,0.72)] p-3 backdrop-blur-sm"
-      onClick={onClose}
-      aria-hidden
-    >
-      <dialog
-        open
-        aria-label={`جزئیات ${item.t}`}
-        onClick={(e) => e.stopPropagation()}
-        className="m-auto flex max-h-[88dvh] w-[min(94vw,560px)] flex-col overflow-y-auto overscroll-contain rounded-2xl border border-line bg-panel p-5 text-ink min-[480px]:p-6"
-      >
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <h2 className="text-lg font-bold leading-relaxed" dir="auto">
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent>
+        <div className="flex items-start justify-between gap-3">
+          <DialogTitle className="min-w-0" dir="auto">
             {item.t}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="بستن"
-            title="بستن (Esc)"
-            className="grid size-8 shrink-0 place-items-center rounded-lg border border-line text-mute hover:border-[#453268] hover:text-ink"
-          >
-            {CloseIcon}
-          </button>
+          </DialogTitle>
+          <DialogCloseX onClose={onClose} />
         </div>
 
         <div className="flex flex-col gap-4 min-[430px]:flex-row">
@@ -109,19 +77,14 @@ export default function DetailDialog({
               >
                 {originFa(item.origin, customOrigins)}
               </span>
-              <span
-                className="rounded-full px-2.5 py-0.5 font-medium"
-                style={{ color: tc, background: tc + "1f" }}
-              >
+              <span className="rounded-full px-2.5 py-0.5 font-medium" style={{ color: tc, background: tc + "1f" }}>
                 {typeFa(item.type, customTypes)}
               </span>
               <span className="rounded-full bg-card px-2.5 py-0.5 text-mute">
                 {item.year ? faNum(item.year) : "سال نامشخص"}
               </span>
               {item.voice && (
-                <span className="rounded-full border border-accent/60 px-2.5 py-0.5 text-accent">
-                  🎙 نظر صوتی
-                </span>
+                <span className="rounded-full border border-accent/60 px-2.5 py-0.5 text-accent">🎙 نظر صوتی</span>
               )}
             </div>
 
@@ -140,7 +103,7 @@ export default function DetailDialog({
                 <button
                   type="button"
                   onClick={() => onFeedback?.(item)}
-                  className={`rounded-full border px-3 py-1.5 text-[12.5px] transition ${
+                  className={`cursor-pointer rounded-full border px-3 py-1.5 text-[12.5px] transition ${
                     stats.my === 1
                       ? "border-[#34d399] bg-[#34d3991f] font-bold text-[#34d399]"
                       : "border-line text-mute hover:border-[#34d399]"
@@ -151,7 +114,7 @@ export default function DetailDialog({
                 <button
                   type="button"
                   onClick={() => onFeedback?.(item)}
-                  className={`rounded-full border px-3 py-1.5 text-[12.5px] transition ${
+                  className={`cursor-pointer rounded-full border px-3 py-1.5 text-[12.5px] transition ${
                     stats.my === -1
                       ? "border-[#f87171] bg-[#f871711f] font-bold text-[#f8a1a1]"
                       : "border-line text-mute hover:border-[#f87171]"
@@ -184,9 +147,7 @@ export default function DetailDialog({
             {/* کامنت‌های بینندگان */}
             {comments.length > 0 && (
               <div className="border-t border-line pt-3">
-                <div className="mb-2 text-[12px] font-bold text-mute">
-                  بازخورد بینندگان ({faNum(comments.length)})
-                </div>
+                <div className="mb-2 text-[12px] font-bold text-mute">بازخورد بینندگان ({faNum(comments.length)})</div>
                 <div className="flex flex-col gap-2">
                   {comments.slice(-6).map((c) => (
                     <div key={`${c.voter}-${c.ts}`} className="flex items-start gap-2.5 rounded-xl border border-line bg-card px-3 py-2.5">
@@ -213,34 +174,18 @@ export default function DetailDialog({
 
         {!readOnly && (
           <div className="mt-5 grid grid-cols-2 gap-2.5 min-[480px]:flex min-[480px]:justify-end">
-            <button
-              type="button"
-              onClick={() => onDelete(item)}
-              className="rounded-xl border border-line px-4 py-2.5 text-[14px] text-[#f8a1a1] hover:border-[#f87171]"
-            >
+            <Button variant="outlineDanger" onClick={() => onDelete(item)}>
               🗑 حذف
-            </button>
-            <button
-              type="button"
-              onClick={() => onEdit(item)}
-              className="rounded-xl bg-accent px-5 py-2.5 text-[14px] font-bold text-accent-ink"
-            >
-              ✏️ ویرایش
-            </button>
+            </Button>
+            <Button onClick={() => onEdit(item)}>✏️ ویرایش</Button>
           </div>
         )}
         {canVote && (
           <div className="mt-5 text-center">
-            <button
-              type="button"
-              onClick={() => onFeedback?.(item)}
-              className="rounded-xl bg-accent px-5 py-2.5 text-[13.5px] font-bold text-accent-ink transition hover:brightness-110"
-            >
-              💬 ثبت رأی و پرسش‌وپاسخ
-            </button>
+            <Button onClick={() => onFeedback?.(item)}>💬 ثبت رأی و پرسش‌وپاسخ</Button>
           </div>
         )}
-      </dialog>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

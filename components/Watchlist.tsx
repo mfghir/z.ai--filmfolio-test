@@ -5,6 +5,18 @@ import AddDialog, { type FormResult } from "@/components/AddDialog";
 import DetailDialog from "@/components/DetailDialog";
 import FeedbackModal from "@/components/FeedbackModal";
 import MovieCard, { type CardStats } from "@/components/MovieCard";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { faNum, STATES, originFa, ORIGIN_COLORS, ORIGIN_FLAGS, typeFa } from "@/lib/constants";
 import Avatar from "@/components/Avatar";
 import {
@@ -481,48 +493,48 @@ export default function Watchlist({
       </header>
       )}
 
-      {/* فیلترها — به‌صورت select تا صفحه شلوغ نشود */}
-      <div className="mt-6 grid grid-cols-2 gap-2 min-[640px]:grid-cols-3">
-        <select
-          value={filter.origin}
-          onChange={(e) => setF({ origin: e.target.value })}
-          className="rounded-xl border border-line bg-panel px-3 py-2.5 text-[13px] text-ink outline-none focus:border-accent"
-          aria-label="فیلتر دستهٔ اصلی"
-        >
-          <option value="all">همهٔ دسته‌ها ({faNum(items.length)})</option>
-          {origins.map((o) => (
-            <option key={o.key} value={o.key}>
-              {o.fa} ({countBy((it) => it.origin === o.key)})
-            </option>
-          ))}
-        </select>
-        <select
-          value={filter.type}
-          onChange={(e) => setF({ type: e.target.value })}
-          className="rounded-xl border border-line bg-panel px-3 py-2.5 text-[13px] text-ink outline-none focus:border-accent"
-          aria-label="فیلتر نوع"
-        >
-          <option value="all">همهٔ انواع</option>
-          {types.map((tp) => (
-            <option key={tp.key} value={tp.key}>
-              {tp.fa} ({countBy((it) => it.type === tp.key)})
-            </option>
-          ))}
-        </select>
-        <select
-          value={filter.state}
-          onChange={(e) => setF({ state: e.target.value })}
-          className="col-span-2 rounded-xl border border-line bg-panel px-3 py-2.5 text-[13px] text-ink outline-none focus:border-accent min-[640px]:col-span-1"
-          aria-label="فیلتر نظر شخصی"
-        >
-          <option value="all">همهٔ نظرات</option>
-          {stateOptions.map((s) => (
-            <option key={s.key} value={s.key}>
-              {s.fa} ({countBy((it) => it.state === s.key)})
-            </option>
-          ))}
-          <option value="none">بدون نظر ({countBy((it) => it.state === "")})</option>
-        </select>
+      {/* فیلترها — سلکت شادcn تا صفحه شلوغ نشود */}
+      <div className="mt-6 grid grid-cols-1 gap-2 min-[520px]:grid-cols-2 min-[900px]:grid-cols-3">
+        <Select value={filter.origin} onValueChange={(v) => setF({ origin: v })}>
+          <SelectTrigger aria-label="فیلتر دستهٔ اصلی">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">همهٔ دسته‌ها ({faNum(items.length)})</SelectItem>
+            {origins.map((o) => (
+              <SelectItem key={o.key} value={o.key}>
+                {o.fa} ({countBy((it) => it.origin === o.key)})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={filter.type} onValueChange={(v) => setF({ type: v })}>
+          <SelectTrigger aria-label="فیلتر نوع">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">همهٔ انواع</SelectItem>
+            {types.map((tp) => (
+              <SelectItem key={tp.key} value={tp.key}>
+                {tp.fa} ({countBy((it) => it.type === tp.key)})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={filter.state} onValueChange={(v) => setF({ state: v })}>
+          <SelectTrigger aria-label="فیلتر نظر شخصی">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">همهٔ نظرات</SelectItem>
+            {stateOptions.map((s) => (
+              <SelectItem key={s.key} value={s.key}>
+                {s.fa} ({countBy((it) => it.state === s.key)})
+              </SelectItem>
+            ))}
+            <SelectItem value="none">بدون نظر ({countBy((it) => it.state === "")})</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {/* تولبار */}
@@ -532,32 +544,29 @@ export default function Watchlist({
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.5-3.5" />
           </svg>
-          <input
+          <Input
             value={filter.q}
             onChange={(e) => setF({ q: e.target.value })}
             placeholder="جستجوی نام…"
-            className="w-full rounded-xl border border-line bg-panel px-3.5 py-2.5 pr-10 text-[14px] outline-none placeholder:text-faint focus:border-accent"
+            className="bg-panel pr-10"
           />
         </div>
-        <select
-          value={filter.sort}
-          onChange={(e) => setF({ sort: e.target.value as Filter["sort"] })}
-          className="min-w-0 grow basis-[150px] rounded-xl border border-line bg-panel px-3.5 py-2.5 text-[13px] outline-none focus:border-accent"
-        >
-          <option value="alpha">مرتب‌سازی: الفبایی</option>
-          <option value="year">مرتب‌سازی: سال (جدیدترین)</option>
-          <option value="added">مرتب‌سازی: ترتیب افزودن</option>
-        </select>
-        <button onClick={dice} className="rounded-xl border border-line bg-panel px-4 py-2.5 text-[13px] hover:border-[#453268]">
-          🎲 شانسی
-        </button>
-        <button onClick={share} className="rounded-xl border border-line bg-panel px-4 py-2.5 text-[13px] hover:border-[#453268]">
-          🔗 اشتراک‌گذاری
-        </button>
+        <div className="min-w-0 grow basis-[150px]">
+          <Select value={filter.sort} onValueChange={(v) => setF({ sort: v as Filter["sort"] })}>
+            <SelectTrigger aria-label="مرتب‌سازی">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="alpha">مرتب‌سازی: الفبایی</SelectItem>
+              <SelectItem value="year">مرتب‌سازی: سال (جدیدترین)</SelectItem>
+              <SelectItem value="added">مرتب‌سازی: ترتیب افزودن</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <Button variant="outline" onClick={dice}>🎲 شانسی</Button>
+        <Button variant="outline" onClick={share}>🔗 اشتراک‌گذاری</Button>
         {isOwn && (
-          <button onClick={openNew} className="rounded-xl bg-accent px-4 py-2.5 text-[13px] font-bold text-accent-ink">
-            ＋ افزودن
-          </button>
+          <Button onClick={openNew}>＋ افزودن</Button>
         )}
       </div>
 
@@ -669,45 +678,40 @@ export default function Watchlist({
           </div>
         ) : null}
 
-        {/* ---------- صفحه‌بندی ---------- */}
+        {/* ---------- صفحه‌بندی (شادcn) ---------- */}
         {visible.length > 0 && totalPages > 1 && (
-          <nav className="mt-7 flex flex-wrap items-center justify-center gap-1.5" aria-label="صفحه‌بندی">
-            <button
-              onClick={() => gotoPage(page - 1)}
-              disabled={page === 1}
-              className="rounded-lg border border-line bg-panel px-3 py-1.5 text-[12.5px] text-mute transition hover:border-[#453268] disabled:opacity-40"
-            >
-              ‹ قبلی
-            </button>
-            {pagesToShow().map((p, i) =>
-              p === "…" ? (
-                <span key={`e${i}`} className="px-1.5 text-[12px] text-faint">…</span>
-              ) : (
-                <button
-                  key={p}
-                  onClick={() => gotoPage(p)}
-                  aria-current={p === page ? "page" : undefined}
-                  className={
-                    p === page
-                      ? "min-w-8 rounded-lg bg-accent px-2.5 py-1.5 text-[12.5px] font-bold text-accent-ink"
-                      : "min-w-8 rounded-lg border border-line bg-panel px-2.5 py-1.5 text-[12.5px] text-mute transition hover:border-[#453268]"
-                  }
-                >
-                  {faNum(p)}
-                </button>
-              )
-            )}
-            <button
-              onClick={() => gotoPage(page + 1)}
-              disabled={page === totalPages}
-              className="rounded-lg border border-line bg-panel px-3 py-1.5 text-[12.5px] text-mute transition hover:border-[#453268] disabled:opacity-40"
-            >
-              بعدی ›
-            </button>
-            <span className="ms-2 text-[12px] text-faint">
-              صفحهٔ {faNum(page)} از {faNum(totalPages)}
-            </span>
-          </nav>
+          <Pagination className="mt-7">
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious disabled={page === 1} onClick={() => gotoPage(page - 1)}>
+                  ‹ قبلی
+                </PaginationPrevious>
+              </PaginationItem>
+              {pagesToShow().map((p, i) =>
+                p === "…" ? (
+                  <PaginationItem key={`e${i}`}>
+                    <PaginationEllipsis />
+                  </PaginationItem>
+                ) : (
+                  <PaginationItem key={p}>
+                    <PaginationLink isActive={p === page} onClick={() => gotoPage(p)}>
+                      {faNum(p)}
+                    </PaginationLink>
+                  </PaginationItem>
+                )
+              )}
+              <PaginationItem>
+                <PaginationNext disabled={page === totalPages} onClick={() => gotoPage(page + 1)}>
+                  بعدی ›
+                </PaginationNext>
+              </PaginationItem>
+              <PaginationItem>
+                <span className="ms-2 text-[12px] text-faint">
+                  صفحهٔ {faNum(page)} از {faNum(totalPages)}
+                </span>
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
         )}
       </main>
 

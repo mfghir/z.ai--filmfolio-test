@@ -14,12 +14,14 @@ import NewComments from "@/components/NewComments";
 import Notifications from "@/components/Notifications";
 import Settings from "@/components/Settings";
 import UserDash from "@/components/UserDash";
+import UsersPage from "@/components/UsersPage";
 import Watchlist from "@/components/Watchlist";
 import { authSignOut, supabase } from "@/lib/db";
 import { bootApp, dbState, loadUsers, logActivity, onData, type AppUser } from "@/lib/storage";
 
 type View =
   | { kind: "home" } // لندینگ عمومی
+  | { kind: "users" } // لیست کاربران — صفحهٔ جداگانهٔ عمومی
   | { kind: "auth" }
   | { kind: "admin-login" }
   | { kind: "profile"; uid: string } // پروفایل عمومی
@@ -43,6 +45,7 @@ const ADMIN_KINDS = ["site", "site-users", "site-activity"];
    #/password · #/settings · #/site · #/site-users · #/site-activity · #/admin-login */
 const parseHash = (): View => {
   const h = window.location.hash;
+  if (h.startsWith("#/users")) return { kind: "users" }; // لیست کاربران — قبل از چک #/u/
   if (h.startsWith("#/u/")) return { kind: "profile", uid: decodeURIComponent(h.slice(4)) };
   if (h.startsWith("#/admin-login")) return { kind: "admin-login" };
   if (h.startsWith("#/admin")) return { kind: "site" }; // مسیر قدیمی پنل → نمای کلی سایت
@@ -208,6 +211,20 @@ export default function FilmFolio() {
     return <UserShell me={session} kind={view.kind} onLogout={handleLogout} nav={nav} openProfile={openProfile} goHome={goHome} />;
   }
 
+  /* ---------- لیست کاربران — صفحهٔ عمومی جداگانه ---------- */
+  if (view.kind === "users") {
+    return (
+      <UsersPage
+        me={session}
+        onOpen={openProfile}
+        onLogin={goAuth}
+        onDash={() => nav(session?.role === "admin" ? "#/site" : "#/dash")}
+        onLogout={handleLogout}
+        onSite={nav}
+      />
+    );
+  }
+
   return <LandingView me={session} onOpen={openProfile} onLogin={goAuth} onLogout={handleLogout} nav={nav} />;
 }
 
@@ -286,10 +303,10 @@ function LandingView({
       onOpen={onOpen}
       onLogin={onLogin}
       onLogout={onLogout}
-      onProfileSelf={() => me && nav(`#/u/${encodeURIComponent(me.id)}`)}
       onDash={() => nav(me?.role === "admin" ? "#/site" : "#/dash")}
+      onUsers={() => nav("#/users")}
       onAdminLogin={() => nav("#/admin-login")}
-      onAdminPanel={() => nav("#/site")}
+      onSite={nav}
     />
   );
 }

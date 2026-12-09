@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
-/* مودال تأیید عمومی — برای خروج از حساب، حذف اکانت و بازیابی لیست.
-   بستن با کلیک روی پس‌زمینه یا کلید Escape. */
+/* مودال تأیید عمومی بر پایهٔ Dialog شادcn — برای خروج، حذف اکانت و بازیابی لیست */
 export default function ConfirmModal({
   open,
   title,
@@ -23,50 +23,20 @@ export default function ConfirmModal({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCancel();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onCancel]);
-
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-[90] grid place-items-center px-4">
-      <div
-        className="absolute inset-0 bg-[rgba(8,4,18,0.72)] backdrop-blur-[2px]"
-        onClick={onCancel}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        className="relative w-full max-w-sm rounded-2xl border border-line bg-panel p-5 shadow-2xl"
-      >
-        <h2 className="text-[15px] font-extrabold text-ink">{title}</h2>
-        <p className="mt-2 text-[13px] leading-7 text-mute">{message}</p>
-        <div className="mt-4 flex gap-2.5">
-          <button
-            onClick={onCancel}
-            className="flex-1 rounded-xl border border-line bg-card px-4 py-2.5 text-[13px] text-mute transition hover:text-ink"
-          >
+    <Dialog open={open} onOpenChange={(o) => !o && onCancel()}>
+      <DialogContent className="w-[min(94vw,420px)]">
+        <DialogTitle>{title}</DialogTitle>
+        <p className="mt-1 text-[13px] leading-7 text-mute">{message}</p>
+        <DialogFooter>
+          <Button variant="outline" onClick={onCancel}>
             {cancelLabel}
-          </button>
-          <button
-            onClick={onConfirm}
-            autoFocus
-            className={`flex-1 rounded-xl px-4 py-2.5 text-[13px] font-bold transition ${
-              danger
-                ? "bg-[#f87171] text-[#2b0a0a] hover:brightness-110"
-                : "bg-accent text-accent-ink hover:brightness-110"
-            }`}
-          >
+          </Button>
+          <Button variant={danger ? "destructive" : "default"} autoFocus onClick={onConfirm}>
             {confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -2,8 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import VoicePlayer from "./VoicePlayer";
+import { Dialog, DialogCloseX, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input, Textarea } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Item, Label, Store, StateKey } from "@/lib/types";
-import { STATES } from "@/lib/constants";
 import { allOrigins, allTypes, allStates } from "@/lib/storage";
 
 export type FormResult = Omit<Item, "id">;
@@ -196,8 +199,16 @@ export default function AddDialog({
   onClose: () => void;
   onSubmit: (data: FormResult, isNew: boolean) => void;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  /* تشخیص گفتار فقط در کروم/ادج هست (Web Speech API) — فایرفاکس پشتیبانی نمی‌کند.
+     در فایرفاکس: ضبط کار می‌کند، ولی متن خودکار نداریم و پرسشِ «ویس یا متن» را نشان نمی‌دهیم */
+  const srSupported =
+    typeof window !== "undefined" &&
+    !!(
+      (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition ??
+      (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition
+    );
   const [t, setT] = useState("");
   const [origin, setOrigin] = useState("ko");
   const [type, setType] = useState("Series");
@@ -263,8 +274,6 @@ export default function AddDialog({
   };
 
   useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
     if (openItem) {
       setT(openItem.t);
       setOrigin(openItem.origin);
@@ -304,12 +313,11 @@ export default function AddDialog({
     setNewState("");
     setStateNewOpen(false);
     setErr("");
-    if (!d.open) d.showModal();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openItem]);
 
   const close = () => {
     stopEverything();
-    ref.current?.close();
     onClose();
   };
 
@@ -398,8 +406,14 @@ export default function AddDialog({
         });
         const fr = new FileReader();
         fr.onload = () => {
-          setPendingVoice(String(fr.result));
-          setChoiceOpen(true); // ← سوال: ویس ثبت بشه یا متن؟
+          if (srSupported) {
+            setPendingVoice(String(fr.result));
+            setChoiceOpen(true); // ← سوال: ویس ثبت بشه یا متن؟ (فقط وقتی تشخیص گفتار هست)
+          } else {
+            // فایرفاکس و بقیه: ویس مستقیم ثبت می‌شود — متن خودکار وجود ندارد
+            setVoice(String(fr.result));
+            setVoiceText(null);
+          }
         };
         fr.onerror = () => setErr("ذخیرهٔ فایل صوتی ممکن نشد");
         fr.readAsDataURL(blob);
@@ -737,125 +751,126 @@ export default function AddDialog({
   const origins: Label[] = allOrigins(store);
   const types: Label[] = allTypes(store);
   const states: Label[] = allStates(store);
-  const inputCls =
-    "mt-1.5 block w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-[15px] text-ink outline-none focus:border-accent";
 
   return (
-    <dialog
-      ref={ref}
-      onClick={(e) => {
-        // کلیک روی پس‌زمینه (backdrop) → بستن
-        if (e.target === ref.current) close();
-      }}
-      onPaste={(e) => {
-        // پیست تصویر از کلیپ‌بورد (Ctrl+V) → مستقیم روی پوستر می‌نشیند
-        const f = [...(e.clipboardData?.files ?? [])].find((x) =>
-          x.type.startsWith("image/")
-        );
-        if (f) {
-          e.preventDefault();
-          handleFile(f, true);
-        }
-      }}
-      onClose={() => {
-        stopEverything();
-        onClose();
-      }}
-      className="fixed inset-0 m-auto h-fit max-h-[88dvh] w-[min(94vw,640px)] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-panel p-5 text-ink min-[480px]:p-6"
-    >
+    <Dialog open onOpenChange={(o) => { if (!o) close(); }}>
+      <DialogContent
+        wide
+        aria-label={openItem ? "ویرایش عنوان" : "افزودن عنوان جدید"}
+        onPaste={(e) => {
+          // پیست تصویر از کلیپ‌بورد (Ctrl+V) → مستقیم روی پوستر می‌نشیند
+          const f = [...(e.clipboardData?.files ?? [])].find((x) =>
+            x.type.startsWith("image/")
+          );
+          if (f) {
+            e.preventDefault();
+            handleFile(f, true);
+          }
+        }}
+      >
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">{openItem ? "ویرایش عنوان" : "افزودن عنوان جدید"}</h2>
-        <button
-          type="button"
-          onClick={close}
-          aria-label="بستن"
-          className="grid size-8 shrink-0 place-items-center rounded-lg border border-line text-mute hover:border-[#453268] hover:text-ink"
-        >
-          ✕
-        </button>
+        <DialogTitle>{openItem ? "ویرایش عنوان" : "افزودن عنوان جدید"}</DialogTitle>
+        <DialogCloseX onClose={close} />
       </div>
       <form onSubmit={submit} noValidate>
         <label className="block text-[13px] text-mute">
           نام فیلم یا سریال
-          <input
+          <Input
             dir="auto"
             maxLength={140}
             value={t}
             onChange={(e) => setT(e.target.value)}
             onBlur={onTitleBlur}
             placeholder="مثلاً: Lovely Runner"
-            className={inputCls}
+            className="mt-1.5"
           />
         </label>
 
         <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
-          <label className="block text-[13px] text-mute">
+          <div className="text-[13px] text-mute">
             دستهٔ اصلی
-            <div className="mt-1.5 flex gap-1.5">
-              <select value={origin} onChange={(e) => setOrigin(e.target.value)} className="w-full flex-1 rounded-xl border border-line bg-card px-3 py-2.5 text-[14px] text-ink outline-none focus:border-accent">
-                {origins.map((o) => (
-                  <option key={o.key} value={o.key}>{o.fa}</option>
-                ))}
-              </select>
+            <div className="mt-1.5">
+              <Select value={origin} onValueChange={(v) => setOrigin(v)}>
+                <SelectTrigger aria-label="دستهٔ اصلی">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {origins.map((o) => (
+                    <SelectItem key={o.key} value={o.key}>{o.fa}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             {originNewOpen ? (
               <div className="mt-1.5 flex gap-1.5">
-                <input autoFocus value={newOrigin} onChange={(e) => setNewOrigin(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addOriginInline(); } }} placeholder="مثلاً: تایلندی" maxLength={24} className="w-full flex-1 rounded-xl border border-line bg-card px-3 py-2 text-[13px] outline-none focus:border-accent" />
-                <button type="button" onClick={addOriginInline} className="rounded-xl bg-accent px-3 py-2 text-[13px] font-bold text-accent-ink">ثبت</button>
+                <Input autoFocus value={newOrigin} onChange={(e) => setNewOrigin(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addOriginInline(); } }} placeholder="مثلاً: تایلندی" maxLength={24} className="flex-1 py-2 text-[13px]" />
+                <Button type="button" size="sm" onClick={addOriginInline}>ثبت</Button>
               </div>
             ) : (
-              <button type="button" onClick={() => setOriginNewOpen(true)} className="mt-1.5 text-[12px] text-accent hover:underline">
+              <button type="button" onClick={() => setOriginNewOpen(true)} className="mt-1.5 cursor-pointer text-[12px] text-accent hover:underline">
                 ＋ دستهٔ جدید
               </button>
             )}
-          </label>
+          </div>
 
-          <label className="block text-[13px] text-mute">
+          <div className="text-[13px] text-mute">
             نوع (فرمت)
-            <div className="mt-1.5 flex gap-1.5">
-              <select value={type} onChange={(e) => setType(e.target.value)} className="w-full flex-1 rounded-xl border border-line bg-card px-3 py-2.5 text-[14px] text-ink outline-none focus:border-accent">
-                {types.map((o) => (
-                  <option key={o.key} value={o.key}>{o.fa}</option>
-                ))}
-              </select>
+            <div className="mt-1.5">
+              <Select value={type} onValueChange={(v) => setType(v)}>
+                <SelectTrigger aria-label="نوع">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {types.map((o) => (
+                    <SelectItem key={o.key} value={o.key}>{o.fa}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             {typeNewOpen ? (
               <div className="mt-1.5 flex gap-1.5">
-                <input autoFocus value={newType} onChange={(e) => setNewType(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addTypeInline(); } }} placeholder="مثلاً: ریالیتی‌شو" maxLength={24} className="w-full flex-1 rounded-xl border border-line bg-card px-3 py-2 text-[13px] outline-none focus:border-accent" />
-                <button type="button" onClick={addTypeInline} className="rounded-xl bg-accent px-3 py-2 text-[13px] font-bold text-accent-ink">ثبت</button>
+                <Input autoFocus value={newType} onChange={(e) => setNewType(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addTypeInline(); } }} placeholder="مثلاً: ریالیتی‌شو" maxLength={24} className="flex-1 py-2 text-[13px]" />
+                <Button type="button" size="sm" onClick={addTypeInline}>ثبت</Button>
               </div>
             ) : (
-              <button type="button" onClick={() => setTypeNewOpen(true)} className="mt-1.5 text-[12px] text-accent hover:underline">
+              <button type="button" onClick={() => setTypeNewOpen(true)} className="mt-1.5 cursor-pointer text-[12px] text-accent hover:underline">
                 ＋ نوع جدید
               </button>
             )}
-          </label>
+          </div>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
           <label className="block text-[13px] text-mute">
             سال <small>(اختیاری)</small>
-            <input inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value)} placeholder="۲۰۲۴ یا 2024" className={inputCls} />
+            <Input inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value)} placeholder="۲۰۲۴ یا 2024" className="mt-1.5" />
           </label>
-          <label className="block text-[13px] text-mute">
+          <div className="text-[13px] text-mute">
             نظر شخصی
-            <select value={state} onChange={(e) => setState(e.target.value as StateKey | "")} className={inputCls}>
-              <option value="">— هنوز نظر ندادم —</option>
-              {states.map((s) => (
-                <option key={s.key} value={s.key}>{s.fa}</option>
-              ))}
-            </select>
+            <div className="mt-1.5">
+              <Select value={state || "__none__"} onValueChange={(v) => setState(v === "__none__" ? "" : (v as StateKey))}>
+                <SelectTrigger aria-label="نظر شخصی">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">— هنوز نظر ندادم —</SelectItem>
+                  {states.map((s) => (
+                    <SelectItem key={s.key} value={s.key}>{s.fa}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             {stateNewOpen ? (
               <div className="mt-1.5 flex gap-1.5">
-                <input autoFocus value={newState} onChange={(e) => setNewState(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addStateInline(); } }} placeholder="مثلاً: شاهکار بی‌نقص" maxLength={24} className="w-full flex-1 rounded-xl border border-line bg-card px-3 py-2 text-[13px] outline-none focus:border-accent" />
-                <button type="button" onClick={addStateInline} className="rounded-xl bg-accent px-3 py-2 text-[13px] font-bold text-accent-ink">ثبت</button>
+                <Input autoFocus value={newState} onChange={(e) => setNewState(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addStateInline(); } }} placeholder="مثلاً: شاهکار بی‌نقص" maxLength={24} className="flex-1 py-2 text-[13px]" />
+                <Button type="button" size="sm" onClick={addStateInline}>ثبت</Button>
               </div>
             ) : (
-              <button type="button" onClick={() => setStateNewOpen(true)} className="mt-1.5 text-[12px] text-accent hover:underline">
+              <button type="button" onClick={() => setStateNewOpen(true)} className="mt-1.5 cursor-pointer text-[12px] text-accent hover:underline">
                 ＋ افزودن گزینهٔ نظر جدید
               </button>
             )}
-          </label>
+          </div>
         </div>
 
         {/* ---------- نظر صوتی یا متنی ---------- */}
@@ -865,13 +880,9 @@ export default function AddDialog({
           </div>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             {!recording && !choiceOpen && (
-              <button
-                type="button"
-                onClick={startRec}
-                className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
-              >
+              <Button type="button" variant="secondary" onClick={startRec}>
                 🎙 ضبط نظر
-              </button>
+              </Button>
             )}
             {recording && (
               <>
@@ -879,16 +890,20 @@ export default function AddDialog({
                   <span className="size-2.5 animate-pulse rounded-full bg-[#f87171]" />
                   در حال ضبط… {fmtTime(recSec)}
                 </span>
-                <button
-                  type="button"
-                  onClick={stopRec}
-                  className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
-                >
+                <Button type="button" variant="secondary" onClick={stopRec}>
                   ⏹ توقف
-                </button>
+                </Button>
               </>
             )}
           </div>
+
+          {/* راهنمای مرورگرهایی که تشخیص گفتار ندارند (مثل فایرفاکس) */}
+          {!srSupported && (
+            <p className="mt-2 rounded-xl border border-[#f6c27c44] bg-[#f6c27c0f] px-3.5 py-2.5 text-[12px] leading-6 text-[#f6c27c]">
+              مرورگر فعلی (مثل فایرفاکس) تبدیل گفتار به متن را پشتیبانی نمی‌کند؛ ضبط کار می‌کند و ویس ثبت
+              می‌شود، ولی «متن خودکار» نخواهی داشت. برای تبدیل خودکار ویس به متن، کروم یا ادج را امتحان کن.
+            </p>
+          )}
 
           {/* سوال بعد از ضبط: ویس یا متن؟ */}
           {choiceOpen && (
@@ -969,14 +984,14 @@ export default function AddDialog({
 
           <label className="mt-3 block text-[12.5px] text-mute">
             متن نظر <small>(اختیاری — حاصل تبدیل ویس هم همین‌جا می‌نشیند)</small>
-            <textarea
+            <Textarea
               dir="auto"
               rows={2}
               maxLength={600}
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="مثلاً: جذاب بود ولی کند پیش رفت"
-              className={`${inputCls} resize-y leading-7`}
+              className="mt-1.5"
             />
           </label>
         </div>
@@ -1142,14 +1157,13 @@ export default function AddDialog({
         {err && <p className="mt-3 text-[13px] text-[#f87171]">{err}</p>}
 
         <div className="mt-6 grid grid-cols-2 gap-2.5 min-[480px]:flex min-[480px]:justify-end">
-          <button type="button" onClick={close} className="rounded-xl border border-line px-4 py-2.5 text-[14px] hover:border-[#453268]">
+          <Button type="button" variant="outline" onClick={close}>
             انصراف
-          </button>
-          <button type="submit" className="rounded-xl bg-accent px-5 py-2.5 text-[14px] font-bold text-accent-ink">
-            ذخیره
-          </button>
+          </Button>
+          <Button type="submit">ذخیره</Button>
         </div>
       </form>
-    </dialog>
+      </DialogContent>
+    </Dialog>
   );
 }

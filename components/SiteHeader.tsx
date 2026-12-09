@@ -1,0 +1,118 @@
+"use client";
+
+import Avatar from "@/components/Avatar";
+import Logo from "@/components/Logo";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { followersOf, type AppUser } from "@/lib/storage";
+
+/* هدر مشترک صفحات عمومی سایت — طبق مشخصات:
+   راست: لوگو + لینک بخش‌ها · چپ: مهمان → ورود/ثبت‌نام، عضو → فقط عکس پروفایل با ساب‌منو */
+export default function SiteHeader({
+  me,
+  page = "home", // home | users — کدام لینک‌ها نشان داده شوند
+  onLogin,
+  onDash,
+  onLogout,
+  onSite,
+}: {
+  me: AppUser | null;
+  page?: "home" | "users";
+  onLogin: () => void;
+  onDash: () => void;
+  onLogout: () => void;
+  onSite: (hash: string) => void;
+}) {
+  const linkCls =
+    "hidden cursor-pointer rounded-xl px-3 py-2 text-[13px] text-mute transition hover:bg-card hover:text-ink sm:block";
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-line bg-panel/95 backdrop-blur">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5 min-[480px]:px-6">
+        {/* راست: لوگو + لینک‌ها */}
+        <div className="flex min-w-0 items-center gap-1.5">
+          <button onClick={() => onSite("#/")} className="flex shrink-0 cursor-pointer items-center" aria-label="FilmFolio">
+            <Logo height={32} />
+          </button>
+          <nav className="flex items-center">
+            {page === "home" ? (
+              <>
+                <button onClick={() => onSite("#/users")} className={linkCls}>
+                  لیست کاربران
+                </button>
+                <a href="#درباره" className={linkCls}>
+                  درباره ما
+                </a>
+                <a href="#تماس" className={linkCls}>
+                  تماس با ما
+                </a>
+              </>
+            ) : (
+              <>
+                <button onClick={() => onSite("#/users")} className="hidden cursor-pointer rounded-xl bg-card px-3 py-2 text-[13px] font-bold text-accent sm:block">
+                  لیست کاربران
+                </button>
+                <button onClick={() => onSite("#/")} className={linkCls}>
+                  صفحهٔ اصلی
+                </button>
+              </>
+            )}
+          </nav>
+        </div>
+
+        {/* چپ: ورود/ثبت‌نام برای مهمان — فقط عکس پروفایل برای عضو */}
+        <div className="flex shrink-0 items-center gap-2">
+          {me ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  className="cursor-pointer rounded-full border border-line bg-card p-1 transition hover:border-accent/60"
+                  aria-label="منوی حساب"
+                  title={me.name}
+                >
+                  <Avatar uid={me.id} name={me.name} size={34} />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onSelect={() => onDash()}>
+                  <span aria-hidden>🏠</span> داشبورد
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onSite(`#/u/${encodeURIComponent(me.id)}`)}>
+                  <span aria-hidden>👁</span> مشاهده پروفایل من
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onSite("#/settings")}>
+                  <span aria-hidden>⚙️</span> تنظیمات
+                </DropdownMenuItem>
+                {me.role === "admin" && (
+                  <DropdownMenuItem onSelect={() => onSite("#/site")}>
+                    <span aria-hidden>🔒</span> پنل مدیریت
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem variant="danger" onSelect={() => onLogout()}>
+                  <span aria-hidden>🚪</span> خروج از حساب
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <>
+              <Button variant="outline" onClick={onLogin}>
+                ورود
+              </Button>
+              <Button onClick={onLogin}>ثبت‌نام رایگان</Button>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/* شمارندهٔ فالوکننده — برای صفحهٔ کاربران */
+export const followerCount = (uid: string) => followersOf(uid).length;

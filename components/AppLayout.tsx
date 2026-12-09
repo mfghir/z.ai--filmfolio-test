@@ -4,6 +4,13 @@ import { useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
 import ConfirmModal from "@/components/ConfirmModal";
 import Logo from "@/components/Logo";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { faNum } from "@/lib/constants";
 import { followersOf, followingOf, inboxSeenTs, ownerInbox, unreadInboxCount, type AppUser } from "@/lib/storage";
 import { getTheme, setTheme, type Theme } from "@/lib/theme";
@@ -47,7 +54,6 @@ export default function AppLayout({
   onLogout: () => void;
   children: React.ReactNode;
 }) {
-  const [menu, setMenu] = useState(false); // ساب‌منوی آواتار
   const [drawer, setDrawer] = useState(false); // دراور موبایل
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [theme, setThemeState] = useState<Theme>("dark");
@@ -58,7 +64,6 @@ export default function AppLayout({
   }, []);
 
   const closeAll = () => {
-    setMenu(false);
     setDrawer(false);
   };
   const go = (hash: string) => {
@@ -165,49 +170,6 @@ export default function AppLayout({
     </>
   );
 
-  /* ساب‌منوی مختصر آواتار — فقط موارد لازم */
-  const avatarMenu = (
-    <div className="w-[240px] max-w-[84vw] overflow-hidden rounded-2xl border border-line bg-panel shadow-2xl">
-      <div className="flex items-center gap-3 border-b border-line bg-card px-4 py-3">
-        <Avatar uid={me.id} name={me.name} size={36} />
-        <span className="min-w-0">
-          <b className="block truncate text-[13px]" dir="auto">
-            {me.name}
-          </b>
-          <span className="text-[10.5px] text-faint">
-            {me.role === "admin" ? "ادمین سایت" : me.provider === "google" ? "اکانت گوگل" : "اکانت ایمیل/رمز"}
-          </span>
-        </span>
-      </div>
-      <div className="flex flex-col gap-0.5 p-2">
-        <button onClick={() => go("#/dash")} className={menuCls("dash")}>
-          <span aria-hidden>🏠</span> داشبورد
-        </button>
-        <button onClick={() => go(target(ACCOUNT[0]))} className={menuCls("public")}>
-          <span aria-hidden>👁</span> مشاهده پروفایل من
-        </button>
-        <button onClick={() => go("#/settings")} className={menuCls("settings")}>
-          <span aria-hidden>⚙️</span> تنظیمات
-        </button>
-        {me.role === "admin" && (
-          <button onClick={() => go("#/site")} className={menuCls("site")}>
-            <span aria-hidden>🔒</span> پنل مدیریت
-          </button>
-        )}
-        <div className="my-1 border-t border-line" />
-        <button
-          onClick={() => {
-            closeAll();
-            setConfirmLogout(true);
-          }}
-          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-right text-[13.5px] text-mute transition hover:bg-card hover:text-[#f87171]"
-        >
-          <span aria-hidden>🚪</span> خروج از حساب
-        </button>
-      </div>
-    </div>
-  );
-
   return (
     <div className="min-h-dvh">
       {/* نوبار بالای سایت */}
@@ -221,7 +183,7 @@ export default function AppLayout({
           {/* همبرگر موبایل */}
           <button
             onClick={() => {
-              setMenu(false);
+              closeAll();
               setDrawer(true);
             }}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line bg-card text-[16px] lg:hidden"
@@ -240,28 +202,51 @@ export default function AppLayout({
             <span aria-hidden>{theme === "dark" ? "☀️" : "🌙"}</span>
           </button>
 
-          {/* آواتار + ساب‌منوی مختصر */}
-          <span className="relative">
-            <button
-              onClick={() => setMenu(!menu)}
-              className="flex items-center gap-1.5 rounded-full border border-line bg-card py-1 pe-2.5 ps-1.5 transition hover:border-accent/60"
-              aria-label="منوی حساب"
-            >
-              <Avatar uid={me.id} name={me.name} size={32} />
-              <span className="hidden max-w-[110px] truncate text-[12.5px] font-bold text-ink sm:block" dir="auto">
-                {me.name}
-              </span>
-              <span aria-hidden className="text-[10px] text-faint">
-                {menu ? "▲" : "▼"}
-              </span>
-            </button>
-            {menu && <div className="absolute top-full end-0 mt-2 z-50">{avatarMenu}</div>}
-          </span>
+          {/* آواتار + ساب‌منوی مختصر (DropdownMenu شادcn) */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                className="flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card py-1 pe-2.5 ps-1.5 transition hover:border-accent/60"
+                aria-label="منوی حساب"
+              >
+                <Avatar uid={me.id} name={me.name} size={32} />
+                <span className="hidden max-w-[110px] truncate text-[12.5px] font-bold text-ink sm:block" dir="auto">
+                  {me.name}
+                </span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="text-faint">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onSelect={() => go("#/dash")}>
+                <span aria-hidden>🏠</span> داشبورد
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => go(target(ACCOUNT[0]))}>
+                <span aria-hidden>👁</span> مشاهده پروفایل من
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => go("#/settings")}>
+                <span aria-hidden>⚙️</span> تنظیمات
+              </DropdownMenuItem>
+              {me.role === "admin" && (
+                <DropdownMenuItem onSelect={() => go("#/site")}>
+                  <span aria-hidden>🔒</span> پنل مدیریت
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="danger"
+                onSelect={() => {
+                  closeAll();
+                  setConfirmLogout(true);
+                }}
+              >
+                <span aria-hidden>🚪</span> خروج از حساب
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
-
-      {/* پس‌زمینهٔ بستن ساب‌منو */}
-      {menu && <div className="fixed inset-0 z-40" onClick={() => setMenu(false)} />}
 
       <div className="mx-auto flex max-w-[1280px]">
         {/* سایدبار پنل — دسکتاپ */}

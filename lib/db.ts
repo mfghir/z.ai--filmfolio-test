@@ -39,6 +39,15 @@ type ActivityRow = {
   detail: string | null;
   created_at: string;
 };
+export type FeedbackRow = {
+  movie_uid: string;
+  movie_id: string;
+  voter: string;
+  voter_name: string | null;
+  vote: number | null;
+  comment: string | null;
+  created_at: string;
+};
 
 /* نتیجهٔ boot: جداول ساخته نشده‌اند یا اتصال برقرار نشد */
 export type BootResult = { ok: boolean; setupMissing: boolean; offline: boolean };
@@ -49,6 +58,7 @@ export type FetchAllData = BootResult & {
   avatars: AvatarRow[];
   follows: FollowRow[];
   activity: ActivityRow[];
+  feedback: FeedbackRow[];
 };
 
 const emptyData = (): Omit<FetchAllData, keyof BootResult> => ({
@@ -57,6 +67,7 @@ const emptyData = (): Omit<FetchAllData, keyof BootResult> => ({
   avatars: [],
   follows: [],
   activity: [],
+  feedback: [],
 });
 
 const isMissingTable = (msg?: string) =>
@@ -77,6 +88,19 @@ export async function fetchAll(): Promise<FetchAllData> {
     if (isMissingTable(firstErr?.message))
       return { ok: false, setupMissing: true, offline: false, ...emptyData() };
     if (firstErr) return { ok: false, setupMissing: false, offline: true, ...emptyData() };
+    // جدول feedback مخصوص v4.5 است — اگر هنوز ساخته نشده باشد، boot را نمی‌شکند؛ فقط خالی می‌ماند
+    let feedback: FeedbackRow[] = [];
+    try {
+      const fb = await supabase
+        .from("feedback")
+        .select("movie_uid,movie_id,voter,voter_name,vote,comment,created_at")
+        .order("created_at", { ascending: false })
+        .limit(1000);
+      if (!fb.error) feedback = (fb.data ?? []) as FeedbackRow[];
+      else console.warn("feedback:", fb.error.message);
+    } catch {
+      /* جدول هنوز ساخته نشده — بی‌اهمیت */
+    }
     return {
       ok: true,
       setupMissing: false,
@@ -86,6 +110,7 @@ export async function fetchAll(): Promise<FetchAllData> {
       avatars: (avatars.data ?? []) as AvatarRow[],
       follows: (follows.data ?? []) as FollowRow[],
       activity: (activity.data ?? []) as ActivityRow[],
+      feedback,
     };
   } catch {
     return { ok: false, setupMissing: false, offline: true, ...emptyData() };
@@ -164,6 +189,32 @@ export async function insertActivityRow(e: { uid: string | null; actor_name: str
     detail: e.detail ?? null,
   });
   if (error) console.warn("activity:", error.message);
+}
+
+/* بازخورد بیننده روی یک عنوان — حداکثر یک ردیف به‌ازای هر (فیلم، بیننده)؛ upsert می‌کنیم */
+export async function upsertFeedbackRow(e: {
+  movie_uid: string;
+  movie_id: string;
+  voter: string;
+  voter_name: string;
+  vote: number | null;
+  comment: string | null;
+}) {
+  const { error } = await supabase.from("feedback").upsert(
+    { ...e, updated_at: new Date().toISOString() },
+    { onConflict: "movie_uid,movie_id,voter" }
+  );
+  if (error) console.warn("feedback:", error.message);
+}
+
+export async function deleteFeedbackRow(movieUid: string, movieId: string, voter: string) {
+  const { error } = await supabase
+    .from("feedback")
+    .delete()
+    .eq("movie_uid", movieUid)
+    .eq("movie_id", movieId)
+    .eq("voter", voter);
+  if (error) console.warn("feedback-delete:", error.message);
 }
 
 /* حذف پروفایل (خود کاربر یا ادمین) — cascade داده‌ها و فالوها را هم پاک می‌کند */

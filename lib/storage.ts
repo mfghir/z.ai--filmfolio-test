@@ -2,19 +2,22 @@
 
 import seedData from "@/data/movies.json";
 import type { Item, Label, Store } from "./types";
-import { DEFAULT_ORIGINS, DEFAULT_TYPES } from "./constants";
+import { DEFAULT_ORIGINS, DEFAULT_TYPES, STATES } from "./constants";
 import {
   fetchAll,
   saveStoreRow,
   insertFollowRow,
   deleteFollowRow,
   insertActivityRow,
+  upsertFeedbackRow,
+  deleteFeedbackRow,
   deleteProfileRow,
   renameProfileRow,
   setAvatarRow,
   clearAvatarRow,
   ensureProfile,
   type ProfileRow,
+  type FeedbackRow,
   type FetchAllData,
 } from "./db";
 
@@ -57,6 +60,7 @@ type Mem = {
   avatars: Record<string, string>;
   follows: Record<string, string[]>;
   activity: ActivityEntry[];
+  feedback: FeedbackEntry[];
   me: AppUser | null;
   booted: boolean;
   setupMissing: boolean; // جداول Supabase هنوز ساخته نشده‌اند
@@ -69,6 +73,7 @@ const Mem: Mem = {
   avatars: {},
   follows: {},
   activity: [],
+  feedback: [],
   me: null,
   booted: false,
   setupMissing: false,
@@ -106,6 +111,8 @@ const toAppUser = (p: ProfileRow): AppUser => ({
   createdAt: Date.parse(p.created_at),
 });
 
+/* ---------- لاگ فعالیت سایت ---------- */
+
 export type ActivityEntry = {
   ts: number;
   uid: string | null;
@@ -136,6 +143,7 @@ export async function bootApp(): Promise<{ ok: boolean; setupMissing: boolean; o
     Mem.follows = {};
     for (const r of res.follows) (Mem.follows[r.follower] ??= []).push(r.followee);
     Mem.activity = res.activity.map(toActivity);
+    Mem.feedback = (res.feedback ?? []).map(toFeedback);
 
     // پروفایل من — اگر بعد از ثبت‌نام ساخته نشده بود، همین‌جا ساخته می‌شود (self-heal)
     const prof = await ensureProfile();
@@ -176,7 +184,27 @@ export function saveUsers(users: AppUser[]): boolean {
   return true;
 }
 
-/* ---------- لاگ فعالیت سایت ---------- */
+/* ---------- بازخورد بینندگان (لایک/دیس‌لایک/کامنت روی فیلم‌های دیگران) ---------- */
+
+export type FeedbackEntry = {
+  movieUid: string; // صاحب لیست
+  movieId: string; // آی‌دی عنوان در استور صاحب
+  voter: string;
+  voterName: string;
+  vote: 1 | -1 | null;
+  comment: string | null;
+  ts: number;
+};
+
+const toFeedback = (r: FeedbackRow): FeedbackEntry => ({
+  movieUid: r.movie_uid,
+  movieId: r.movie_id,
+  voter: r.voter,
+  voterName: r.voter_name ?? "کاربر",
+  vote: r.vote === 1 ? 1 : r.vote === -1 ? -1 : null,
+  comment: r.comment,
+  ts: Date.parse(r.created_at),
+});
 
 export function loadActivity(): ActivityEntry[] {
   return Mem.activity;
@@ -210,6 +238,8 @@ export const activityFa: Record<string, string> = {
   "vote-clear": "برداشتن لایک/دیس‌لایک",
   "add-origin": "افزودن دستهٔ جدید",
   "add-type": "افزودن نوع جدید",
+  "add-state": "افزودن نظر شخصی جدید",
+  comment: "کامنت روی عنوان",
   import: "ورودی JSON",
   "reset-data": "بازگشت به دادهٔ اولیه",
   "user-deleted": "حذف کاربر توسط ادمین",
@@ -253,6 +283,117 @@ export function unfollowUser(uid: string, target: string) {
     notify();
     void deleteFollowRow(uid, target);
   }
+}
+
+/* ---------- لایک/دیس‌لایک و کامنت بینندگان ---------- */
+
+export function loadFeedback(): FeedbackEntry[] {
+  return Mem.feedback;
+}
+
+/* آمار رأی یک عنوان: تعداد لایک، دیس‌لایک و رأی خودِ بیننده */
+export function movieVotes(
+  movieUid: string,
+  movieId: string,
+  viewerId?: string | null
+): { likes: number; dislikes: number; my: 1 | -1 | 0 } {
+  const rows = Mem.feedback.filter((f) => f.movieUid === movieUid && f.movieId === movieId);
+  const mine = viewerId ? (rows.find((f) => f.voter === viewerId)?.vote ?? null) : null;
+  return {
+    likes: rows.filter((f) => f.vote === 1).length,
+    dislikes: rows.filter((f) => f.vote === -1).length,
+    my: mine === 1 || mine === -1 ? mine : 0,
+  };
+}
+
+/* کامنت‌های ثبت‌شده روی یک عنوان — قدیمی به جدید */
+export function movieComments(movieUid: string, movieId: string): FeedbackEntry[] {
+  return Mem.feedback
+    .filter((f) => f.movieUid === movieUid && f.movieId === movieId && f.comment)
+    .sort((a, b) => a.ts - b.ts);
+}
+
+/* ثبت/به‌روزرسانی رأی و کامنت بیننده — اگر هیچ‌کدام نبود، ردیف حذف می‌شود */
+export function setFeedback(
+  movieUid: string,
+  movieId: string,
+  voter: string,
+  voterName: string,
+  vote: 1 | -1 | null,
+  comment: string | null
+) {
+  const i = Mem.feedback.findIndex(
+    (f) => f.movieUid === movieUid && f.movieId === movieId && f.voter === voter
+  );
+  if (!vote && !(comment && comment.trim())) {
+    if (i >= 0) Mem.feedback.splice(i, 1);
+    notify();
+    void deleteFeedbackRow(movieUid, movieId, voter);
+    return;
+  }
+  const row: FeedbackEntry = {
+    movieUid,
+    movieId,
+    voter,
+    voterName,
+    vote,
+    comment: comment && comment.trim() ? comment.trim() : null,
+    ts: Date.now(),
+  };
+  if (i >= 0) {
+    // رأی قبلی حفظ می‌شود اگر فقط کامنت عوض شد و برعکس — ولی timestamp تازه می‌ماند تا ادمین صفحه نوتیف را ببیند
+    Mem.feedback[i] = { ...Mem.feedback[i], ...row, ts: Date.now() };
+  } else {
+    Mem.feedback.unshift(row);
+  }
+  notify();
+  void upsertFeedbackRow({
+    movie_uid: movieUid,
+    movie_id: movieId,
+    voter,
+    voter_name: voterName,
+    vote,
+    comment: row.comment,
+  });
+  logActivity(
+    vote === 1 ? "like" : vote === -1 ? "dislike" : "comment",
+    voter,
+    voterName,
+    comment && comment.trim() ? comment.trim().slice(0, 80) : undefined
+  );
+}
+
+/* همهٔ بازخوردهای روی فیلم‌های یک کاربر (صندوق اعلان‌ها) — تازه به قدیمی */
+export function ownerInbox(ownerUid: string): FeedbackEntry[] {
+  return Mem.feedback
+    .filter((f) => f.movieUid === ownerUid)
+    .sort((a, b) => b.ts - a.ts);
+}
+
+/* نشان خوانده‌شدن اعلان‌ها — در مرورگرِ همان دستگاه (آخرین بار صفحهٔ اعلان باز شده) */
+const seenKey = (uid: string) => `ff-seen-${uid}`;
+
+export function inboxSeenTs(uid: string): number {
+  try {
+    return Number(localStorage.getItem(seenKey(uid)) ?? 0) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function markInboxSeen(uid: string) {
+  try {
+    localStorage.setItem(seenKey(uid), String(Date.now()));
+  } catch {
+    /* حافظهٔ خصوصی مرورگر — بی‌اهمیت */
+  }
+  notify();
+}
+
+/* تعداد اعلان‌های خوانده‌نشده (برای نشان کنار منوها) */
+export function unreadInboxCount(uid: string): number {
+  const seen = inboxSeenTs(uid);
+  return ownerInbox(uid).filter((f) => f.ts > seen).length;
 }
 
 /* ---------- تغییرات اکانت ---------- */
@@ -344,6 +485,11 @@ export function allOrigins(store: Store): Label[] {
 
 export function allTypes(store: Store): Label[] {
   return [...DEFAULT_TYPES, ...store.types];
+}
+
+/* گزینه‌های نظر شخصی: شش سطح پیش‌فرض + نظرهای سفارشی کاربر */
+export function allStates(store: Store): Label[] {
+  return [...STATES.map((s) => ({ key: s.key, fa: s.fa })), ...(store.states ?? [])];
 }
 
 /* دادهٔ نهایی = (کاتالوگ فقط برای ادمین) − حذف‌شده‌ها + ویرایش‌ها + افزوده‌های کاربر */

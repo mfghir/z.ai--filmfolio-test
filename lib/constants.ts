@@ -48,10 +48,15 @@ export const STATES: { key: StateKey; fa: string; color: string }[] = [
   { key: "Aweful", fa: "افتضاح", color: "#f87171" },
 ];
 
-export const stateColor = (k: string) =>
-  STATES.find((s) => s.key === k)?.color ?? "#9aa3b5";
-export const stateFa = (k: string) =>
-  STATES.find((s) => s.key === k)?.fa ?? k;
+export const stateColor = (k: string, custom?: Label[]) => {
+  const c = STATES.find((s) => s.key === k)?.color;
+  if (c) return c;
+  // نظرهای سفارشی: رنگ بر اساس ترتیب در لیست — از یک پالت هماهنگ با پالت Galaxy
+  const i = custom?.findIndex((s) => s.key === k) ?? -1;
+  return ["#e54ed0", "#9f45b0", "#2dd4a8", "#38bdf8", "#f472b6"][((i % 5) + 5) % 5];
+};
+export const stateFa = (k: string, custom?: Label[]) =>
+  STATES.find((s) => s.key === k)?.fa ?? custom?.find((s) => s.key === k)?.fa ?? k;
 export const originFa = (key: string, custom: Label[]) =>
   DEFAULT_ORIGINS.find((o) => o.key === key)?.fa ??
   custom.find((o) => o.key === key)?.fa ??

@@ -25,11 +25,17 @@ const ICONS = {
   ),
 };
 
+/* آمار بازخورد بینندگان روی این عنوان (فقط در حالت نمایش لیست دیگران) */
+export type CardStats = { likes: number; dislikes: number; comments: number; my: 1 | -1 | 0 };
+
 export default function MovieCard({
   item,
   customOrigins,
   customTypes,
-  readOnly = false, // لیست کاربر دیگر → بدون ویرایش/حذف
+  customStates,
+  readOnly = false, // لیست کاربر دیگر → بدون ویرایش/حذف + با لایک/دیس‌لایک بیننده
+  stats,
+  onFeedback,
   onEdit,
   onDelete,
   onOpen, // کلیک روی کارت → مودال جزئیات
@@ -37,12 +43,16 @@ export default function MovieCard({
   item: Item;
   customOrigins: Label[];
   customTypes: Label[];
+  customStates?: Label[];
   readOnly?: boolean;
+  stats?: CardStats;
+  onFeedback?: (it: Item) => void;
   onEdit: (it: Item) => void;
   onDelete: (it: Item) => void;
   onOpen: (it: Item) => void;
 }) {
   const oc = ORIGIN_COLORS[item.origin] ?? "#8b93a7";
+  const st = item.state;
   return (
     <article
       onClick={() => onOpen(item)}
@@ -90,19 +100,9 @@ export default function MovieCard({
         >
           {typeFa(item.type, customTypes)}
         </span>
-        {item.vote === 1 && (
-          <span className="rounded-full border border-[#34d39955] px-2 py-0.5 text-[#34d399]" title="لایک">
-            👍
-          </span>
-        )}
-        {item.vote === -1 && (
-          <span className="rounded-full border border-[#f8717155] px-2 py-0.5 text-[#f8a1a1]" title="دیس‌لایک">
-            👎
-          </span>
-        )}
       </div>
 
-      {item.state ? (
+      {st ? (
         <button
           onClick={(e) => {
             e.stopPropagation();
@@ -111,12 +111,12 @@ export default function MovieCard({
           title={readOnly ? undefined : "ویرایش نظر"}
           className="self-start rounded-full px-3 py-1 text-[12px] font-medium transition hover:brightness-125 disabled:cursor-default"
           style={{
-            color: stateColor(item.state),
-            background: stateColor(item.state) + "1c",
-            border: `1px solid ${stateColor(item.state)}55`,
+            color: stateColor(st, customStates),
+            background: stateColor(st, customStates) + "1c",
+            border: `1px solid ${stateColor(st, customStates)}55`,
           }}
         >
-          {item.state} · {stateFa(item.state)}
+          {stateFa(st, customStates)}
         </button>
       ) : (
         readOnly ? null : (
@@ -130,6 +130,45 @@ export default function MovieCard({
             نظرت چیه؟
           </button>
         )
+      )}
+
+      {/* لایک/دیس‌لایک فقط برای بینندهٔ لیست دیگران — کلیک → مودال پرسش‌وپاسخ */}
+      {readOnly && stats && (
+        <div className="flex items-center gap-1.5 text-[11.5px]">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onFeedback?.(item);
+            }}
+            title="لایک + نظرت را بنویس"
+            className={`rounded-full border px-2.5 py-1 transition ${
+              stats.my === 1
+                ? "border-[#34d399] bg-[#34d3991f] font-bold text-[#34d399]"
+                : "border-line text-mute hover:border-[#34d399]"
+            }`}
+          >
+            👍 {faNum(stats.likes)}
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onFeedback?.(item);
+            }}
+            title="دیس‌لایک + نظرت را بنویس"
+            className={`rounded-full border px-2.5 py-1 transition ${
+              stats.my === -1
+                ? "border-[#f87171] bg-[#f871711f] font-bold text-[#f8a1a1]"
+                : "border-line text-mute hover:border-[#f87171]"
+            }`}
+          >
+            👎 {faNum(stats.dislikes)}
+          </button>
+          {stats.comments > 0 && (
+            <span className="rounded-full bg-panel px-2 py-1 text-faint" title="تعداد کامنت‌ها">
+              💬 {faNum(stats.comments)}
+            </span>
+          )}
+        </div>
       )}
 
       {!readOnly && (

@@ -3,18 +3,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import AddDialog, { type FormResult } from "@/components/AddDialog";
 import DetailDialog from "@/components/DetailDialog";
-import MovieCard from "@/components/MovieCard";
+import FeedbackModal from "@/components/FeedbackModal";
+import MovieCard, { type CardStats } from "@/components/MovieCard";
 import { faNum, STATES, originFa, ORIGIN_COLORS, ORIGIN_FLAGS, typeFa } from "@/lib/constants";
 import Avatar from "@/components/Avatar";
 import {
   allOrigins,
+  allStates,
   allTypes,
   deriveItems,
   emptyStore,
   followUser,
   followersOf,
+  followingOf,
   isFollowing,
   loadStore,
+  movieComments,
+  movieVotes,
   saveStore,
   logActivity,
   unfollowUser,
@@ -74,6 +79,7 @@ export default function Watchlist({
   const [flashId, setFlashId] = useState<string | null>(null);
   const [pick, setPick] = useState<Item | null>(null);
   const [detailItem, setDetailItem] = useState<Item | null>(null);
+  const [fbItem, setFbItem] = useState<Item | null>(null); // مودال پرسش‌وپاسخ بازخورد
   const gridTop = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -91,6 +97,8 @@ export default function Watchlist({
   const items = useMemo(() => deriveItems(store), [store]);
   const origins = useMemo(() => allOrigins(store), [store]);
   const types = useMemo(() => allTypes(store), [store]);
+  const stateOptions = useMemo(() => allStates(store), [store]);
+  const notedCount = items.filter((it) => it.state).length;
 
   const countBy = (fn: (it: Item) => boolean) =>
     faNum(items.filter(fn).length);
@@ -243,22 +251,29 @@ export default function Watchlist({
     say("حذف شد");
   };
 
-  /* لایک/دیس‌لایک — مستقیم روی داده ذخیره می‌شود */
-  const setItemVote = (it: Item, v: 1 | -1 | 0) => {
+  /* نظر شخصی سفارشی جدید — مثل دسته و نوع در استور ذخیره می‌شود */
+  const addStateKey = (fa: string) => {
+    const key = "cs-" + Math.random().toString(36).slice(2, 8);
     setStore((s) => {
-      const ns: Store = { ...s, added: [...s.added], edits: { ...s.edits } };
-      if (it.id.startsWith("u-")) {
-        ns.added = ns.added.map((x) => (x.id === it.id ? { ...x, vote: v } : x));
-      } else {
-        ns.edits[it.id] = { ...ns.edits[it.id], vote: v };
-      }
+      const ns = { ...s, states: [...(s.states ?? []), { key, fa: fa.trim() }] };
       saveStore(ns, uid);
       return ns;
     });
-    logActivity(v === 1 ? "like" : v === -1 ? "dislike" : "vote-clear", uid, user.name, it.t);
-    // مودال جزئیات هم لحظه‌ای به‌روز شود
-    setDetailItem((d) => (d && d.id === it.id ? { ...d, vote: v } : d));
+    logActivity("add-state", uid, user.name, fa.trim());
+    return key;
   };
+
+  /* آمار بازخورد بینندگان برای کارت‌ها — فقط وقتی بینندهٔ لیست دیگران هستیم.
+     هر رندر از نو محاسبه می‌شود تا بعد از ثبت بازخورد، عددها همان لحظه تازه شوند */
+  const cardStats = (() => {
+    if (!readOnly) return null;
+    const map: Record<string, CardStats> = {};
+    for (const it of items) {
+      const v = movieVotes(uid, it.id, viewer?.id ?? null);
+      map[it.id] = { ...v, comments: movieComments(uid, it.id).length };
+    }
+    return map;
+  })();
 
   const addOriginKey = (fa: string) => {
     const key = "o-" + fa.trim().slice(0, 12) + "-" + Math.random().toString(36).slice(2, 5);
@@ -386,12 +401,6 @@ export default function Watchlist({
   }
 
   /* ---------- UI ---------- */
-  const pill = (small = false) =>
-    `inline-flex shrink-0 items-center gap-2 rounded-full border transition cursor-pointer ${
-      small ? "px-3.5 py-2 text-[12.5px]" : "px-[18px] py-[10px] text-[13.5px]"
-    }`;
-  const pillOn = "border-accent bg-accent/10 text-ink";
-  const pillOff = "border-line bg-panel text-mute hover:border-[#453268]";
 
   return (
     <div className={embedded ? "" : "mx-auto max-w-6xl px-4 min-[480px]:px-6"}>
@@ -401,158 +410,119 @@ export default function Watchlist({
       {!embedded && (
       <header className="pt-6 min-[480px]:pt-8">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5">
-            <span className="text-2xl">🎬</span>
-            <span className="text-[16px] font-extrabold tracking-wide text-ink" dir="ltr">
-              FilmFolio
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={onHome}
+            className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[13px] text-mute transition hover:border-[#453268] hover:text-ink"
+          >
+            → خانه
+          </button>
+          {/* خروج برای هر بینندهٔ لاگین‌شده؛ «ورود» فقط برای مهمان */}
+          {viewer || isOwn ? (
             <button
-              onClick={onHome}
-              className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[13px] text-mute transition hover:border-[#453268] hover:text-ink"
+              onClick={onLogout}
+              className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[13px] text-mute transition hover:border-[#f87171] hover:text-[#f87171]"
             >
-              → خانه
+              خروج
             </button>
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute">
-              <Avatar uid={user.id} name={user.name} size={26} />
-              لیستِ: <b className="text-ink" dir="auto">{user.name}</b>
-            </span>
-            {/* خروج برای هر بینندهٔ لاگین‌شده؛ «ورود» فقط برای مهمان */}
-            {viewer || isOwn ? (
-              <button
-                onClick={onLogout}
-                className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[13px] text-mute transition hover:border-[#f87171] hover:text-[#f87171]"
-              >
-                خروج
-              </button>
-            ) : (
-              <button
-                onClick={onLogin}
-                className="rounded-xl bg-accent px-3.5 py-2 text-[13px] font-bold text-accent-ink"
-              >
-                ورود
-              </button>
-            )}
-          </div>
+          ) : (
+            <button
+              onClick={onLogin}
+              className="rounded-xl bg-accent px-3.5 py-2 text-[13px] font-bold text-accent-ink"
+            >
+              ورود
+            </button>
+          )}
         </div>
 
-        <h1 className="mt-4 bg-gradient-to-l from-accent via-[#f7a8e8] to-accent bg-clip-text text-[clamp(1.5rem,5.5vw,2.6rem)] font-extrabold leading-[1.45] text-transparent">
-          {isOwn ? (
-            <>
-              هر چیزی که دیدم،
-              <br />
-              با یک کلمه نظر
-            </>
-          ) : (
-            <>پروندهٔ فیلم‌های {user.name}</>
-          )}
-        </h1>
-        <p className="mt-2.5 max-w-[60ch] text-[14px] min-[480px]:text-[15px] text-mute">
-          {isOwn ? (
-            <>
-              لیست شخصی فیلم‌ها، سریال‌ها و انیمه‌هایی که تماشا کردی — کره‌ای، هالیوودی، چینی و ژاپنی.
-              می‌شود نظر داد، عنوان و دستهٔ جدید اضافه کرد و لینکش را با بقیه به اشتراک گذاشت.
-            </>
-          ) : (
-            <>
-              لیست فیلم‌ها و سریال‌هایی که {user.name} دیده — با نظراتش. این لیست فقط برای دیدن است؛
-              برای تغییر آن باید با حساب خودت وارد شوی.
-            </>
-          )}
-        </p>
-        {readOnly && (
-          <div className="mt-2.5 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3.5 py-1.5 text-[12px] text-faint">
-              👁 حالت نمایش — لیستِ {user.name}
-            </span>
-            <span key={`fol-${fTick}`} className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3.5 py-1.5 text-[12px] text-faint">
-              👥 {faNum(followersOf(user.id).length)} فالوکننده
-            </span>
-            {viewer ? (
-              <button
-                onClick={toggleFollow}
-                className={`rounded-full px-3.5 py-1.5 text-[12px] font-bold transition ${
-                  isFollowing(viewer.id, user.id)
-                    ? "border border-line bg-card text-mute hover:border-[#f87171] hover:text-[#f87171]"
-                    : "bg-accent text-accent-ink hover:brightness-110"
-                }`}
-              >
-                {isFollowing(viewer.id, user.id) ? "✓ فالو‌شده — لغو" : `+ فالو ${user.name}`}
-              </button>
-            ) : (
-              <button
-                onClick={onLogin}
-                className="rounded-full bg-accent px-3.5 py-1.5 text-[12px] font-bold text-accent-ink"
-              >
-                ورود برای فالو و ویرایش لیست خودت
-              </button>
-            )}
+        {/* کارت پروفایل کاربر — عکس و نام + آمار کلیدی */}
+        <div className="mt-5 flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-panel p-4 min-[480px]:p-5">
+          <Avatar uid={user.id} name={user.name} size={72} />
+          <div className="min-w-0 flex-1">
+            <h1 className="flex flex-wrap items-center gap-2 text-[clamp(1.3rem,4.5vw,1.9rem)] font-extrabold leading-relaxed" dir="auto">
+              {user.name}
+              {isOwn && (
+                <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-bold text-accent">شما</span>
+              )}
+            </h1>
+            <div className="mt-2 flex flex-wrap gap-1.5 text-[12px]">
+              <span className="rounded-full bg-card px-3 py-1 text-mute">👥 {faNum(followersOf(user.id).length)} فالوکننده</span>
+              <span className="rounded-full bg-card px-3 py-1 text-mute">👤 {faNum(followingOf(user.id).length)} فالو‌شده</span>
+              <span className="rounded-full bg-card px-3 py-1 text-mute">🎞 {faNum(items.length)} عنوان</span>
+              <span className="rounded-full bg-card px-3 py-1 text-mute">💬 {faNum(notedCount)} نظر</span>
+            </div>
           </div>
-        )}
+          {/* فالو/آنفالو برای بینندهٔ لاگین‌شده */}
+          {!isOwn && viewer && (
+            <button
+              onClick={toggleFollow}
+              className={`rounded-xl px-4 py-2.5 text-[13px] font-bold transition ${
+                isFollowing(viewer.id, user.id)
+                  ? "border border-line bg-card text-mute hover:border-[#f87171] hover:text-[#f87171]"
+                  : "bg-accent text-accent-ink hover:brightness-110"
+              }`}
+            >
+              {isFollowing(viewer.id, user.id) ? "✓ فالو‌شده — لغو" : "+ فالو"}
+            </button>
+          )}
+          {!isOwn && !viewer && (
+            <button
+              onClick={onLogin}
+              className="rounded-xl border border-line bg-card px-4 py-2.5 text-[13px] text-mute transition hover:border-accent hover:text-ink"
+            >
+              ورود برای فالو و رأی
+            </button>
+          )}
+        </div>
+        <p className="mt-3 max-w-[62ch] text-[13.5px] leading-7 text-mute">
+          {isOwn
+            ? "این نسخهٔ عمومی لیستت است — همان چیزی که بقیه می‌بینند؛ رأی و کامنت فقط برای بیننده‌ها فعال است."
+            : `لیست فیلم‌ها و سریال‌هایی که ${user.name} دیده، با نظرها و بازخورد بینندگان. روی هر کارت بزن تا جزئیات و پرسش‌وپاسخ‌هایش را ببینی.`}
+        </p>
       </header>
       )}
 
-      {/* فیلتر دستهٔ اصلی */}
-      <div className="thin-scroll mt-6 flex gap-2.5 overflow-x-auto pb-2">
-        <button className={`${pill()} ${filter.origin === "all" ? pillOn : pillOff}`} onClick={() => setF({ origin: "all" })}>
-          <span className="text-[15px] leading-none">🎬</span>
-          همه <b className="text-[15px]">{faNum(items.length)}</b>
-        </button>
-        {origins.map((o) => (
-          <button
-            key={o.key}
-            className={`${pill()} ${filter.origin === o.key ? pillOn : pillOff}`}
-            onClick={() => setF({ origin: o.key })}
-          >
-            {/* پرچم کشور برای دسته‌های اصلی؛ دسته‌های سفارشی نقطهٔ رنگی */}
-            {ORIGIN_FLAGS[o.key] ? (
-              <img
-                src={`https://flagcdn.com/w40/${ORIGIN_FLAGS[o.key]}.png`}
-                alt=""
-                width={22}
-                height={15}
-                loading="lazy"
-                className="rounded-[3px] border border-line/60 object-cover"
-              />
-            ) : (
-              <span className="size-2 rounded-full" style={{ background: ORIGIN_COLORS[o.key] ?? "#8b93a7" }} />
-            )}
-            {o.fa} <b className="text-[15px]">{countBy((it) => it.origin === o.key)}</b>
-          </button>
-        ))}
-      </div>
-
-      {/* فیلتر نوع */}
-      <div className="thin-scroll mt-2 flex gap-2 overflow-x-auto pb-2">
-        <button className={`${pill(true)} ${filter.type === "all" ? pillOn : pillOff}`} onClick={() => setF({ type: "all" })}>
-          همهٔ انواع
-        </button>
-        {types.map((tp) => (
-          <button key={tp.key} className={`${pill(true)} ${filter.type === tp.key ? pillOn : pillOff}`} onClick={() => setF({ type: tp.key })}>
-            {tp.fa} <b>{countBy((it) => it.type === tp.key)}</b>
-          </button>
-        ))}
-      </div>
-
-      {/* فیلتر نظر */}
-      <div className="thin-scroll mt-2 flex gap-2 overflow-x-auto pb-2">
-        <button className={`${pill(true)} ${filter.state === "all" ? pillOn : pillOff}`} onClick={() => setF({ state: "all" })}>
-          همهٔ نظرات
-        </button>
-        {STATES.map((s) => (
-          <button
-            key={s.key}
-            className={`${pill(true)} ${filter.state === s.key ? pillOn : pillOff}`}
-            style={filter.state === s.key ? { borderColor: s.color, background: s.color + "22" } : undefined}
-            onClick={() => setF({ state: s.key })}
-          >
-            {s.key} <b>{countBy((it) => it.state === s.key)}</b>
-          </button>
-        ))}
-        <button className={`${pill(true)} ${filter.state === "none" ? pillOn : pillOff}`} onClick={() => setF({ state: "none" })}>
-          بدون نظر <b>{countBy((it) => it.state === "")}</b>
-        </button>
+      {/* فیلترها — به‌صورت select تا صفحه شلوغ نشود */}
+      <div className="mt-6 grid grid-cols-2 gap-2 min-[640px]:grid-cols-3">
+        <select
+          value={filter.origin}
+          onChange={(e) => setF({ origin: e.target.value })}
+          className="rounded-xl border border-line bg-panel px-3 py-2.5 text-[13px] text-ink outline-none focus:border-accent"
+          aria-label="فیلتر دستهٔ اصلی"
+        >
+          <option value="all">همهٔ دسته‌ها ({faNum(items.length)})</option>
+          {origins.map((o) => (
+            <option key={o.key} value={o.key}>
+              {o.fa} ({countBy((it) => it.origin === o.key)})
+            </option>
+          ))}
+        </select>
+        <select
+          value={filter.type}
+          onChange={(e) => setF({ type: e.target.value })}
+          className="rounded-xl border border-line bg-panel px-3 py-2.5 text-[13px] text-ink outline-none focus:border-accent"
+          aria-label="فیلتر نوع"
+        >
+          <option value="all">همهٔ انواع</option>
+          {types.map((tp) => (
+            <option key={tp.key} value={tp.key}>
+              {tp.fa} ({countBy((it) => it.type === tp.key)})
+            </option>
+          ))}
+        </select>
+        <select
+          value={filter.state}
+          onChange={(e) => setF({ state: e.target.value })}
+          className="col-span-2 rounded-xl border border-line bg-panel px-3 py-2.5 text-[13px] text-ink outline-none focus:border-accent min-[640px]:col-span-1"
+          aria-label="فیلتر نظر شخصی"
+        >
+          <option value="all">همهٔ نظرات</option>
+          {stateOptions.map((s) => (
+            <option key={s.key} value={s.key}>
+              {s.fa} ({countBy((it) => it.state === s.key)})
+            </option>
+          ))}
+          <option value="none">بدون نظر ({countBy((it) => it.state === "")})</option>
+        </select>
       </div>
 
       {/* تولبار */}
@@ -649,7 +619,10 @@ export default function Watchlist({
                 item={it}
                 customOrigins={store.origins}
                 customTypes={store.types}
+                customStates={store.states}
                 readOnly={readOnly}
+                stats={cardStats?.[it.id]}
+                onFeedback={setFbItem}
                 onEdit={openEdit}
                 onDelete={handleDelete}
                 onOpen={setDetailItem}
@@ -770,9 +743,12 @@ export default function Watchlist({
         item={detailItem}
         customOrigins={store.origins}
         customTypes={store.types}
+        customStates={store.states}
         readOnly={readOnly}
+        ownerUid={uid}
+        viewer={viewer}
         onClose={() => setDetailItem(null)}
-        onVote={setItemVote}
+        onFeedback={setFbItem}
         onEdit={(it) => {
           setDetailItem(null);
           openEdit(it);
@@ -783,6 +759,16 @@ export default function Watchlist({
         }}
       />
 
+      {/* مودال پرسش‌وپاسخ بازخورد — بیننده روی فیلم کاربر دیگر */}
+      {fbItem && viewer && !isOwn && (
+        <FeedbackModal
+          item={fbItem}
+          ownerUid={uid}
+          viewer={viewer}
+          onClose={() => setFbItem(null)}
+        />
+      )}
+
       {/* دیالوگ افزودن/ویرایش */}
       {dialogOpen && (
         <AddDialog
@@ -790,6 +776,7 @@ export default function Watchlist({
           store={store}
           onAddOrigin={addOriginKey}
           onAddType={addTypeKey}
+          onAddState={addStateKey}
           onClose={() => setDialogOpen(false)}
           onSubmit={handleSubmit}
         />

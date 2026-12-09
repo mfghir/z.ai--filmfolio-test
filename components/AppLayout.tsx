@@ -5,7 +5,7 @@ import Avatar from "@/components/Avatar";
 import ConfirmModal from "@/components/ConfirmModal";
 import Logo from "@/components/Logo";
 import { faNum } from "@/lib/constants";
-import { followersOf, followingOf, type AppUser } from "@/lib/storage";
+import { followersOf, followingOf, inboxSeenTs, ownerInbox, unreadInboxCount, type AppUser } from "@/lib/storage";
 import { getTheme, setTheme, type Theme } from "@/lib/theme";
 
 /* بخش‌های اصلی سایت — گروه اول سایدبار */
@@ -13,6 +13,8 @@ const SECTIONS: { key: string; icon: string; label: string; hash: string }[] = [
   { key: "dash", icon: "🏠", label: "داشبورد", hash: "#/dash" },
   { key: "my-list", icon: "🎞", label: "لیست فیلم و سریال من", hash: "#/my-list" },
   { key: "follows", icon: "👥", label: "فالوها", hash: "#/follows" },
+  { key: "notifications", icon: "🔔", label: "اعلان‌ها", hash: "#/notifications" },
+  { key: "comments", icon: "💬", label: "کامنت‌های جدید", hash: "#/comments" },
 ];
 
 /* حساب من — گروه دوم سایدبار */
@@ -66,6 +68,12 @@ export default function AppLayout({
   const target = (it: { key: string; hash: string }) =>
     it.key === "public" ? `#/u/${encodeURIComponent(me.id)}` : it.hash;
   const followsCount = followingOf(me.id).length;
+  /* نشان خوانده‌نشده برای اعلان‌ها و کامنت‌ها */
+  const unreadNotifs = unreadInboxCount(me.id);
+  const seenTs = inboxSeenTs(me.id);
+  const unreadComments = ownerInbox(me.id).filter((f) => f.comment && f.ts > seenTs).length;
+  const badgeOf = (key: string) =>
+    key === "notifications" ? unreadNotifs : key === "comments" ? unreadComments : 0;
 
   const toggleTheme = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -105,17 +113,25 @@ export default function AppLayout({
         <button onClick={() => go("#/")} className={menuCls("home")}>
           <span aria-hidden>🌐</span> صفحهٔ اصلی سایت
         </button>
-        {SECTIONS.map((it) => (
-          <button key={it.key} onClick={() => go(it.hash)} className={menuCls(it.key)}>
-            <span aria-hidden>{it.icon}</span>
-            <span className="flex-1">{it.label}</span>
-            {it.key === "follows" && followsCount > 0 && (
-              <span className="rounded-full bg-card px-2 py-0.5 text-[10.5px] text-faint">
-                {faNum(followsCount)}
-              </span>
-            )}
-          </button>
-        ))}
+        {SECTIONS.map((it) => {
+          const badge = badgeOf(it.key);
+          return (
+            <button key={it.key} onClick={() => go(it.hash)} className={menuCls(it.key)}>
+              <span aria-hidden>{it.icon}</span>
+              <span className="flex-1">{it.label}</span>
+              {it.key === "follows" && followsCount > 0 && (
+                <span className="rounded-full bg-card px-2 py-0.5 text-[10.5px] text-faint">
+                  {faNum(followsCount)}
+                </span>
+              )}
+              {badge > 0 && (
+                <span className="rounded-full bg-accent px-2 py-0.5 text-[10.5px] font-bold text-accent-ink">
+                  {faNum(badge)}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </nav>
       <nav className="mt-4 flex flex-col gap-1 border-t border-line pt-3">
         <div className="px-3 pb-1 text-[10.5px] font-bold text-faint">حساب من</div>
@@ -164,19 +180,20 @@ export default function AppLayout({
         </span>
       </div>
       <div className="flex flex-col gap-0.5 p-2">
-        <button onClick={() => go("#/")} className={menuCls("home")}>
-          <span aria-hidden>🌐</span> صفحهٔ اصلی سایت
+        <button onClick={() => go("#/dash")} className={menuCls("dash")}>
+          <span aria-hidden>🏠</span> داشبورد
         </button>
         <button onClick={() => go(target(ACCOUNT[0]))} className={menuCls("public")}>
-          <span aria-hidden>👁</span> پروفایل عمومی من
+          <span aria-hidden>👁</span> مشاهده پروفایل من
         </button>
         <button onClick={() => go("#/settings")} className={menuCls("settings")}>
           <span aria-hidden>⚙️</span> تنظیمات
         </button>
-        <button onClick={toggleTheme} className={menuCls("theme")}>
-          <span aria-hidden>{theme === "dark" ? "☀️" : "🌙"}</span>
-          {theme === "dark" ? "تم لایت" : "تم دارک"}
-        </button>
+        {me.role === "admin" && (
+          <button onClick={() => go("#/site")} className={menuCls("site")}>
+            <span aria-hidden>🔒</span> پنل مدیریت
+          </button>
+        )}
         <div className="my-1 border-t border-line" />
         <button
           onClick={() => {
@@ -213,8 +230,18 @@ export default function AppLayout({
             ☰
           </button>
 
+          {/* دکمهٔ تغییر تم — ثابت در نوبار */}
+          <button
+            onClick={toggleTheme}
+            className="ms-auto grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line bg-card text-[15px] transition hover:border-accent"
+            aria-label={theme === "dark" ? "تغییر به تم لایت" : "تغییر به تم دارک"}
+            title={theme === "dark" ? "تم لایت ☀️" : "تم دارک 🌙"}
+          >
+            <span aria-hidden>{theme === "dark" ? "☀️" : "🌙"}</span>
+          </button>
+
           {/* آواتار + ساب‌منوی مختصر */}
-          <span className="relative ms-auto">
+          <span className="relative">
             <button
               onClick={() => setMenu(!menu)}
               className="flex items-center gap-1.5 rounded-full border border-line bg-card py-1 pe-2.5 ps-1.5 transition hover:border-accent/60"

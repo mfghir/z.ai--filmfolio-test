@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import VoicePlayer from "./VoicePlayer";
 import type { Item, Label, Store, StateKey } from "@/lib/types";
 import { STATES } from "@/lib/constants";
-import { allOrigins, allTypes } from "@/lib/storage";
+import { allOrigins, allTypes, allStates } from "@/lib/storage";
 
 export type FormResult = Omit<Item, "id">;
 
@@ -184,6 +184,7 @@ export default function AddDialog({
   store,
   onAddOrigin,
   onAddType,
+  onAddState,
   onClose,
   onSubmit,
 }: {
@@ -191,6 +192,7 @@ export default function AddDialog({
   store: Store;
   onAddOrigin: (fa: string) => string; // کلید جدید را برمی‌گرداند
   onAddType: (fa: string) => string;
+  onAddState: (fa: string) => string; // نظر شخصی سفارشی جدید (v4.5)
   onClose: () => void;
   onSubmit: (data: FormResult, isNew: boolean) => void;
 }) {
@@ -201,11 +203,12 @@ export default function AddDialog({
   const [type, setType] = useState("Series");
   const [year, setYear] = useState("");
   const [state, setState] = useState<StateKey | "">("");
-  const [vote, setVote] = useState<1 | -1 | 0>(0);
   const [newOrigin, setNewOrigin] = useState("");
   const [originNewOpen, setOriginNewOpen] = useState(false);
   const [newType, setNewType] = useState("");
   const [typeNewOpen, setTypeNewOpen] = useState(false);
+  const [newState, setNewState] = useState("");
+  const [stateNewOpen, setStateNewOpen] = useState(false);
   const [err, setErr] = useState("");
 
   /* پوستر */
@@ -268,7 +271,6 @@ export default function AddDialog({
       setType(openItem.type);
       setYear(openItem.year ? String(openItem.year) : "");
       setState(openItem.state);
-      setVote(openItem.vote ?? 0);
       setNote(openItem.note ?? "");
       setVoice(openItem.voice ?? null);
       setVoiceText(openItem.voiceText ?? null);
@@ -278,7 +280,6 @@ export default function AddDialog({
       setType("Series");
       setYear("");
       setState("");
-      setVote(0);
       setNote("");
       setVoice(null);
       setVoiceText(null);
@@ -300,6 +301,8 @@ export default function AddDialog({
     setOriginNewOpen(false);
     setNewType("");
     setTypeNewOpen(false);
+    setNewState("");
+    setStateNewOpen(false);
     setErr("");
     if (!d.open) d.showModal();
   }, [openItem]);
@@ -490,6 +493,15 @@ export default function AddDialog({
     setType(onAddType(fa));
     setNewType("");
     setTypeNewOpen(false);
+  };
+
+  /* نظر شخصی سفارشی — مثل دسته و نوع، داخل خود مودال ساخته می‌شود */
+  const addStateInline = () => {
+    const fa = newState.trim();
+    if (!fa) return;
+    setState(onAddState(fa) as StateKey | "");
+    setNewState("");
+    setStateNewOpen(false);
   };
 
   /* سال را با ارقام فارسی هم قبول می‌کند */
@@ -714,7 +726,8 @@ export default function AddDialog({
         note: note.trim() || null,
         voice,
         voiceText: voice ? voiceText ?? null : null,
-        vote,
+        // لایک/دیس‌لایک دیگر در مودال ثبت نیست — رأی مال بیننده‌هاست (بازخورد)
+        vote: openItem?.vote ?? 0,
       },
       !openItem
     );
@@ -723,6 +736,7 @@ export default function AddDialog({
 
   const origins: Label[] = allOrigins(store);
   const types: Label[] = allTypes(store);
+  const states: Label[] = allStates(store);
   const inputCls =
     "mt-1.5 block w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-[15px] text-ink outline-none focus:border-accent";
 
@@ -827,42 +841,21 @@ export default function AddDialog({
             نظر شخصی
             <select value={state} onChange={(e) => setState(e.target.value as StateKey | "")} className={inputCls}>
               <option value="">— هنوز نظر ندادم —</option>
-              {STATES.map((s) => (
-                <option key={s.key} value={s.key}>{s.key} · {s.fa}</option>
+              {states.map((s) => (
+                <option key={s.key} value={s.key}>{s.fa}</option>
               ))}
             </select>
+            {stateNewOpen ? (
+              <div className="mt-1.5 flex gap-1.5">
+                <input autoFocus value={newState} onChange={(e) => setNewState(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addStateInline(); } }} placeholder="مثلاً: شاهکار بی‌نقص" maxLength={24} className="w-full flex-1 rounded-xl border border-line bg-card px-3 py-2 text-[13px] outline-none focus:border-accent" />
+                <button type="button" onClick={addStateInline} className="rounded-xl bg-accent px-3 py-2 text-[13px] font-bold text-accent-ink">ثبت</button>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setStateNewOpen(true)} className="mt-1.5 text-[12px] text-accent hover:underline">
+                ＋ افزودن گزینهٔ نظر جدید
+              </button>
+            )}
           </label>
-        </div>
-
-        {/* ---------- لایک / دیس‌لایک ---------- */}
-        <div className="mt-4">
-          <div className="text-[13px] text-mute">دوست داشتی؟ <small>(لایک یا دیس‌لایک)</small></div>
-          <div className="mt-1.5 flex gap-2">
-            <button
-              type="button"
-              onClick={() => setVote(vote === 1 ? 0 : 1)}
-              aria-pressed={vote === 1}
-              className={`rounded-xl border px-4 py-2 text-[13px] transition ${
-                vote === 1
-                  ? "border-[#34d399] bg-[#34d3991f] font-bold text-[#34d399]"
-                  : "border-line bg-card text-mute hover:border-[#453268]"
-              }`}
-            >
-              👍 لایک
-            </button>
-            <button
-              type="button"
-              onClick={() => setVote(vote === -1 ? 0 : -1)}
-              aria-pressed={vote === -1}
-              className={`rounded-xl border px-4 py-2 text-[13px] transition ${
-                vote === -1
-                  ? "border-[#f87171] bg-[#f871711f] font-bold text-[#f8a1a1]"
-                  : "border-line bg-card text-mute hover:border-[#453268]"
-              }`}
-            >
-              👎 دیس‌لایک
-            </button>
-          </div>
         </div>
 
         {/* ---------- نظر صوتی یا متنی ---------- */}

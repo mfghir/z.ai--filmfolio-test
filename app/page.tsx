@@ -10,6 +10,8 @@ import AuthScreen from "@/components/AuthScreen";
 import ChangePass from "@/components/ChangePass";
 import Follows from "@/components/Follows";
 import Landing from "@/components/Landing";
+import NewComments from "@/components/NewComments";
+import Notifications from "@/components/Notifications";
 import Settings from "@/components/Settings";
 import UserDash from "@/components/UserDash";
 import Watchlist from "@/components/Watchlist";
@@ -25,6 +27,8 @@ type View =
   | { kind: "dash" }
   | { kind: "my-list" }
   | { kind: "follows" }
+  | { kind: "notifications" } // اعلان‌های بازخورد فیلم‌های من
+  | { kind: "comments" } // کامنت‌های جدید بینندگان
   | { kind: "password" }
   | { kind: "settings" }
   /* صفحات ادمین */
@@ -32,7 +36,7 @@ type View =
   | { kind: "site-users" }
   | { kind: "site-activity" };
 
-const APP_KINDS = ["dash", "my-list", "follows", "password", "settings"];
+const APP_KINDS = ["dash", "my-list", "follows", "notifications", "comments", "password", "settings"];
 const ADMIN_KINDS = ["site", "site-users", "site-activity"];
 
 /* مسیریابی هش: #/ (خانه) · #/auth · #/u/<id> · #/dash · #/my-list · #/follows ·
@@ -102,12 +106,18 @@ export default function FilmFolio() {
       const { data } = supabase.auth.onAuthStateChange((ev) => {
         if (ev === "SIGNED_IN") {
           void (async () => {
+            /* اگر همین کاربر از قبل لاگین بود (مثلاً refresh توکن وسط ویرایش) →
+               فقط نشست را تازه کن؛ جایی نپر — باگ «ادیت می‌پرد تو پنل» همین بود */
+            const prev = dbState().me;
             await bootApp();
             const next = dbState().me;
             if (!next || !alive) return;
             setSession(next);
             setSetupMissing(false);
             setOffline(false);
+            const alreadyIn = prev && prev.id === next.id;
+            const atAuth = window.location.hash.startsWith("#/auth");
+            if (alreadyIn && !atAuth) return;
             navigate(next.role === "admin" ? { kind: "site" } : { kind: "dash" });
           })();
         }
@@ -316,6 +326,8 @@ function UserShell({
         />
       )}
       {kind === "follows" && <Follows me={me} onOpenProfile={openProfile} />}
+      {kind === "notifications" && <Notifications me={me} />}
+      {kind === "comments" && <NewComments me={me} />}
       {kind === "password" && <ChangePass me={me} />}
       {kind === "settings" && (
         <Settings
@@ -367,6 +379,8 @@ function AdminShell({
         />
       )}
       {kind === "follows" && <Follows me={me} onOpenProfile={openProfile} />}
+      {kind === "notifications" && <Notifications me={me} />}
+      {kind === "comments" && <NewComments me={me} />}
       {kind === "password" && <ChangePass me={me} />}
       {kind === "settings" && (
         <Settings

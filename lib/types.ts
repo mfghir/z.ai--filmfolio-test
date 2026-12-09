@@ -28,6 +28,7 @@ export type Store = {
   removed: string[]; // آی‌دی‌های حذف‌شده
   origins: Label[]; // دسته‌های سفارشی
   types: Label[]; // انواع سفارشی
+  states?: Label[]; // گزینه‌های نظر شخصی سفارشی (v4.5)
   useCatalog?: boolean; // فقط ادمین: کاتالوگ ۵۷۳تایی سایت جزو لیستش است؛ کاربران عادی از صفر شروع می‌کنند
 };
 

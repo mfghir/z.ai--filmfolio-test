@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Poster from "./Poster";
 import VoicePlayer from "./VoicePlayer";
+import Avatar from "./Avatar";
 import type { Item, Label } from "@/lib/types";
 import {
   faNum,
@@ -13,6 +14,7 @@ import {
   typeColor,
   typeFa,
 } from "@/lib/constants";
+import { movieComments, movieVotes, type AppUser } from "@/lib/storage";
 
 const CloseIcon = (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
@@ -20,22 +22,31 @@ const CloseIcon = (
   </svg>
 );
 
+/* مودال جزئیات عنوان.
+   - لیست خودم: نمایش + ویرایش/حذف (بدون لایک/دیس‌لایک — رأی مال ویژگی بیننده‌هاست)
+   - لیست دیگران: همان جزئیات + رأی بیننده با شمارنده + کامنت‌های ثبت‌شده */
 export default function DetailDialog({
   item,
   customOrigins,
   customTypes,
-  readOnly = false, // لیست کاربر دیگر → بدون ویرایش/حذف
+  customStates,
+  readOnly = false,
+  ownerUid,
+  viewer = null,
   onClose,
-  onVote,
+  onFeedback,
   onEdit,
   onDelete,
 }: {
   item: Item | null;
   customOrigins: Label[];
   customTypes: Label[];
+  customStates?: Label[];
   readOnly?: boolean;
+  ownerUid?: string;
+  viewer?: AppUser | null;
   onClose: () => void;
-  onVote: (it: Item, v: 1 | -1 | 0) => void;
+  onFeedback?: (it: Item) => void;
   onEdit: (it: Item) => void;
   onDelete: (it: Item) => void;
 }) {
@@ -53,11 +64,14 @@ export default function DetailDialog({
 
   const oc = ORIGIN_COLORS[item.origin] ?? "#8b93a7";
   const tc = typeColor(item.type);
-  const sc = item.state ? stateColor(item.state) : null;
+  const sc = item.state ? stateColor(item.state, customStates) : null;
+  const canVote = readOnly && !!viewer && !!ownerUid && ownerUid !== viewer.id;
+  const stats = canVote ? movieVotes(ownerUid!, item.id, viewer!.id) : null;
+  const comments = canVote ? movieComments(ownerUid!, item.id) : [];
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-[#05070c]/70 p-3 backdrop-blur-sm"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-[rgba(8,4,18,0.72)] p-3 backdrop-blur-sm"
       onClick={onClose}
       aria-hidden
     >
@@ -116,39 +130,38 @@ export default function DetailDialog({
                 className="inline-block rounded-full px-3 py-1 text-[13px] font-medium"
                 style={{ color: sc, background: sc + "1c", border: `1px solid ${sc}55` }}
               >
-                {item.state} · {stateFa(item.state)}
+                {stateFa(item.state, customStates)}
               </div>
             )}
 
-            {/* لایک / دیس‌لایک */}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => onVote(item, item.vote === 1 ? 0 : 1)}
-                aria-pressed={item.vote === 1}
-                title={item.vote === 1 ? "برداشتن لایک" : "لایک"}
-                className={`rounded-full border px-3 py-1.5 text-[12.5px] transition ${
-                  item.vote === 1
-                    ? "border-[#34d399] bg-[#34d3991f] font-bold text-[#34d399]"
-                    : "border-line text-mute hover:border-[#34d399]"
-                }`}
-              >
-                👍 لایک
-              </button>
-              <button
-                type="button"
-                onClick={() => onVote(item, item.vote === -1 ? 0 : -1)}
-                aria-pressed={item.vote === -1}
-                title={item.vote === -1 ? "برداشتن دیس‌لایک" : "دیس‌لایک"}
-                className={`rounded-full border px-3 py-1.5 text-[12.5px] transition ${
-                  item.vote === -1
-                    ? "border-[#f87171] bg-[#f871711f] font-bold text-[#f8a1a1]"
-                    : "border-line text-mute hover:border-[#f87171]"
-                }`}
-              >
-                👎 دیس‌لایک
-              </button>
-            </div>
+            {/* رأی بیننده — فقط در لیست دیگران */}
+            {stats && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onFeedback?.(item)}
+                  className={`rounded-full border px-3 py-1.5 text-[12.5px] transition ${
+                    stats.my === 1
+                      ? "border-[#34d399] bg-[#34d3991f] font-bold text-[#34d399]"
+                      : "border-line text-mute hover:border-[#34d399]"
+                  }`}
+                >
+                  👍 {faNum(stats.likes)}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onFeedback?.(item)}
+                  className={`rounded-full border px-3 py-1.5 text-[12.5px] transition ${
+                    stats.my === -1
+                      ? "border-[#f87171] bg-[#f871711f] font-bold text-[#f8a1a1]"
+                      : "border-line text-mute hover:border-[#f87171]"
+                  }`}
+                >
+                  👎 {faNum(stats.dislikes)}
+                </button>
+                <span className="text-[11.5px] text-faint">رأی و نظرت را با هم ثبت کن</span>
+              </div>
+            )}
 
             {item.note ? (
               <p
@@ -161,12 +174,40 @@ export default function DetailDialog({
               !item.voice &&
               !item.state && (
                 <p className="text-[13px] text-faint">
-                  هنوز نظری برایش ننوشتی — با «ویرایش» اضافه کن.
+                  {readOnly ? "صاحب لیست هنوز نظری برایش ننوشته." : "هنوز نظری برایش ننوشتی — با «ویرایش» اضافه کن."}
                 </p>
               )
             )}
 
             {item.voice && <VoicePlayer src={item.voice} voiceText={item.voiceText} />}
+
+            {/* کامنت‌های بینندگان */}
+            {comments.length > 0 && (
+              <div className="border-t border-line pt-3">
+                <div className="mb-2 text-[12px] font-bold text-mute">
+                  بازخورد بینندگان ({faNum(comments.length)})
+                </div>
+                <div className="flex flex-col gap-2">
+                  {comments.slice(-6).map((c) => (
+                    <div key={`${c.voter}-${c.ts}`} className="flex items-start gap-2.5 rounded-xl border border-line bg-card px-3 py-2.5">
+                      <Avatar uid={c.voter} name={c.voterName} size={26} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 text-[11.5px]">
+                          <b className="truncate text-ink" dir="auto">{c.voterName}</b>
+                          <span>{c.vote === 1 ? "👍" : c.vote === -1 ? "👎" : ""}</span>
+                          <span className="text-faint">
+                            {new Date(c.ts).toLocaleDateString("fa-IR", { day: "numeric", month: "short" })}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 whitespace-pre-wrap text-[12.5px] leading-6 text-mute" dir="auto">
+                          {c.comment}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -185,6 +226,17 @@ export default function DetailDialog({
               className="rounded-xl bg-accent px-5 py-2.5 text-[14px] font-bold text-accent-ink"
             >
               ✏️ ویرایش
+            </button>
+          </div>
+        )}
+        {canVote && (
+          <div className="mt-5 text-center">
+            <button
+              type="button"
+              onClick={() => onFeedback?.(item)}
+              className="rounded-xl bg-accent px-5 py-2.5 text-[13.5px] font-bold text-accent-ink transition hover:brightness-110"
+            >
+              💬 ثبت رأی و پرسش‌وپاسخ
             </button>
           </div>
         )}

@@ -52,8 +52,9 @@ export default function DetailDialog({
   const sc = item.state ? stateColor(item.state, customStates) : null;
   const canVote = readOnly && !!viewer && !!ownerUid && ownerUid !== viewer.id;
   const stats = canVote ? movieVotes(ownerUid!, item.id, viewer!.id) : null;
-  /* فقط کامنت‌های منتشرشده (تأییدشدهٔ صاحب لیست) + کامنتِ خودِ بیننده حتی اگر منتظر تأیید باشد */
-  const comments = canVote ? movieComments(ownerUid!, item.id, viewer!.id) : [];
+  /* کامنت‌های منتشرشده (تأییدشدهٔ صاحب لیست) + کامنتِ خودِ بیننده حتی اگر منتظر تأیید باشد.
+     برای صاحب لیست هم نشان داده می‌شود تا نتیجهٔ تأییدش را زیر فیلم خودش ببیند (فیکس v4.7.1) */
+  const comments = ownerUid ? movieComments(ownerUid, item.id, viewer?.id ?? null) : [];
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>

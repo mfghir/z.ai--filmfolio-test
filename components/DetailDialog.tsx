@@ -52,7 +52,8 @@ export default function DetailDialog({
   const sc = item.state ? stateColor(item.state, customStates) : null;
   const canVote = readOnly && !!viewer && !!ownerUid && ownerUid !== viewer.id;
   const stats = canVote ? movieVotes(ownerUid!, item.id, viewer!.id) : null;
-  const comments = canVote ? movieComments(ownerUid!, item.id) : [];
+  /* فقط کامنت‌های منتشرشده (تأییدشدهٔ صاحب لیست) + کامنتِ خودِ بیننده حتی اگر منتظر تأیید باشد */
+  const comments = canVote ? movieComments(ownerUid!, item.id, viewer!.id) : [];
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -159,6 +160,11 @@ export default function DetailDialog({
                           <span className="text-faint">
                             {new Date(c.ts).toLocaleDateString("fa-IR", { day: "numeric", month: "short" })}
                           </span>
+                          {!c.approved && (
+                            <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10.5px] font-bold text-accent">
+                              در انتظار تأیید
+                            </span>
+                          )}
                         </div>
                         <p className="mt-0.5 whitespace-pre-wrap text-[12.5px] leading-6 text-mute" dir="auto">
                           {c.comment}

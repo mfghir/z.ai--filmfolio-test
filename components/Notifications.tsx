@@ -6,10 +6,11 @@ import { faNum } from "@/lib/constants";
 import { deriveItems, loadStore, markInboxSeen, ownerInbox, inboxSeenTs, type AppUser } from "@/lib/storage";
 import type { Item } from "@/lib/types";
 
-/* صندوق اعلان‌ها — هر لایک/دیس‌لایک/کامنتی که روی فیلم‌های تو ثبت شده.
-   خوانده‌نشده‌ها با نقطهٔ صورتی مشخص‌اند؛ دکمهٔ پایین همه را خوانده می‌کند. */
+/* صندوق اعلان‌ها — فقط اعلام رخدادها: هر لایک/دیس‌لایک/کامنتی که روی فیلم‌های تو ثبت شده.
+   خوانده‌نشده‌ها با نقطهٔ صورتی مشخص‌اند؛ دکمهٔ پایین همه را خوانده می‌کند.
+   (مدیریت کامنت‌ها — تأیید/رد — در صفحهٔ «کامنت‌ها» است) */
 export default function Notifications({ me }: { me: AppUser }) {
-  const inbox = useMemo(() => ownerInbox(me.id), [me.id, ownerInbox]);
+  const inbox = useMemo(() => ownerInbox(me.id), [me.id]);
   const seen = inboxSeenTs(me.id);
   const items = useMemo(
     () => deriveItems(loadStore(me.id)) as Item[],
@@ -17,6 +18,14 @@ export default function Notifications({ me }: { me: AppUser }) {
   );
   const titleOf = (id: string) => items.find((it) => it.id === id)?.t ?? "عنوان حذف‌شده";
   const unread = inbox.filter((f) => f.ts > seen).length;
+
+  /* نشان وضعیت کامنت — اعلان فقط خبر می‌دهد؛ دکمه‌ها در صفحهٔ کامنت‌هاست */
+  const commentChip = (f: (typeof inbox)[number]) =>
+    f.approved ? (
+      <span className="rounded-full bg-[#34d3991f] px-2 py-0.5 text-[11px] font-bold text-[#34d399]">منتشر شد ✓</span>
+    ) : (
+      <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent">در انتظار تأیید ⏳</span>
+    );
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -39,7 +48,8 @@ export default function Notifications({ me }: { me: AppUser }) {
         )}
       </div>
       <p className="mt-1.5 text-[13.5px] leading-7 text-mute">
-        هر بازخوردی که بقیه روی عنوان‌های لیستت ثبت می‌کنند — لایک، دیس‌لایک یا کامنت — همین‌جا می‌آید.
+        این‌جا فقط خبرهاست: هر لایک، دیس‌لایک یا کامنتی که بقیه روی عنوان‌های لیستت ثبت می‌کنند اعلام می‌شود.
+        کامنت‌ها تا وقتی در صفحهٔ «کامنت‌ها» تأییدشان کنی زیر فیلم منتشر نمی‌شوند.
       </p>
 
       <div className="mt-6 flex flex-col gap-2.5">
@@ -76,9 +86,12 @@ export default function Notifications({ me }: { me: AppUser }) {
                     {f.comment}
                   </p>
                 )}
-                <p className="mt-1.5 text-[11.5px] text-faint">
-                  {new Date(f.ts).toLocaleDateString("fa-IR", { hour: "2-digit", minute: "2-digit" })}
-                </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  <span className="text-[11.5px] text-faint">
+                    {new Date(f.ts).toLocaleDateString("fa-IR", { hour: "2-digit", minute: "2-digit" })}
+                  </span>
+                  {f.comment && commentChip(f)}
+                </div>
               </div>
             </div>
           );

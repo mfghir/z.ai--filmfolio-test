@@ -46,6 +46,7 @@ export type FeedbackRow = {
   voter_name: string | null;
   vote: number | null;
   comment: string | null;
+  approved: boolean | null; // v4.7: کامنت تا تأیید صاحب لیست منتشر نمی‌شود
   created_at: string;
 };
 
@@ -93,7 +94,7 @@ export async function fetchAll(): Promise<FetchAllData> {
     try {
       const fb = await supabase
         .from("feedback")
-        .select("movie_uid,movie_id,voter,voter_name,vote,comment,created_at")
+        .select("movie_uid,movie_id,voter,voter_name,vote,comment,approved,created_at")
         .order("created_at", { ascending: false })
         .limit(1000);
       if (!fb.error) feedback = (fb.data ?? []) as FeedbackRow[];
@@ -199,12 +200,39 @@ export async function upsertFeedbackRow(e: {
   voter_name: string;
   vote: number | null;
   comment: string | null;
+  approved: boolean;
 }) {
   const { error } = await supabase.from("feedback").upsert(
     { ...e, updated_at: new Date().toISOString() },
     { onConflict: "movie_uid,movie_id,voter" }
   );
   if (error) console.warn("feedback:", error.message);
+}
+
+/* v4.7 — تأیید کامنت توسط صاحب لیست (سیاست feedback_owner_update) */
+export async function approveFeedbackRow(movieUid: string, movieId: string, voter: string) {
+  const { error } = await supabase
+    .from("feedback")
+    .update({ approved: true, updated_at: new Date().toISOString() })
+    .eq("movie_uid", movieUid)
+    .eq("movie_id", movieId)
+    .eq("voter", voter);
+  if (error) console.warn("feedback-approve:", error.message);
+}
+
+/* v4.7 — رد کامنت توسط صاحب لیست: متن حذف می‌شود؛ اگر رأیی نبود کل ردیف پاک می‌شود */
+export async function rejectFeedbackRow(movieUid: string, movieId: string, voter: string, keepVote: boolean) {
+  if (!keepVote) {
+    await deleteFeedbackRow(movieUid, movieId, voter);
+    return;
+  }
+  const { error } = await supabase
+    .from("feedback")
+    .update({ comment: null, approved: false, updated_at: new Date().toISOString() })
+    .eq("movie_uid", movieUid)
+    .eq("movie_id", movieId)
+    .eq("voter", voter);
+  if (error) console.warn("feedback-reject:", error.message);
 }
 
 export async function deleteFeedbackRow(movieUid: string, movieId: string, voter: string) {

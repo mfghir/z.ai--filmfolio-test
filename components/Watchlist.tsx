@@ -5,6 +5,7 @@ import AddDialog, { type FormResult } from "@/components/AddDialog";
 import DetailDialog from "@/components/DetailDialog";
 import FeedbackModal from "@/components/FeedbackModal";
 import MovieCard, { type CardStats } from "@/components/MovieCard";
+import SiteHeader from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -52,6 +53,7 @@ export default function Watchlist({
   onLogin,
   embedded = false, // داخل چیدمان ساید‌بار → هدر برند/دکمه‌ها مخفی می‌شود
   viewer = null, // بینندهٔ فعلی (null = مهمان) — برای دکمهٔ فالو
+  onNavHash, // ناوبری با هش — برای نوبار مشترک صفحات عمومی
 }: {
   user: AppUser;
   isOwn: boolean; // پروفایل خود کاربر → ویرایش آزاد؛ دیگران و مهمان → فقط نمایش
@@ -60,6 +62,7 @@ export default function Watchlist({
   onLogin: () => void;
   embedded?: boolean;
   viewer?: AppUser | null;
+  onNavHash?: (hash: string) => void;
 }) {
   const readOnly = !isOwn;
   const [fTick, setFTick] = useState(0); // بعد از فالو/آنفالو دوباره رندر شود
@@ -282,7 +285,8 @@ export default function Watchlist({
     const map: Record<string, CardStats> = {};
     for (const it of items) {
       const v = movieVotes(uid, it.id, viewer?.id ?? null);
-      map[it.id] = { ...v, comments: movieComments(uid, it.id).length };
+      /* فقط کامنت‌های منتشرشده (تأییدشدهٔ صاحب لیست) روی کارت شمرده می‌شود — کامنت خود بیننده جز شمار عمومی نیست */
+      map[it.id] = { ...v, comments: movieComments(uid, it.id).filter((c) => c.approved).length };
     }
     return map;
   })();
@@ -418,79 +422,65 @@ export default function Watchlist({
     <div className={embedded ? "" : "mx-auto max-w-6xl px-4 min-[480px]:px-6"}>
       <div className="h-2.5 w-full opacity-55 [background:repeating-linear-gradient(90deg,var(--color-line)_0_14px,transparent_14px_28px)]" />
 
-      {/* هدر FilmFolio — برند + بازگشت به کاربران + کاربر جاری (در حالت embedded، چیدمان ساید‌بار جایگزین است) */}
+      {/* نوبار مشترک سایت — همان هدر ثابت همهٔ صفحات عمومی: لوگو + لینک‌ها + تُگل تم + حساب */}
       {!embedded && (
-      <header className="pt-6 min-[480px]:pt-8">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <button
-            onClick={onHome}
-            className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[13px] text-mute transition hover:border-[#453268] hover:text-ink"
-          >
-            → خانه
-          </button>
-          {/* خروج برای هر بینندهٔ لاگین‌شده؛ «ورود» فقط برای مهمان */}
-          {viewer || isOwn ? (
-            <button
-              onClick={onLogout}
-              className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[13px] text-mute transition hover:border-[#f87171] hover:text-[#f87171]"
-            >
-              خروج
-            </button>
-          ) : (
-            <button
-              onClick={onLogin}
-              className="rounded-xl bg-accent px-3.5 py-2 text-[13px] font-bold text-accent-ink"
-            >
-              ورود
-            </button>
-          )}
-        </div>
+        <SiteHeader
+          me={viewer}
+          page="users"
+          onLogin={onLogin}
+          onDash={() => (onNavHash ? onNavHash("#/dash") : onLogin())}
+          onLogout={onLogout}
+          onSite={(h) => (onNavHash ? onNavHash(h) : onHome())}
+        />
+      )}
 
-        {/* کارت پروفایل کاربر — عکس و نام + آمار کلیدی */}
-        <div className="mt-5 flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-panel p-4 min-[480px]:p-5">
-          <Avatar uid={user.id} name={user.name} size={72} />
-          <div className="min-w-0 flex-1">
-            <h1 className="flex flex-wrap items-center gap-2 text-[clamp(1.3rem,4.5vw,1.9rem)] font-extrabold leading-relaxed" dir="auto">
-              {user.name}
-              {isOwn && (
-                <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-bold text-accent">شما</span>
-              )}
-            </h1>
-            <div className="mt-2 flex flex-wrap gap-1.5 text-[12px]">
-              <span className="rounded-full bg-card px-3 py-1 text-mute">👥 {faNum(followersOf(user.id).length)} فالوکننده</span>
-              <span className="rounded-full bg-card px-3 py-1 text-mute">👤 {faNum(followingOf(user.id).length)} فالو‌شده</span>
-              <span className="rounded-full bg-card px-3 py-1 text-mute">🎞 {faNum(items.length)} عنوان</span>
-              <span className="rounded-full bg-card px-3 py-1 text-mute">💬 {faNum(notedCount)} نظر</span>
+      {!embedded && (
+        <>
+          {/* کارت پروفایل کاربر — عکس و نام + آمار کلیدی */}
+          <div className="mt-6 flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-panel p-4 min-[480px]:p-5">
+            <Avatar uid={user.id} name={user.name} size={72} />
+            <div className="min-w-0 flex-1">
+              <h1 className="flex flex-wrap items-center gap-2 text-[clamp(1.3rem,4.5vw,1.9rem)] font-extrabold leading-relaxed" dir="auto">
+                {user.name}
+                {isOwn && (
+                  <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-bold text-accent">شما</span>
+                )}
+              </h1>
+              <div className="mt-2 flex flex-wrap gap-1.5 text-[12px]">
+                <span className="rounded-full bg-card px-3 py-1 text-mute">👥 {faNum(followersOf(user.id).length)} فالوکننده</span>
+                <span className="rounded-full bg-card px-3 py-1 text-mute">👤 {faNum(followingOf(user.id).length)} فالو‌شده</span>
+                <span className="rounded-full bg-card px-3 py-1 text-mute">🎞 {faNum(items.length)} عنوان</span>
+                <span className="rounded-full bg-card px-3 py-1 text-mute">💬 {faNum(notedCount)} نظر</span>
+              </div>
             </div>
+            {/* فالو/آنفالو برای بینندهٔ لاگین‌شده */}
+            {!isOwn && viewer && (
+              <button
+                onClick={toggleFollow}
+                className={`rounded-xl px-4 py-2.5 text-[13px] font-bold transition ${
+                  isFollowing(viewer.id, user.id)
+                    ? "border border-line bg-card text-mute hover:border-[#f87171] hover:text-[#f87171]"
+                    : "bg-accent text-accent-ink hover:brightness-110"
+                }`}
+              >
+                {isFollowing(viewer.id, user.id) ? "✓ فالو‌شده — لغو" : "+ فالو"}
+              </button>
+            )}
+            {!isOwn && !viewer && (
+              <button
+                onClick={onLogin}
+                className="rounded-xl border border-line bg-card px-4 py-2.5 text-[13px] text-mute transition hover:border-accent hover:text-ink"
+              >
+                ورود برای فالو و رأی
+              </button>
+            )}
           </div>
-          {/* فالو/آنفالو برای بینندهٔ لاگین‌شده */}
-          {!isOwn && viewer && (
-            <button
-              onClick={toggleFollow}
-              className={`rounded-xl px-4 py-2.5 text-[13px] font-bold transition ${
-                isFollowing(viewer.id, user.id)
-                  ? "border border-line bg-card text-mute hover:border-[#f87171] hover:text-[#f87171]"
-                  : "bg-accent text-accent-ink hover:brightness-110"
-              }`}
-            >
-              {isFollowing(viewer.id, user.id) ? "✓ فالو‌شده — لغو" : "+ فالو"}
-            </button>
-          )}
-          {!isOwn && !viewer && (
-            <button
-              onClick={onLogin}
-              className="rounded-xl border border-line bg-card px-4 py-2.5 text-[13px] text-mute transition hover:border-accent hover:text-ink"
-            >
-              ورود برای فالو و رأی
-            </button>
-          )}
-        </div>
-        <p className="mt-3 max-w-[62ch] text-[13.5px] leading-7 text-mute">
-          {isOwn
-            ? "این نسخهٔ عمومی لیستت است — همان چیزی که بقیه می‌بینند؛ رأی و کامنت فقط برای بیننده‌ها فعال است."
-            : `لیست فیلم‌ها و سریال‌هایی که ${user.name} دیده، با نظرها و بازخورد بینندگان. روی هر کارت بزن تا جزئیات و پرسش‌وپاسخ‌هایش را ببینی.`}
-        </p>
-      </header>
+          <p className="mt-3 max-w-[62ch] text-[13.5px] leading-7 text-mute">
+            {isOwn
+              ? "این نسخهٔ عمومی لیستت است — همان چیزی که بقیه می‌بینند؛ رأی و کامنت فقط برای بیننده‌ها فعال است."
+              : `لیست فیلم‌ها و سریال‌هایی که ${user.name} دیده، با نظرها و بازخورد بینندگان. روی هر کارت بزن تا جزئیات و پرسش‌وپاسخ‌هایش را ببینی.`}
+          </p>
+        </>
       )}
 
       {/* فیلترها — سلکت شادcn تا صفحه شلوغ نشود */}

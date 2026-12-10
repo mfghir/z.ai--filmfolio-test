@@ -39,8 +39,14 @@ export default function FeedbackModal({
   }, [saved, onClose]);
 
   const stats = movieVotes(ownerUid, item.id, viewer.id);
+  /* فقط کامنت‌های منتشرشدهٔ بقیه نمایش داده می‌شود — کامنت‌های در انتظار تأیید هنوز زیر فیلم نمی‌آید */
   const others = loadFeedback().filter(
-    (f) => f.movieUid === ownerUid && f.movieId === item.id && f.voter !== viewer.id
+    (f) =>
+      f.movieUid === ownerUid &&
+      f.movieId === item.id &&
+      f.voter !== viewer.id &&
+      f.comment &&
+      f.approved
   );
 
   const submit = () => {
@@ -56,7 +62,7 @@ export default function FeedbackModal({
           <div className="min-w-0">
             <DialogTitle className="text-[16.5px]">نظرت دربارهٔ «{item.t}»؟</DialogTitle>
             <p className="mt-1 text-[12.5px] leading-6 text-mute">
-              رأی بده و اگر دوست داشتی، پاسخت را بنویس — نظرت برای صاحب لیست به‌عنوان اعلان می‌رود.
+              رأی بده و اگر دوست داشتی، پاسخت را بنویس — کامنتت بعد از تأیید صاحب لیست زیر فیلم منتشر می‌شود.
             </p>
           </div>
           <DialogCloseX onClose={onClose} />
@@ -97,9 +103,14 @@ export default function FeedbackModal({
         </label>
 
         {saved ? (
-          <p className="mt-4 rounded-xl border border-[#34d39955] bg-[#34d39914] px-4 py-3 text-center text-[13px] font-bold text-[#34d399]">
+          <div className="mt-4 rounded-xl border border-[#34d39955] bg-[#34d39914] px-4 py-3 text-center text-[13px] font-bold text-[#34d399]">
             ثبت شد ✔ ممنون از بازخوردت
-          </p>
+            {ownerUid !== viewer.id && text.trim() && (
+              <p className="mt-1 text-[11.5px] font-medium text-mute">
+                کامنتت بعد از تأیید صاحب لیست زیر فیلم نمایش داده می‌شود.
+              </p>
+            )}
+          </div>
         ) : (
           <div className="mt-4 flex justify-end gap-2.5">
             <Button variant="outline" onClick={onClose}>

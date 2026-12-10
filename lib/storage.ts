@@ -10,6 +10,8 @@ import {
   deleteFollowRow,
   insertActivityRow,
   upsertFeedbackRow,
+  approveFeedbackRow,
+  rejectFeedbackRow,
   deleteFeedbackRow,
   deleteProfileRow,
   renameProfileRow,
@@ -193,6 +195,7 @@ export type FeedbackEntry = {
   voterName: string;
   vote: 1 | -1 | null;
   comment: string | null;
+  approved: boolean; // v4.7: کامنتِ بیننده بعد از تأیید صاحب لیست منتشر می‌شود
   ts: number;
 };
 
@@ -203,6 +206,7 @@ const toFeedback = (r: FeedbackRow): FeedbackEntry => ({
   voterName: r.voter_name ?? "کاربر",
   vote: r.vote === 1 ? 1 : r.vote === -1 ? -1 : null,
   comment: r.comment,
+  approved: r.approved === true,
   ts: Date.parse(r.created_at),
 });
 
@@ -240,6 +244,8 @@ export const activityFa: Record<string, string> = {
   "add-type": "افزودن نوع جدید",
   "add-state": "افزودن نظر شخصی جدید",
   comment: "کامنت روی عنوان",
+  "comment-approve": "تأیید کامنت روی فیلمش",
+  "comment-reject": "رد کامنت روی فیلمش",
   import: "ورودی JSON",
   "reset-data": "بازگشت به دادهٔ اولیه",
   "user-deleted": "حذف کاربر توسط ادمین",
@@ -306,10 +312,17 @@ export function movieVotes(
   };
 }
 
-/* کامنت‌های ثبت‌شده روی یک عنوان — قدیمی به جدید */
-export function movieComments(movieUid: string, movieId: string): FeedbackEntry[] {
+/* کامنت‌های منتشرشدهٔ یک عنوان — قدیمی به جدید.
+   v4.7: فقط کامنت‌های تأییدشده؛ کامنتِ خودِ بیننده (در انتظار تأیید) هم برای خودش دیده می‌شود */
+export function movieComments(movieUid: string, movieId: string, viewerId?: string | null): FeedbackEntry[] {
   return Mem.feedback
-    .filter((f) => f.movieUid === movieUid && f.movieId === movieId && f.comment)
+    .filter(
+      (f) =>
+        f.movieUid === movieUid &&
+        f.movieId === movieId &&
+        f.comment &&
+        (f.approved || (viewerId != null && f.voter === viewerId))
+    )
     .sort((a, b) => a.ts - b.ts);
 }
 
@@ -331,17 +344,30 @@ export function setFeedback(
     void deleteFeedbackRow(movieUid, movieId, voter);
     return;
   }
+  const cleanComment = comment && comment.trim() ? comment.trim() : null;
+  const existing = i >= 0 ? Mem.feedback[i] : null;
+  /* v4.7 — وضعیت انتشار:
+     · کامنت روی لیست خودت → فوری منتشر می‌شود
+     · کامنت روی لیست دیگران → منتظر تأیید صاحب لیست می‌ماند
+     · اگر کامنتِ قبلاً‌تأییدشده ویرایش شود → دوباره منتظر تأیید می‌شود (متن عوض شده است) */
+  const approved =
+    voter === movieUid
+      ? true
+      : existing
+        ? existing.approved && (existing.comment ?? "") === (cleanComment ?? "")
+        : false;
   const row: FeedbackEntry = {
     movieUid,
     movieId,
     voter,
     voterName,
     vote,
-    comment: comment && comment.trim() ? comment.trim() : null,
+    comment: cleanComment,
+    approved,
     ts: Date.now(),
   };
   if (i >= 0) {
-    // رأی قبلی حفظ می‌شود اگر فقط کامنت عوض شد و برعکس — ولی timestamp تازه می‌ماند تا ادمین صفحه نوتیف را ببیند
+    // رأی قبلی حفظ می‌شود اگر فقط کامنت عوض شد و برعکس — ولی timestamp تازه می‌ماند تا اعلان دیده شود
     Mem.feedback[i] = { ...Mem.feedback[i], ...row, ts: Date.now() };
   } else {
     Mem.feedback.unshift(row);
@@ -354,13 +380,52 @@ export function setFeedback(
     voter_name: voterName,
     vote,
     comment: row.comment,
+    approved,
   });
   logActivity(
     vote === 1 ? "like" : vote === -1 ? "dislike" : "comment",
     voter,
     voterName,
-    comment && comment.trim() ? comment.trim().slice(0, 80) : undefined
+    cleanComment ? cleanComment.slice(0, 80) : undefined
   );
+}
+
+/* v4.7 — تأیید کامنت توسط صاحب لیست → زیر فیلم منتشر می‌شود */
+export function approveComment(movieUid: string, movieId: string, voter: string) {
+  const row = Mem.feedback.find(
+    (f) => f.movieUid === movieUid && f.movieId === movieId && f.voter === voter
+  );
+  if (!row) return;
+  row.approved = true;
+  notify();
+  void approveFeedbackRow(movieUid, movieId, voter);
+}
+
+/* v4.7 — رد کامنت توسط صاحب لیست: متن حذف می‌شود؛ اگر رأی (لایک/دیس‌لایک) داشته باشد باقی می‌ماند */
+export function rejectComment(movieUid: string, movieId: string, voter: string) {
+  const i = Mem.feedback.findIndex(
+    (f) => f.movieUid === movieUid && f.movieId === movieId && f.voter === voter
+  );
+  if (i < 0) return;
+  const keepVote = !!Mem.feedback[i].vote;
+  if (keepVote) Mem.feedback[i] = { ...Mem.feedback[i], comment: null, approved: false, ts: Date.now() };
+  else Mem.feedback.splice(i, 1);
+  notify();
+  void rejectFeedbackRow(movieUid, movieId, voter, keepVote);
+}
+
+/* همهٔ کامنت‌های دریافتی روی فیلم‌های من — تازه به قدیمی (صفحهٔ کامنت‌ها) */
+export function commentsReceived(ownerUid: string): FeedbackEntry[] {
+  return Mem.feedback
+    .filter((f) => f.movieUid === ownerUid && f.comment)
+    .sort((a, b) => b.ts - a.ts);
+}
+
+/* همهٔ کامنت‌هایی که من روی فیلم‌های دیگران گذاشته‌ام — تازه به قدیمی */
+export function commentsSent(voterUid: string): FeedbackEntry[] {
+  return Mem.feedback
+    .filter((f) => f.voter === voterUid && f.movieUid !== voterUid && f.comment)
+    .sort((a, b) => b.ts - a.ts);
 }
 
 /* همهٔ بازخوردهای روی فیلم‌های یک کاربر (صندوق اعلان‌ها) — تازه به قدیمی */

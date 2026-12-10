@@ -189,6 +189,7 @@ export default function FilmFolio() {
           onHome={goHome}
           onLogout={handleLogout}
           onLogin={goAuth}
+          onNavHash={nav}
         />
       );
     }

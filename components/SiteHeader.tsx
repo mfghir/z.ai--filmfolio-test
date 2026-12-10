@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
 import Logo from "@/components/Logo";
 import { Button } from "@/components/ui/button";
@@ -11,9 +12,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { followersOf, type AppUser } from "@/lib/storage";
+import { getTheme, setTheme, type Theme } from "@/lib/theme";
 
 /* هدر مشترک صفحات عمومی سایت — طبق مشخصات:
-   راست: لوگو + لینک بخش‌ها · چپ: مهمان → ورود/ثبت‌نام، عضو → فقط عکس پروفایل با ساب‌منو */
+   راست: لوگو + لینک بخش‌ها · چپ: تُگل دارک/لایت (همیشه) + مهمان → ورود/ثبت‌نام، عضو → فقط عکس پروفایل با ساب‌منو
+   هدر sticky است و در همهٔ صفحات عمومی ثابت می‌ماند */
 export default function SiteHeader({
   me,
   page = "home", // home | users — کدام لینک‌ها نشان داده شوند
@@ -29,6 +32,17 @@ export default function SiteHeader({
   onLogout: () => void;
   onSite: (hash: string) => void;
 }) {
+  /* تم — بعد از mount خوانده می‌شود تا با prerender تداخل نکند */
+  const [theme, setThemeState] = useState<Theme>("dark");
+  useEffect(() => {
+    setThemeState(getTheme());
+  }, []);
+  const toggleTheme = () => {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    setThemeState(next);
+  };
+
   const linkCls =
     "hidden cursor-pointer rounded-xl px-3 py-2 text-[13px] text-mute transition hover:bg-card hover:text-ink sm:block";
 
@@ -66,8 +80,16 @@ export default function SiteHeader({
           </nav>
         </div>
 
-        {/* چپ: ورود/ثبت‌نام برای مهمان — فقط عکس پروفایل برای عضو */}
+        {/* چپ: تُگل تم (همیشه) + ورود/ثبت‌نام برای مهمان — فقط عکس پروفایل برای عضو */}
         <div className="flex shrink-0 items-center gap-2">
+          <button
+            onClick={toggleTheme}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line bg-card text-[15px] transition hover:border-accent"
+            aria-label={theme === "dark" ? "تغییر به تم لایت" : "تغییر به تم دارک"}
+            title={theme === "dark" ? "تم لایت ☀️" : "تم دارک 🌙"}
+          >
+            <span aria-hidden>{theme === "dark" ? "☀️" : "🌙"}</span>
+          </button>
           {me ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

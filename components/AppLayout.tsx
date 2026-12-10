@@ -21,7 +21,7 @@ const SECTIONS: { key: string; icon: string; label: string; hash: string }[] = [
   { key: "my-list", icon: "🎞", label: "لیست فیلم و سریال من", hash: "#/my-list" },
   { key: "follows", icon: "👥", label: "فالوها", hash: "#/follows" },
   { key: "notifications", icon: "🔔", label: "اعلان‌ها", hash: "#/notifications" },
-  { key: "comments", icon: "💬", label: "کامنت‌های جدید", hash: "#/comments" },
+  { key: "comments", icon: "💬", label: "کامنت‌ها", hash: "#/comments" },
 ];
 
 /* حساب من — گروه دوم سایدبار */

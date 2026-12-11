@@ -266,18 +266,6 @@ export default function Watchlist({
     say("حذف شد");
   };
 
-  /* نظر شخصی سفارشی جدید — مثل دسته و نوع در استور ذخیره می‌شود */
-  const addStateKey = (fa: string) => {
-    const key = "cs-" + Math.random().toString(36).slice(2, 8);
-    setStore((s) => {
-      const ns = { ...s, states: [...(s.states ?? []), { key, fa: fa.trim() }] };
-      saveStore(ns, uid);
-      return ns;
-    });
-    logActivity("add-state", uid, user.name, fa.trim());
-    return key;
-  };
-
   /* آمار بازخورد بینندگان برای کارت‌ها — فقط وقتی بینندهٔ لیست دیگران هستیم.
      هر رندر از نو محاسبه می‌شود تا بعد از ثبت بازخورد، عددها همان لحظه تازه شوند */
   const cardStats = (() => {
@@ -290,28 +278,6 @@ export default function Watchlist({
     }
     return map;
   })();
-
-  const addOriginKey = (fa: string) => {
-    const key = "o-" + fa.trim().slice(0, 12) + "-" + Math.random().toString(36).slice(2, 5);
-    setStore((s) => {
-      const ns = { ...s, origins: [...s.origins, { key, fa: fa.trim() }] };
-      saveStore(ns, uid);
-      return ns;
-    });
-    logActivity("add-origin", uid, user.name, fa.trim());
-    return key;
-  };
-
-  const addTypeKey = (fa: string) => {
-    const key = "t-" + fa.trim().slice(0, 12) + "-" + Math.random().toString(36).slice(2, 5);
-    setStore((s) => {
-      const ns = { ...s, types: [...s.types, { key, fa: fa.trim() }] };
-      saveStore(ns, uid);
-      return ns;
-    });
-    logActivity("add-type", uid, user.name, fa.trim());
-    return key;
-  };
 
   /* ---------- اشتراک‌گذاری ---------- */
   const share = async () => {
@@ -576,7 +542,7 @@ export default function Watchlist({
           ) : (
             <span
               className="inline-block size-3.5 rounded-full"
-              style={{ background: ORIGIN_COLORS[filter.origin] ?? "#8b93a7" }}
+              style={{ background: ORIGIN_COLORS[filter.origin] ?? "#8f8bc0" }}
             />
           )}
           <span>
@@ -709,10 +675,10 @@ export default function Watchlist({
         <details className="mt-11 rounded-2xl border border-line bg-panel px-5 py-2">
           <summary className="cursor-pointer py-3 font-bold">پشتیبان‌گیری و انتشار نظرات برای همه</summary>
           <div className="flex flex-wrap gap-2.5 pb-3 pt-1">
-            <button onClick={exportJson} className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#453268]">
+            <button onClick={exportJson} className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#5248d6]">
               ⬇️ خروجی JSON
             </button>
-            <label className="cursor-pointer rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#453268]">
+            <label className="cursor-pointer rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#5248d6]">
               ⬆️ ورودی JSON
               <input type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importJson(f); e.target.value = ""; }} />
             </label>
@@ -768,9 +734,6 @@ export default function Watchlist({
         <AddDialog
           openItem={dialogItem}
           store={store}
-          onAddOrigin={addOriginKey}
-          onAddType={addTypeKey}
-          onAddState={addStateKey}
           onClose={() => setDialogOpen(false)}
           onSubmit={handleSubmit}
         />
@@ -795,7 +758,7 @@ export default function Watchlist({
                   e.stopPropagation();
                   setPick(visible[Math.floor(Math.random() * visible.length)]);
                 }}
-                className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#453268]"
+                className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#5248d6]"
               >
                 یکی دیگه 🎲
               </button>
@@ -808,7 +771,7 @@ export default function Watchlist({
       )}
 
       <div
-        className={`fixed bottom-5 left-1/2 z-50 max-w-[88vw] -translate-x-1/2 rounded-xl border border-[#453268] bg-[#1d2432] px-5 py-2.5 text-center text-[13px] transition ${toast ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
+        className={`fixed bottom-5 left-1/2 z-50 max-w-[88vw] -translate-x-1/2 rounded-xl border border-[#5248d6] bg-[#1d2432] px-5 py-2.5 text-center text-[13px] transition ${toast ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
         role="status"
       >
         {toast}

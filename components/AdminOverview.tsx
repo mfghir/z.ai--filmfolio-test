@@ -84,7 +84,7 @@ export default function AdminOverview({
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <b className="truncate" dir="auto">{u.name}</b>
-                  {u.role === "admin" && <span className="shrink-0 rounded-full bg-[#e54ed01f] px-2 py-0.5 text-[10px] font-bold text-[#f086dc]">مدیر</span>}
+                  {u.role === "admin" && <span className="shrink-0 rounded-full bg-[#ff653f1f] px-2 py-0.5 text-[10px] font-bold text-[#ff8a63]">مدیر</span>}
                 </span>
                 <span className="shrink-0 text-[11px] text-faint">
                   {u.role === "admin" ? "—" : new Date(u.createdAt).toLocaleDateString("fa-IR")}

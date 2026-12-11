@@ -20,6 +20,7 @@ const SECTIONS: { key: string; icon: string; label: string; hash: string }[] = [
   { key: "dash", icon: "🏠", label: "داشبورد", hash: "#/dash" },
   { key: "my-list", icon: "🎞", label: "لیست فیلم و سریال من", hash: "#/my-list" },
   { key: "follows", icon: "👥", label: "فالوها", hash: "#/follows" },
+  { key: "labels", icon: "🏷️", label: "دسته‌بندی‌های من", hash: "#/labels" },
   { key: "notifications", icon: "🔔", label: "اعلان‌ها", hash: "#/notifications" },
   { key: "comments", icon: "💬", label: "کامنت‌ها", hash: "#/comments" },
 ];

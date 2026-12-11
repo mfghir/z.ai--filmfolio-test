@@ -51,12 +51,12 @@ export default function MovieCard({
   onDelete: (it: Item) => void;
   onOpen: (it: Item) => void;
 }) {
-  const oc = ORIGIN_COLORS[item.origin] ?? "#8b93a7";
+  const oc = ORIGIN_COLORS[item.origin] ?? "#8f8bc0";
   const st = item.state;
   return (
     <article
       onClick={() => onOpen(item)}
-      className="group flex cursor-pointer flex-col gap-2 rounded-2xl border border-line bg-card p-3 transition hover:-translate-y-0.5 hover:border-[#453268]"
+      className="group flex cursor-pointer flex-col gap-2 rounded-2xl border border-line bg-card p-3 transition hover:-translate-y-0.5 hover:border-[#5248d6]"
       title="دیدن جزئیات"
     >
       <div className="relative">

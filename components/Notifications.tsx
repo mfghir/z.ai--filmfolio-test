@@ -1,23 +1,52 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Avatar from "./Avatar";
 import { faNum } from "@/lib/constants";
 import { deriveItems, loadStore, markInboxSeen, ownerInbox, inboxSeenTs, type AppUser } from "@/lib/storage";
 import type { Item } from "@/lib/types";
 
+/* دسته‌های اعلان — فیلتر بر اساس نوع رخداد */
+type Cat = "all" | "like" | "dislike" | "comment";
+
+const CATS: { key: Cat; label: string; icon: string }[] = [
+  { key: "all", label: "همه", icon: "📋" },
+  { key: "like", label: "لایک", icon: "👍" },
+  { key: "dislike", label: "دیس‌لایک", icon: "👎" },
+  { key: "comment", label: "کامنت", icon: "💬" },
+];
+
 /* صندوق اعلان‌ها — فقط اعلام رخدادها: هر لایک/دیس‌لایک/کامنتی که روی فیلم‌های تو ثبت شده.
-   خوانده‌نشده‌ها با نقطهٔ صورتی مشخص‌اند؛ دکمهٔ پایین همه را خوانده می‌کند.
+   رخدادها با چیپ‌های دسته‌بندی فیلتر می‌شوند (v4.8)؛ خوانده‌نشده‌ها با نقطهٔ نارنجی مشخص‌اند.
    (مدیریت کامنت‌ها — تأیید/رد — در صفحهٔ «کامنت‌ها» است) */
 export default function Notifications({ me }: { me: AppUser }) {
   const inbox = useMemo(() => ownerInbox(me.id), [me.id]);
   const seen = inboxSeenTs(me.id);
+  const [cat, setCat] = useState<Cat>("all");
+  const [onlyNew, setOnlyNew] = useState(false);
   const items = useMemo(
     () => deriveItems(loadStore(me.id)) as Item[],
     [me.id]
   );
   const titleOf = (id: string) => items.find((it) => it.id === id)?.t ?? "عنوان حذف‌شده";
   const unread = inbox.filter((f) => f.ts > seen).length;
+
+  /* شمار هر دسته — یک ردیف با رأی و کامنت در هر دو دستهٔ خودش می‌آید */
+  const countOf = (c: Cat) =>
+    c === "all"
+      ? inbox.length
+      : inbox.filter((f) =>
+          c === "like" ? f.vote === 1
+          : c === "dislike" ? f.vote === -1
+          : !f.vote
+        ).length;
+
+  const shown = inbox.filter((f) => {
+    const catOk =
+      cat === "all" ||
+      (cat === "like" ? f.vote === 1 : cat === "dislike" ? f.vote === -1 : !f.vote);
+    return catOk && (!onlyNew || f.ts > seen);
+  });
 
   /* نشان وضعیت کامنت — اعلان فقط خبر می‌دهد؛ دکمه‌ها در صفحهٔ کامنت‌هاست */
   const commentChip = (f: (typeof inbox)[number]) =>
@@ -26,6 +55,11 @@ export default function Notifications({ me }: { me: AppUser }) {
     ) : (
       <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent">در انتظار تأیید ⏳</span>
     );
+
+  const chipCls = (on: boolean) =>
+    `rounded-full px-3.5 py-1.5 text-[12.5px] font-bold transition ${
+      on ? "bg-accent text-accent-ink" : "border border-line bg-panel text-mute hover:text-ink"
+    }`;
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -41,7 +75,7 @@ export default function Notifications({ me }: { me: AppUser }) {
         {unread > 0 && (
           <button
             onClick={() => markInboxSeen(me.id)}
-            className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-[#453268] hover:text-ink"
+            className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-[#5248d6] hover:text-ink"
           >
             ✓ همه خوانده شد
           </button>
@@ -52,17 +86,39 @@ export default function Notifications({ me }: { me: AppUser }) {
         کامنت‌ها تا وقتی در صفحهٔ «کامنت‌ها» تأییدشان کنی زیر فیلم منتشر نمی‌شوند.
       </p>
 
-      <div className="mt-6 flex flex-col gap-2.5">
-        {inbox.length === 0 && (
+      {/* دسته‌بندی و فیلتر */}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        {CATS.map((c) => (
+          <button key={c.key} onClick={() => setCat(c.key)} className={chipCls(cat === c.key)}>
+            <span aria-hidden className="me-1">{c.icon}</span>
+            {c.label}
+            <b className="ms-1.5 text-[11px] opacity-80">{faNum(countOf(c.key))}</b>
+          </button>
+        ))}
+        <button
+          onClick={() => setOnlyNew((v) => !v)}
+          className={chipCls(onlyNew)}
+          aria-pressed={onlyNew}
+        >
+          🔴 فقط جدید
+        </button>
+      </div>
+
+      <div className="mt-5 flex flex-col gap-2.5">
+        {shown.length === 0 && (
           <div className="rounded-2xl border border-dashed border-line px-5 py-14 text-center">
-            <div className="text-4xl">🔔</div>
-            <h3 className="mt-3 font-extrabold text-ink">هنوز اعلانی نداری</h3>
+            <div className="text-4xl">{cat === "all" && !onlyNew ? "🔔" : "🗂"}</div>
+            <h3 className="mt-3 font-extrabold text-ink">
+              {cat === "all" && !onlyNew ? "هنوز اعلانی نداری" : "در این دسته اعلانی نیست"}
+            </h3>
             <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">
-              وقتی کسی روی فیلم‌های لیستت لایک یا دیس‌لایک بزند یا برایت کامنت بنویسد، این‌جا خبرش را می‌بینی.
+              {cat === "all" && !onlyNew
+                ? "وقتی کسی روی فیلم‌های لیستت لایک یا دیس‌لایک بزند یا برایت کامنت بنویسد، این‌جا خبرش را می‌بینی."
+                : "فیلتر را عوض کن یا «فقط جدید» را خاموش کن تا بقیهٔ اعلان‌ها را ببینی."}
             </p>
           </div>
         )}
-        {inbox.map((f) => {
+        {shown.map((f) => {
           const isNew = f.ts > seen;
           return (
             <div

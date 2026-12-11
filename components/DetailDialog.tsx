@@ -47,7 +47,7 @@ export default function DetailDialog({
 }) {
   if (!item) return null;
 
-  const oc = ORIGIN_COLORS[item.origin] ?? "#8b93a7";
+  const oc = ORIGIN_COLORS[item.origin] ?? "#8f8bc0";
   const tc = typeColor(item.type);
   const sc = item.state ? stateColor(item.state, customStates) : null;
   const canVote = readOnly && !!viewer && !!ownerUid && ownerUid !== viewer.id;

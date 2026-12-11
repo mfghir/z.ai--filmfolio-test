@@ -9,6 +9,7 @@ import AppLayout from "@/components/AppLayout";
 import AuthScreen from "@/components/AuthScreen";
 import ChangePass from "@/components/ChangePass";
 import Follows from "@/components/Follows";
+import LabelsManager from "@/components/LabelsManager";
 import Landing from "@/components/Landing";
 import NewComments from "@/components/NewComments";
 import Notifications from "@/components/Notifications";
@@ -29,6 +30,7 @@ type View =
   | { kind: "dash" }
   | { kind: "my-list" }
   | { kind: "follows" }
+  | { kind: "labels" } // دسته‌بندی‌های من — مدیریت گزینه‌های دسته/نوع/نظر (v4.8)
   | { kind: "notifications" } // اعلان‌های بازخورد فیلم‌های من
   | { kind: "comments" } // کامنت‌های جدید بینندگان
   | { kind: "password" }
@@ -38,7 +40,7 @@ type View =
   | { kind: "site-users" }
   | { kind: "site-activity" };
 
-const APP_KINDS = ["dash", "my-list", "follows", "notifications", "comments", "password", "settings"];
+const APP_KINDS = ["dash", "my-list", "follows", "labels", "notifications", "comments", "password", "settings"];
 const ADMIN_KINDS = ["site", "site-users", "site-activity"];
 
 /* مسیریابی هش: #/ (خانه) · #/auth · #/u/<id> · #/dash · #/my-list · #/follows ·
@@ -258,7 +260,7 @@ function SetupNotice({ offline }: { offline: boolean }) {
           <div className="mt-2.5 text-right">
             <p className="text-[13px] leading-7 text-mute">
               جداول Supabase ساخته نشده‌اند. فقط یک‌بار لازم است: فایل{" "}
-              <code dir="ltr" className="rounded bg-[#0b0e17] px-2 py-0.5 text-[12px] text-[#93c5fd]">supabase-setup.sql</code>{" "}
+              <code dir="ltr" className="rounded bg-[#14113f] px-2 py-0.5 text-[12px] text-[#93c5fd]">supabase-setup.sql</code>{" "}
               را در پنل Supabase اجرا کن:
             </p>
             <ol className="mt-2.5 list-decimal space-y-1.5 ps-5 text-[12.5px] leading-7 text-mute">
@@ -344,6 +346,7 @@ function UserShell({
         />
       )}
       {kind === "follows" && <Follows me={me} onOpenProfile={openProfile} />}
+      {kind === "labels" && <LabelsManager me={me} />}
       {kind === "notifications" && <Notifications me={me} />}
       {kind === "comments" && <NewComments me={me} />}
       {kind === "password" && <ChangePass me={me} />}
@@ -397,6 +400,7 @@ function AdminShell({
         />
       )}
       {kind === "follows" && <Follows me={me} onOpenProfile={openProfile} />}
+      {kind === "labels" && <LabelsManager me={me} />}
       {kind === "notifications" && <Notifications me={me} />}
       {kind === "comments" && <NewComments me={me} />}
       {kind === "password" && <ChangePass me={me} />}

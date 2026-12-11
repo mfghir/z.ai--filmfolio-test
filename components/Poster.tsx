@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 
 const GRADS: Record<string, [string, string]> = {
-  ko: ["#3b2f63", "#171c28"],
-  hw: ["#5a3a17", "#171c28"],
-  cn: ["#5a2320", "#171c28"],
-  jp: ["#1b4a41", "#171c28"],
+  ko: ["#2c2670", "#14113f"],
+  hw: ["#5a3a17", "#14113f"],
+  cn: ["#5a2320", "#14113f"],
+  jp: ["#1b4a41", "#14113f"],
 };
 
 function initials(t: string) {

@@ -85,7 +85,7 @@ export default function NewComments({ me }: { me: AppUser }) {
         {tab === "in" && fresh > 0 && (
           <button
             onClick={() => markInboxSeen(me.id)}
-            className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-[#453268] hover:text-ink"
+            className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-[#5248d6] hover:text-ink"
           >
             ✓ خواندم
           </button>

@@ -14,43 +14,49 @@
   --font-sans: var(--font-vazirmatn), "Segoe UI", Tahoma, sans-serif;
 }
 
-/* تم دارک — پالت Galaxy (پیش‌فرض) */
+/* پالت سایت:
+   #16115E  نیلی عمیق (پس‌زمینه و ساختار)
+   #3730AA  نیلی اصلی (خط‌ها و سطوح دوم)
+   #FF653F  نارنجی مرجانی (رنگ کنش — دکمه‌ها و هایلایت‌ها)
+   #FFC85C  زرد گرم (تأکید دوم — لوگو و هشدارها) */
+
+/* تم دارک — پیش‌فرض */
 :root {
-  --bg: #0b0618;
-  --panel: #150a2a;
-  --card: #180d2f;
-  --line: #2c1b4d;
-  --ink: #f2e7f5;
-  --mute: #b1a2c7;
-  --faint: #7d6e95;
-  --accent: #e54ed0;
-  --accent-ink: #20051a;
-  --backdrop: rgba(8, 4, 18, 0.72);
+  --bg: #0f0c47;
+  --panel: #16115e;
+  --card: #1c1769;
+  --line: #3730aa;
+  --ink: #f2f0ff;
+  --mute: #b9b5e6;
+  --faint: #8a86bd;
+  --accent: #ff653f;
+  --accent-ink: #2b1004;
+  --backdrop: rgba(8, 6, 40, 0.75);
   /* رنگ‌های لوگوی تایپوگرافیک — روی دارک */
-  --logo-film: #ffe4f2;
-  --logo-accent: #e54ed0;
-  --logo-clapper: #9f45b0;
-  --logo-hole: #0b0618;
+  --logo-film: #f2f0ff;
+  --logo-accent: #ff653f;
+  --logo-clapper: #ffc85c;
+  --logo-hole: #0f0c47;
   color-scheme: dark;
 }
 
-/* تم لایت — پالت Galaxy */
+/* تم لایت */
 html[data-theme="light"] {
-  --bg: #fff5fa;
-  --panel: #ffe4f2;
-  --card: #fffafd;
-  --line: #f0c6e4;
-  --ink: #1d0f33;
-  --mute: #6b5a80;
-  --faint: #9b8aad;
-  --accent: #e54ed0;
-  --accent-ink: #20051a;
-  --backdrop: rgba(60, 20, 50, 0.45);
+  --bg: #f7f5ff;
+  --panel: #edeaff;
+  --card: #ffffff;
+  --line: #d8d4f5;
+  --ink: #16115e;
+  --mute: #56518f;
+  --faint: #8b87b8;
+  --accent: #ff653f;
+  --accent-ink: #ffffff;
+  --backdrop: rgba(22, 17, 94, 0.45);
   /* رنگ‌های لوگو — روی لایت */
-  --logo-film: #00076f;
-  --logo-accent: #e54ed0;
-  --logo-clapper: #00076f;
-  --logo-hole: #fff5fa;
+  --logo-film: #16115e;
+  --logo-accent: #ff653f;
+  --logo-clapper: #ffc85c;
+  --logo-hole: #f7f5ff;
   color-scheme: light;
 }
 
@@ -67,7 +73,7 @@ body {
 }
 
 ::selection {
-  background: rgba(229, 78, 208, 0.35);
+  background: rgba(255, 101, 63, 0.32);
 }
 
 dialog::backdrop {

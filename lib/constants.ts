@@ -51,9 +51,9 @@ export const STATES: { key: StateKey; fa: string; color: string }[] = [
 export const stateColor = (k: string, custom?: Label[]) => {
   const c = STATES.find((s) => s.key === k)?.color;
   if (c) return c;
-  // نظرهای سفارشی: رنگ بر اساس ترتیب در لیست — از یک پالت هماهنگ با پالت Galaxy
+  // نظرهای سفارشی: رنگ بر اساس ترتیب در لیست — از یک پالت هماهنگ با پالت سایت (مرجانی، زرد، سبز، آبی، بنفش)
   const i = custom?.findIndex((s) => s.key === k) ?? -1;
-  return ["#e54ed0", "#9f45b0", "#2dd4a8", "#38bdf8", "#f472b6"][((i % 5) + 5) % 5];
+  return ["#ff653f", "#c084fc", "#2dd4a8", "#38bdf8", "#f472b6"][((i % 5) + 5) % 5];
 };
 export const stateFa = (k: string, custom?: Label[]) =>
   STATES.find((s) => s.key === k)?.fa ?? custom?.find((s) => s.key === k)?.fa ?? k;
@@ -66,7 +66,7 @@ export const typeFa = (key: string, custom: Label[]) =>
   custom.find((t) => t.key === key)?.fa ??
   key;
 export const typeColor = (key: string) =>
-  TYPE_COLORS[key] ?? "#8b93a7";
+  TYPE_COLORS[key] ?? "#8f8bc0";
 
 /* بدون جداکنندهٔ هزارگان — سال‌ها ۲۰۲۴ می‌شوند، نه ۲٬۰۲۴ */
 export const faNum = (n: number | string) =>

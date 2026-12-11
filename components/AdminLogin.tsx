@@ -14,10 +14,10 @@ export default function AdminLogin({
 }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col justify-center px-4 py-10 min-[480px]:px-6">
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-[#e54ed040] bg-panel p-5 shadow-[0_0_60px_rgba(246,161,44,0.06)] min-[480px]:p-7">
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-[#ff653f40] bg-panel p-5 shadow-[0_0_60px_rgba(246,161,44,0.06)] min-[480px]:p-7">
         {/* سربرگ مخصوص پنل */}
         <div className="mb-5 text-center">
-          <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl border border-[#e54ed055] bg-[#e54ed014] text-[26px]">
+          <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl border border-[#ff653f55] bg-[#ff653f14] text-[26px]">
             🔒
           </span>
           <h1 className="text-[clamp(1.2rem,4.5vw,1.6rem)] font-extrabold leading-relaxed">
@@ -35,7 +35,7 @@ export default function AdminLogin({
           </p>
           <p>
             <b className="text-ink">۲.</b> اگر خواستی کاربر دیگری هم ادمین شود، در پنل Supabase (SQL Editor) اجرا کن:
-            <code dir="ltr" className="mt-1 block rounded-lg bg-[#0b0e17] px-3 py-2 text-[11.5px] text-[#93c5fd]">
+            <code dir="ltr" className="mt-1 block rounded-lg bg-[#14113f] px-3 py-2 text-[11.5px] text-[#93c5fd]">
               update profiles set role = &apos;admin&apos; where username = &apos;NAME&apos;;
             </code>
           </p>
@@ -53,7 +53,7 @@ export default function AdminLogin({
               logActivity("admin-open", null, "مهمان", "دیدن راهنمای ادمین");
               onHome();
             }}
-            className="rounded-xl border border-line bg-card px-5 py-3 text-[13px] text-mute transition hover:border-[#453268]"
+            className="rounded-xl border border-line bg-card px-5 py-3 text-[13px] text-mute transition hover:border-[#5248d6]"
           >
             بازگشت به صفحهٔ اصلی
           </button>

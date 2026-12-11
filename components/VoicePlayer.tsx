@@ -45,7 +45,7 @@ export default function VoicePlayer({
             className={`rounded-full border px-2.5 py-1 text-[11.5px] transition ${
               rate === s
                 ? "border-accent bg-accent/15 font-bold text-ink"
-                : "border-line text-mute hover:border-[#453268]"
+                : "border-line text-mute hover:border-[#5248d6]"
             }`}
           >
             {faNum(s)}×
@@ -57,7 +57,7 @@ export default function VoicePlayer({
           className={`ms-auto rounded-full border px-2.5 py-1 text-[11.5px] transition ${
             showText
               ? "border-accent bg-accent/15 font-bold text-ink"
-              : "border-line text-mute hover:border-[#453268]"
+              : "border-line text-mute hover:border-[#5248d6]"
           }`}
         >
           📝 {showText ? "بستن متن" : "نمایش متن ویس"}

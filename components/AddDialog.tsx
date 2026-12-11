@@ -185,17 +185,11 @@ async function wikiLangTitle(
 export default function AddDialog({
   openItem, // null → افزودن جدید
   store,
-  onAddOrigin,
-  onAddType,
-  onAddState,
   onClose,
   onSubmit,
 }: {
   openItem: Item | null;
   store: Store;
-  onAddOrigin: (fa: string) => string; // کلید جدید را برمی‌گرداند
-  onAddType: (fa: string) => string;
-  onAddState: (fa: string) => string; // نظر شخصی سفارشی جدید (v4.5)
   onClose: () => void;
   onSubmit: (data: FormResult, isNew: boolean) => void;
 }) {
@@ -214,12 +208,6 @@ export default function AddDialog({
   const [type, setType] = useState("Series");
   const [year, setYear] = useState("");
   const [state, setState] = useState<StateKey | "">("");
-  const [newOrigin, setNewOrigin] = useState("");
-  const [originNewOpen, setOriginNewOpen] = useState(false);
-  const [newType, setNewType] = useState("");
-  const [typeNewOpen, setTypeNewOpen] = useState(false);
-  const [newState, setNewState] = useState("");
-  const [stateNewOpen, setStateNewOpen] = useState(false);
   const [err, setErr] = useState("");
 
   /* پوستر */
@@ -306,12 +294,6 @@ export default function AddDialog({
     setPendingVoice(null);
     setTranscript("");
     stopEverything();
-    setNewOrigin("");
-    setOriginNewOpen(false);
-    setNewType("");
-    setTypeNewOpen(false);
-    setNewState("");
-    setStateNewOpen(false);
     setErr("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openItem]);
@@ -491,31 +473,6 @@ export default function AddDialog({
     setPendingVoice(null);
     setChoiceOpen(false);
     setTranscript("");
-  };
-
-  const addOriginInline = () => {
-    const fa = newOrigin.trim();
-    if (!fa) return;
-    setOrigin(onAddOrigin(fa));
-    setNewOrigin("");
-    setOriginNewOpen(false);
-  };
-
-  const addTypeInline = () => {
-    const fa = newType.trim();
-    if (!fa) return;
-    setType(onAddType(fa));
-    setNewType("");
-    setTypeNewOpen(false);
-  };
-
-  /* نظر شخصی سفارشی — مثل دسته و نوع، داخل خود مودال ساخته می‌شود */
-  const addStateInline = () => {
-    const fa = newState.trim();
-    if (!fa) return;
-    setState(onAddState(fa) as StateKey | "");
-    setNewState("");
-    setStateNewOpen(false);
   };
 
   /* سال را با ارقام فارسی هم قبول می‌کند */
@@ -801,16 +758,6 @@ export default function AddDialog({
                 </SelectContent>
               </Select>
             </div>
-            {originNewOpen ? (
-              <div className="mt-1.5 flex gap-1.5">
-                <Input autoFocus value={newOrigin} onChange={(e) => setNewOrigin(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addOriginInline(); } }} placeholder="مثلاً: تایلندی" maxLength={24} className="flex-1 py-2 text-[13px]" />
-                <Button type="button" size="sm" onClick={addOriginInline}>ثبت</Button>
-              </div>
-            ) : (
-              <button type="button" onClick={() => setOriginNewOpen(true)} className="mt-1.5 cursor-pointer text-[12px] text-accent hover:underline">
-                ＋ دستهٔ جدید
-              </button>
-            )}
           </div>
 
           <div className="text-[13px] text-mute">
@@ -827,16 +774,6 @@ export default function AddDialog({
                 </SelectContent>
               </Select>
             </div>
-            {typeNewOpen ? (
-              <div className="mt-1.5 flex gap-1.5">
-                <Input autoFocus value={newType} onChange={(e) => setNewType(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addTypeInline(); } }} placeholder="مثلاً: ریالیتی‌شو" maxLength={24} className="flex-1 py-2 text-[13px]" />
-                <Button type="button" size="sm" onClick={addTypeInline}>ثبت</Button>
-              </div>
-            ) : (
-              <button type="button" onClick={() => setTypeNewOpen(true)} className="mt-1.5 cursor-pointer text-[12px] text-accent hover:underline">
-                ＋ نوع جدید
-              </button>
-            )}
           </div>
         </div>
 
@@ -860,18 +797,13 @@ export default function AddDialog({
                 </SelectContent>
               </Select>
             </div>
-            {stateNewOpen ? (
-              <div className="mt-1.5 flex gap-1.5">
-                <Input autoFocus value={newState} onChange={(e) => setNewState(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addStateInline(); } }} placeholder="مثلاً: شاهکار بی‌نقص" maxLength={24} className="flex-1 py-2 text-[13px]" />
-                <Button type="button" size="sm" onClick={addStateInline}>ثبت</Button>
-              </div>
-            ) : (
-              <button type="button" onClick={() => setStateNewOpen(true)} className="mt-1.5 cursor-pointer text-[12px] text-accent hover:underline">
-                ＋ افزودن گزینهٔ نظر جدید
-              </button>
-            )}
           </div>
         </div>
+
+        {/* گزینه‌ها فقط از صفحهٔ «دسته‌بندی‌های من» در پنل ساخته و ویرایش می‌شوند (v4.8) */}
+        <p className="mt-2.5 text-[12px] leading-6 text-faint">
+          🏷️ افزودن یا ویرایش دسته، نوع و نظرِ شخصی از صفحهٔ «دسته‌بندی‌های من» در منوی پنل انجام می‌شود.
+        </p>
 
         {/* ---------- نظر صوتی یا متنی ---------- */}
         <div className="mt-4">
@@ -899,7 +831,7 @@ export default function AddDialog({
 
           {/* راهنمای مرورگرهایی که تشخیص گفتار ندارند (مثل فایرفاکس) */}
           {!srSupported && (
-            <p className="mt-2 rounded-xl border border-[#f6c27c44] bg-[#f6c27c0f] px-3.5 py-2.5 text-[12px] leading-6 text-[#f6c27c]">
+            <p className="mt-2 rounded-xl border border-[#ffc85c44] bg-[#ffc85c0f] px-3.5 py-2.5 text-[12px] leading-6 text-[#ffc85c]">
               مرورگر فعلی (مثل فایرفاکس) تبدیل گفتار به متن را پشتیبانی نمی‌کند؛ ضبط کار می‌کند و ویس ثبت
               می‌شود، ولی «متن خودکار» نخواهی داشت. برای تبدیل خودکار ویس به متن، کروم یا ادج را امتحان کن.
             </p>
@@ -907,7 +839,7 @@ export default function AddDialog({
 
           {/* سوال بعد از ضبط: ویس یا متن؟ */}
           {choiceOpen && (
-            <div className="mt-2.5 rounded-xl border border-[#e54ed055] bg-[#e54ed00f] px-3.5 py-3.5">
+            <div className="mt-2.5 rounded-xl border border-[#ff653f55] bg-[#ff653f0f] px-3.5 py-3.5">
               <div className="text-[13.5px] font-bold text-accent">
                 نظر ضبط شد — چطور ثبت بشه؟
               </div>
@@ -950,7 +882,7 @@ export default function AddDialog({
                   🗑 حذف ضبط
                 </button>
                 {!transcript.trim() && (
-                  <span className="text-[11.5px] leading-5 text-[#f6c27c]">
+                  <span className="text-[11.5px] leading-5 text-[#ffc85c]">
                     تبدیل به متن اینجا ممکن نشد (مثلاً مرورگر پشتیبانی نمی‌کند یا اجازه ندادی)؛
                     می‌توانی ویس را ثبت کنی یا متن را خودت بنویسی.
                   </span>
@@ -1104,7 +1036,7 @@ export default function AddDialog({
                     /* اندازهٔ ثابت و یکنواخت برای همهٔ کاندیداها (حتی اگر ابعاد اصلی تصویرها فرق کند) */
                     style={{ width: 180, height: 270 }}
                     className={`shrink-0 overflow-hidden rounded-lg border-2 transition ${
-                      poster === c.url ? "border-accent" : "border-transparent hover:border-[#453268]"
+                      poster === c.url ? "border-accent" : "border-transparent hover:border-[#5248d6]"
                     }`}
                   >
                     <img
@@ -1135,13 +1067,13 @@ export default function AddDialog({
             </div>
           )}
           {!searching && cands.length > 0 && liveCands.length === 0 && (
-            <div className="mt-2.5 rounded-xl border border-dashed border-[#e54ed066] bg-[#e54ed014] px-3.5 py-3 text-[12.5px] leading-6 text-[#f6c27c]">
+            <div className="mt-2.5 rounded-xl border border-dashed border-[#ff653f66] bg-[#ff653f14] px-3.5 py-3 text-[12.5px] leading-6 text-[#ffc85c]">
               نتایجی پیدا شد ولی تصاویرشان بارگذاری نشد (محدودیت موقت سرور تصاویر ویکی‌مدیا).
               چند لحظه بعد دوباره «جستجوی پوستر» را بزن، یا تصویر را خودت آپلود کن.
             </div>
           )}
           {!searching && liveCands.length === 0 && searchMsg === "notfound" && (
-            <div className="mt-2.5 rounded-xl border border-dashed border-[#e54ed066] bg-[#e54ed014] px-3.5 py-3 text-[12.5px] leading-6 text-[#f6c27c]">
+            <div className="mt-2.5 rounded-xl border border-dashed border-[#ff653f66] bg-[#ff653f14] px-3.5 py-3 text-[12.5px] leading-6 text-[#ffc85c]">
               برای «{lastQuery}» پوستری پیدا نشد. خودت یک تصویر مناسب از فیلم پیدا کن
               (مثلاً از جستجوی گوگل)، کپی کن و <b dir="ltr">Ctrl+V</b> بزن — یا با «آپلود تصویر» اضافه‌ش کن.
             </div>

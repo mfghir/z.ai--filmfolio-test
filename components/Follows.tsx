@@ -100,7 +100,7 @@ export default function Follows({
                   onClick={() => toggle(u)}
                   className={`shrink-0 rounded-xl px-3 py-2 text-[12px] font-bold transition ${
                     followed
-                      ? "border border-line bg-card text-mute hover:border-[#f87171] hover:text-[#f87171]"
+                      ? "border border-line bg-card text-mute hover:border-[#f87171] hover:text-danger"
                       : "bg-accent text-accent-ink hover:brightness-110"
                   }`}
                 >

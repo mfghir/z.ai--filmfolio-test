@@ -163,7 +163,7 @@ export default function AppLayout({
             closeAll();
             setConfirmLogout(true);
           }}
-          className="flex w-full items-center gap-2.5 rounded-xl border border-line bg-panel px-3 py-2.5 text-[13.5px] text-mute transition hover:border-[#f87171] hover:text-[#f87171]"
+          className="flex w-full items-center gap-2.5 rounded-xl border border-line bg-panel px-3 py-2.5 text-[13.5px] text-mute transition hover:border-[#f87171] hover:text-danger"
         >
           <span aria-hidden>🚪</span> خروج از حساب
         </button>

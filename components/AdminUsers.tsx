@@ -104,7 +104,7 @@ export default function AdminUsers({ me, onOpenProfile }: { me: AppUser; onOpenP
                   ) : (
                     <button
                       onClick={() => handleDelete(u)}
-                      className="rounded-lg border border-line px-3 py-1.5 text-[12px] text-[#f8a1a1] transition hover:border-[#f87171]"
+                      className="rounded-lg border border-line px-3 py-1.5 text-[12px] text-danger-soft transition hover:border-[#f87171]"
                     >
                       حذف کاربر
                     </button>

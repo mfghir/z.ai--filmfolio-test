@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import Poster from "./Poster";
 import type { Item, Label } from "@/lib/types";
 import {
@@ -62,8 +63,8 @@ export default function MovieCard({
       <div className="relative">
         <Poster src={item.poster} title={item.t} origin={item.origin} />
         <span
-          className="absolute top-2 right-2 rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-sm"
-          style={{ color: oc, borderColor: oc + "66", background: oc + "26" }}
+          className="chip-tint absolute top-2 right-2 rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-sm"
+          style={{ "--c": oc, borderColor: oc + "66", background: oc + "26" } as CSSProperties}
         >
           {originFa(item.origin, customOrigins)}
         </span>
@@ -143,7 +144,7 @@ export default function MovieCard({
             title="لایک + نظرت را بنویس"
             className={`rounded-full border px-2.5 py-1 transition ${
               stats.my === 1
-                ? "border-[#34d399] bg-[#34d3991f] font-bold text-[#34d399]"
+                ? "border-[#34d399] bg-[#34d3991f] font-bold text-success"
                 : "border-line text-mute hover:border-[#34d399]"
             }`}
           >
@@ -157,7 +158,7 @@ export default function MovieCard({
             title="دیس‌لایک + نظرت را بنویس"
             className={`rounded-full border px-2.5 py-1 transition ${
               stats.my === -1
-                ? "border-[#f87171] bg-[#f871711f] font-bold text-[#f8a1a1]"
+                ? "border-[#f87171] bg-[#f871711f] font-bold text-danger-soft"
                 : "border-line text-mute hover:border-[#f87171]"
             }`}
           >
@@ -189,7 +190,7 @@ export default function MovieCard({
               e.stopPropagation();
               onDelete(item);
             }}
-            className="grid size-8 place-items-center rounded-lg border border-line text-mute transition hover:border-[#f87171] hover:text-[#f87171]"
+            className="grid size-8 place-items-center rounded-lg border border-line text-mute transition hover:border-[#f87171] hover:text-danger"
             aria-label={`حذف ${item.t}`}
             title="حذف"
           >

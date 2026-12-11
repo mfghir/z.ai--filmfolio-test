@@ -66,7 +66,7 @@ export default function NewComments({ me }: { me: AppUser }) {
 
   const statusChip = (f: FeedbackEntry) =>
     f.approved ? (
-      <span className="rounded-full bg-[#34d3991f] px-2.5 py-1 text-[11px] font-bold text-[#34d399]">منتشر شده ✓</span>
+      <span className="rounded-full bg-[#34d3991f] px-2.5 py-1 text-[11px] font-bold text-success">منتشر شده ✓</span>
     ) : (
       <span className="rounded-full bg-accent/15 px-2.5 py-1 text-[11px] font-bold text-accent">در انتظار تأیید ⏳</span>
     );
@@ -154,7 +154,7 @@ export default function NewComments({ me }: { me: AppUser }) {
                       </button>
                       <button
                         onClick={() => setRejecting(f)}
-                        className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-[#f87171] hover:text-[#f87171]"
+                        className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-[#f87171] hover:text-danger"
                       >
                         ✕ رد
                       </button>

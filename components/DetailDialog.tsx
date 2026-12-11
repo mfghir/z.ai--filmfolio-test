@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import Poster from "./Poster";
 import VoicePlayer from "./VoicePlayer";
 import Avatar from "./Avatar";
@@ -74,12 +75,12 @@ export default function DetailDialog({
           <div className="min-w-0 flex-1 space-y-2.5">
             <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
               <span
-                className="rounded-full border px-2.5 py-0.5 font-medium"
-                style={{ color: oc, borderColor: oc + "66", background: oc + "26" }}
+                className="chip-tint rounded-full border px-2.5 py-0.5 font-medium"
+                style={{ "--c": oc, borderColor: oc + "66", background: oc + "26" } as CSSProperties}
               >
                 {originFa(item.origin, customOrigins)}
               </span>
-              <span className="rounded-full px-2.5 py-0.5 font-medium" style={{ color: tc, background: tc + "1f" }}>
+              <span className="chip-tint rounded-full px-2.5 py-0.5 font-medium" style={{ "--c": tc, background: tc + "1f" } as CSSProperties}>
                 {typeFa(item.type, customTypes)}
               </span>
               <span className="rounded-full bg-card px-2.5 py-0.5 text-mute">
@@ -92,8 +93,8 @@ export default function DetailDialog({
 
             {item.state && sc && (
               <div
-                className="inline-block rounded-full px-3 py-1 text-[13px] font-medium"
-                style={{ color: sc, background: sc + "1c", border: `1px solid ${sc}55` }}
+                className="chip-tint inline-block rounded-full px-3 py-1 text-[13px] font-medium"
+                style={{ "--c": sc, background: sc + "1c", border: `1px solid ${sc}55` } as CSSProperties}
               >
                 {stateFa(item.state, customStates)}
               </div>
@@ -107,7 +108,7 @@ export default function DetailDialog({
                   onClick={() => onFeedback?.(item)}
                   className={`cursor-pointer rounded-full border px-3 py-1.5 text-[12.5px] transition ${
                     stats.my === 1
-                      ? "border-[#34d399] bg-[#34d3991f] font-bold text-[#34d399]"
+                      ? "border-[#34d399] bg-[#34d3991f] font-bold text-success"
                       : "border-line text-mute hover:border-[#34d399]"
                   }`}
                 >
@@ -118,7 +119,7 @@ export default function DetailDialog({
                   onClick={() => onFeedback?.(item)}
                   className={`cursor-pointer rounded-full border px-3 py-1.5 text-[12.5px] transition ${
                     stats.my === -1
-                      ? "border-[#f87171] bg-[#f871711f] font-bold text-[#f8a1a1]"
+                      ? "border-[#f87171] bg-[#f871711f] font-bold text-danger-soft"
                       : "border-line text-mute hover:border-[#f87171]"
                   }`}
                 >

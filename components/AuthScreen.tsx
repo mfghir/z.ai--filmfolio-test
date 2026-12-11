@@ -251,7 +251,7 @@ export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
           )}
 
           {err && (
-            <p className="rounded-xl border border-[#f8717155] bg-[#f8717114] px-3.5 py-2.5 text-[12.5px] text-[#f8a1a1]">
+            <p className="rounded-xl border border-[#f8717155] bg-[#f8717114] px-3.5 py-2.5 text-[12.5px] text-danger-soft">
               {err}
             </p>
           )}

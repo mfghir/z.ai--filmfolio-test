@@ -51,7 +51,7 @@ export default function Notifications({ me }: { me: AppUser }) {
   /* نشان وضعیت کامنت — اعلان فقط خبر می‌دهد؛ دکمه‌ها در صفحهٔ کامنت‌هاست */
   const commentChip = (f: (typeof inbox)[number]) =>
     f.approved ? (
-      <span className="rounded-full bg-[#34d3991f] px-2 py-0.5 text-[11px] font-bold text-[#34d399]">منتشر شد ✓</span>
+      <span className="rounded-full bg-[#34d3991f] px-2 py-0.5 text-[11px] font-bold text-success">منتشر شد ✓</span>
     ) : (
       <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent">در انتظار تأیید ⏳</span>
     );

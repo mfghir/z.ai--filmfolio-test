@@ -18,7 +18,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { faNum, STATES, originFa, ORIGIN_COLORS, ORIGIN_FLAGS, typeFa } from "@/lib/constants";
+import { faNum, STATES, originFa, ORIGIN_COLORS, ORIGIN_FLAGS, stateFa, typeFa } from "@/lib/constants";
 import Avatar from "@/components/Avatar";
 import {
   allOrigins,
@@ -365,6 +365,67 @@ export default function Watchlist({
     reader.readAsText(f);
   };
 
+  /* خروجی PDF — نمای چاپی لیست (با همان فیلتر و مرتب‌سازی فعلی)؛
+     در دیالوگ چاپ مرورگر گزینهٔ «ذخیره به‌صورت PDF» را انتخاب می‌کنی */
+  const exportPdf = () => {
+    if (!visible.length) {
+      say("چیزی برای خروجی نیست");
+      return;
+    }
+    const esc = (s: string) =>
+      s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
+    const rows = visible
+      .map((it) => {
+        const meta = [
+          originFa(it.origin, store.origins),
+          typeFa(it.type, store.types),
+          it.year ? `سال ${faNum(it.year)}` : "",
+          it.state ? stateFa(it.state, store.states) : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        const note = it.note ?? it.voiceText ?? "";
+        return `<tr>
+          <td class="poster">${it.poster ? `<img src="${it.poster}" referrerpolicy="no-referrer">` : ""}</td>
+          <td class="info">
+            <div class="t">${esc(it.t)}${it.year ? ` <span class="y">(${faNum(it.year)})</span>` : ""}</div>
+            <div class="m">${esc(meta)}</div>
+            ${note ? `<div class="n">${esc(note)}</div>` : ""}
+          </td>
+        </tr>`;
+      })
+      .join("");
+    const w = window.open("", "_blank");
+    if (!w) {
+      say("پنجرهٔ چاپ باز نشد — بلاک‌کنندهٔ پاپ‌آپ را برای این سایت خاموش کن و دوباره بزن");
+      return;
+    }
+    w.document.write(`<!doctype html><html dir="rtl" lang="fa"><head><meta charset="utf-8">
+<title>لیستِ ${esc(user.name)} — FilmFolio</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif; color: #16115e; margin: 0; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #6f6aa0; font-size: 12px; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; }
+  tr { page-break-inside: avoid; }
+  td { border-bottom: 1px solid #d8d4f5; padding: 10px 4px; vertical-align: top; }
+  td.poster { width: 58px; }
+  td.poster img { width: 54px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid #d8d4f5; }
+  .t { font-weight: 800; font-size: 14px; }
+  .y { color: #6f6aa0; font-weight: 400; font-size: 12px; }
+  .m { color: #56518f; font-size: 11.5px; margin-top: 2px; }
+  .n { color: #16115e; font-size: 12px; margin-top: 4px; white-space: pre-wrap; }
+</style></head><body>
+<h1>لیستِ ${esc(user.name)}</h1>
+<div class="sub">FilmFolio · ${faNum(visible.length)} عنوان از ${faNum(items.length)} · ${new Date().toLocaleDateString("fa-IR", { year: "numeric", month: "long", day: "numeric" })}</div>
+<table>${rows}</table>
+</body></html>`);
+    w.document.close();
+    w.focus();
+    w.print();
+  };
+
   const reset = () => {
     if (!confirm("همهٔ تغییرات این پروفایل پاک شود و فهرست به حالت اولیهٔ شیت برگردد؟")) return;
     saveStore(emptyStore(), uid);
@@ -425,7 +486,7 @@ export default function Watchlist({
                 onClick={toggleFollow}
                 className={`rounded-xl px-4 py-2.5 text-[13px] font-bold transition ${
                   isFollowing(viewer.id, user.id)
-                    ? "border border-line bg-card text-mute hover:border-[#f87171] hover:text-[#f87171]"
+                    ? "border border-line bg-card text-mute hover:border-[#f87171] hover:text-danger"
                     : "bg-accent text-accent-ink hover:brightness-110"
                 }`}
               >
@@ -491,6 +552,15 @@ export default function Watchlist({
             <SelectItem value="none">بدون نظر ({countBy((it) => it.state === "")})</SelectItem>
           </SelectContent>
         </Select>
+        {isOwn && (
+          <button
+            onClick={() => { window.location.hash = "#/labels"; }}
+            title="افزودن یا ویرایش گزینه‌های فیلترها"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-line bg-panel px-4 py-2.5 text-[13px] font-bold text-mute transition hover:border-accent hover:text-accent"
+          >
+            ＋ افزودن دسته، نوع یا نظر
+          </button>
+        )}
       </div>
 
       {/* تولبار */}
@@ -521,8 +591,23 @@ export default function Watchlist({
         </div>
         <Button variant="outline" onClick={dice}>🎲 شانسی</Button>
         <Button variant="outline" onClick={share}>🔗 اشتراک‌گذاری</Button>
+        {isOwn && <Button onClick={openNew}>＋ افزودن</Button>}
         {isOwn && (
-          <Button onClick={openNew}>＋ افزودن</Button>
+          <>
+            <Button variant="outline" onClick={exportJson} title="دانلود پشتیبان JSON لیست">
+              ⬇️ JSON
+            </Button>
+            <label
+              className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-line bg-card px-4 py-2.5 text-[13px] font-bold text-ink transition hover:border-[#5248d6]"
+              title="بازیابی لیست از فایل JSON"
+            >
+              ⬆️ JSON
+              <input type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importJson(f); e.target.value = ""; }} />
+            </label>
+            <Button variant="outline" onClick={exportPdf} title="نمای چاپی/PDF لیست — با فیلتر و مرتب‌سازی فعلی">
+              📄 PDF
+            </Button>
+          </>
         )}
       </div>
 
@@ -673,23 +758,17 @@ export default function Watchlist({
 
       {isOwn && (
         <details className="mt-11 rounded-2xl border border-line bg-panel px-5 py-2">
-          <summary className="cursor-pointer py-3 font-bold">پشتیبان‌گیری و انتشار نظرات برای همه</summary>
+          <summary className="cursor-pointer py-3 font-bold">بازنشانی و راهنمای انتشار نظرات برای همه</summary>
           <div className="flex flex-wrap gap-2.5 pb-3 pt-1">
-            <button onClick={exportJson} className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#5248d6]">
-              ⬇️ خروجی JSON
-            </button>
-            <label className="cursor-pointer rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#5248d6]">
-              ⬆️ ورودی JSON
-              <input type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importJson(f); e.target.value = ""; }} />
-            </label>
-            <button onClick={reset} className="rounded-xl border border-line px-4 py-2.5 text-[13px] text-[#f87171] hover:border-[#f87171]">
+            <button onClick={reset} className="rounded-xl border border-line px-4 py-2.5 text-[13px] text-danger hover:border-[#f87171]">
               بازگشت به دادهٔ اولیه
             </button>
           </div>
           <p className="pb-4 text-[13px] leading-7 text-faint">
-            تغییرات اول در مرورگر همین دستگاه ذخیره می‌شوند. برای اینکه بقیه هم نظرات و عنوان‌های جدیدت را ببینند،
-            «خروجی JSON» بگیر، محتوای آن را در فایل <code dir="ltr">data/movies.json</code> پروژه جایگزین کن و دوباره دیپلوی کن
-            (راهنما در README پروژه هست). لینک لیستت را می‌توانی با دکمهٔ «اشتراک‌گذاری» بفرستی.
+            دکمه‌های «خروجی JSON»، «ورودی JSON» و «خروجی PDF» بالای لیست‌اند. تغییرات اول در مرورگر همین دستگاه
+            ذخیره می‌شوند؛ برای اینکه بقیه هم نظرات و عنوان‌های جدیدت را ببینند، «خروجی JSON» بگیر، محتوای آن را در
+            فایل <code dir="ltr">data/movies.json</code> پروژه جایگزین کن و دوباره دیپلوی کن (راهنما در README پروژه هست).
+            لینک لیستت را می‌توانی با دکمهٔ «اشتراک‌گذاری» بفرستی.
           </p>
         </details>
       )}

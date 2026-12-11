@@ -174,7 +174,7 @@ export default function Settings({
             {avatar && (
               <button
                 onClick={removeAvatar}
-                className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute transition hover:border-[#f87171] hover:text-[#f87171]"
+                className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute transition hover:border-[#f87171] hover:text-danger"
               >
                 🗑 حذف تصویر
               </button>
@@ -191,7 +191,7 @@ export default function Settings({
             }}
           />
         </div>
-        {avMsg && <p className="mt-2.5 text-[12px] text-[#f8a1a1]">{avMsg}</p>}
+        {avMsg && <p className="mt-2.5 text-[12px] text-danger-soft">{avMsg}</p>}
       </section>
 
       {/* نام نمایشی */}
@@ -207,7 +207,7 @@ export default function Settings({
             ذخیره
           </button>
         </form>
-        {nameMsg && <p className="mt-2 text-[12px] text-[#f8a1a1]">{nameMsg}</p>}
+        {nameMsg && <p className="mt-2 text-[12px] text-danger-soft">{nameMsg}</p>}
       </section>
 
       {/* ظاهر سایت — تم دارک/لایت */}
@@ -249,7 +249,7 @@ export default function Settings({
 
       {/* ناحیهٔ خطر */}
       <section className="mt-4 rounded-2xl border border-[#f8717140] bg-[#f8717108] p-5">
-        <h2 className="text-[14.5px] font-extrabold text-[#f8a1a1]">منطقهٔ خطر</h2>
+        <h2 className="text-[14.5px] font-extrabold text-danger-soft">منطقهٔ خطر</h2>
         <p className="mt-1 text-[12px] leading-6 text-faint">
           حذف اکانت یعنی پروفایل، لیست و نظراتت برای همیشه از این مرورگر پاک می‌شود. برای تأیید، نام کاربری‌ات
           (<b className="text-ink" dir="auto">{me.name}</b>) را در کادر زیر بنویس.
@@ -261,12 +261,12 @@ export default function Settings({
           </label>
           <button
             onClick={deleteAccount}
-            className="h-fit rounded-xl border border-[#f8717155] px-4 py-3 text-[13px] font-bold text-[#f8a1a1] transition hover:bg-[#f8717114]"
+            className="h-fit rounded-xl border border-[#f8717155] px-4 py-3 text-[13px] font-bold text-danger-soft transition hover:bg-[#f8717114]"
           >
             حذف اکانت من
           </button>
         </div>
-        {delErr && <p className="mt-2 text-[12px] text-[#f8a1a1]">{delErr}</p>}
+        {delErr && <p className="mt-2 text-[12px] text-danger-soft">{delErr}</p>}
       </section>
 
       {/* مودال تأیید بازیابی لیست */}

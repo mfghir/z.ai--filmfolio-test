@@ -11,6 +11,11 @@
   --color-faint: var(--faint);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  /* رنگ‌های معنایی متن — در هر تم کنتراست کافی دارند (v4.9) */
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
   --font-sans: var(--font-vazirmatn), "Segoe UI", Tahoma, sans-serif;
 }
 
@@ -31,6 +36,10 @@
   --faint: #8a86bd;
   --accent: #ff653f;
   --accent-ink: #2b1004;
+  --warn: #ffc85c;
+  --danger: #f87171;
+  --danger-soft: #f8a1a1;
+  --success: #34d399;
   --backdrop: rgba(8, 6, 40, 0.75);
   /* رنگ‌های لوگوی تایپوگرافیک — روی دارک */
   --logo-film: #f2f0ff;
@@ -48,9 +57,15 @@ html[data-theme="light"] {
   --line: #d8d4f5;
   --ink: #16115e;
   --mute: #56518f;
-  --faint: #8b87b8;
+  --faint: #6f6aa0;
   --accent: #ff653f;
-  --accent-ink: #ffffff;
+  /* متن روی دکمهٔ مرجانی: تیره — روی پس‌زمینهٔ روشن هم کنتراست کافی دارد */
+  --accent-ink: #2b1004;
+  /* نسخه‌های تیرهٔ رنگ‌های معنایی — خوانا روی سفید (کنتراست ≥ ۴.۵) */
+  --warn: #8a5a00;
+  --danger: #c0393f;
+  --danger-soft: #a83232;
+  --success: #0e7a4e;
   --backdrop: rgba(22, 17, 94, 0.45);
   /* رنگ‌های لوگو — روی لایت */
   --logo-film: #16115e;
@@ -93,4 +108,13 @@ dialog::backdrop {
 .thin-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--color-line) transparent;
+}
+
+/* چیپ‌های رنگی داده (دسته/نوع/نظر) — رنگ متن از متغیر --c هر چیپ می‌آید؛
+   در تم لایت به‌طور خودکار تیره‌تر می‌شود تا کنتراست روی پس‌زمینهٔ روشن حفظ شود (v4.9) */
+.chip-tint {
+  color: var(--c);
+}
+html[data-theme="light"] .chip-tint {
+  color: color-mix(in srgb, var(--c) 56%, #16115e);
 }

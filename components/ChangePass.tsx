@@ -80,7 +80,7 @@ export default function ChangePass({ me }: { me: AppUser }) {
         </label>
 
         {err && (
-          <p className="rounded-xl border border-[#f8717155] bg-[#f8717114] px-3.5 py-2.5 text-[12.5px] text-[#f8a1a1]">{err}</p>
+          <p className="rounded-xl border border-[#f8717155] bg-[#f8717114] px-3.5 py-2.5 text-[12.5px] text-danger-soft">{err}</p>
         )}
         {ok && (
           <p className="rounded-xl border border-[#34d39955] bg-[#34d39914] px-3.5 py-2.5 text-[12.5px] text-[#5eead4]">{ok}</p>

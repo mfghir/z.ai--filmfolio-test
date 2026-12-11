@@ -173,7 +173,7 @@ export default function LabelsManager({ me }: { me: AppUser }) {
             ＋ افزودن
           </Button>
         </div>
-        {err && <p className="mt-2 text-[12.5px] text-[#f87171]">{err}</p>}
+        {err && <p className="mt-2 text-[12.5px] text-danger">{err}</p>}
       </div>
 
       {/* گزینه‌های سفارشی */}
@@ -220,7 +220,7 @@ export default function LabelsManager({ me }: { me: AppUser }) {
                     </button>
                     <button
                       onClick={() => setDeleting(l)}
-                      className="rounded-lg border border-line bg-card px-2.5 py-1.5 text-[12px] text-mute transition hover:border-[#f87171] hover:text-[#f87171]"
+                      className="rounded-lg border border-line bg-card px-2.5 py-1.5 text-[12px] text-mute transition hover:border-[#f87171] hover:text-danger"
                     >
                       🗑 حذف
                     </button>

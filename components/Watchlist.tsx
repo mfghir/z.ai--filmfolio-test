@@ -19,10 +19,9 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { faBig, faNum, faRate, STATES, ageFa, genreFa, originFa, ORIGIN_COLORS, ORIGIN_FLAGS, stateColor, stateFa, typeFa } from "@/lib/constants";
+import { faBig, faNum, faRate, STATES, genreFa, originFa, ORIGIN_COLORS, ORIGIN_FLAGS, stateColor, stateFa, typeFa } from "@/lib/constants";
 import Avatar from "@/components/Avatar";
 import {
-  allAges,
   allGenres,
   allOrigins,
   allStates,
@@ -46,16 +45,23 @@ import type { Filter, Item, Store } from "@/lib/types";
 /* تعداد کارت در هر صفحه */
 const PER_PAGE = 24;
 
-/* ذرات کاغذرنگی مودال «شانسی» — مقادیر قطعی (نه تصادفی) تا هیدرِیشن دوگانه نشود */
-const CONFETTI_COLORS = ["#ff653f", "#ffc85c", "#34d399", "#38bdf8", "#a78bfa", "#f472b6"];
-const CONFETTI = Array.from({ length: 44 }, (_, i) => ({
-  left: `${((i * 137.5) % 100).toFixed(1)}%`,
-  color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-  w: 6 + (i % 4) * 2,
-  h: 10 + (i % 3) * 3,
-  delay: `${((i % 11) * 0.14).toFixed(2)}s`,
-  dur: `${(2.1 + (i % 5) * 0.25).toFixed(2)}s`,
-}));
+/* ذرات کاغذرنگی مودال «شانسی» — با هر انتخاب، مجموعهٔ تازه‌ای ساخته می‌شود (v5.1) */
+const CONFETTI_COLORS = ["#ff653f", "#ffc85c", "#34d399", "#38bdf8", "#a78bfa", "#f472b6", "#c084fc", "#4ade80", "#22d3ee", "#fb7185"];
+const makeConfetti = (n: number) =>
+  Array.from({ length: n }, () => {
+    const circle = Math.random() < 0.3;
+    return {
+      left: `${(Math.random() * 104 - 2).toFixed(1)}%`,
+      color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+      w: circle ? 5 + Math.random() * 6 : 4 + Math.random() * 5,
+      h: 10 + Math.random() * 9,
+      circle,
+      dx: `${Math.round(Math.random() * 180 - 90)}px`,
+      rot: `${Math.floor(360 + Math.random() * 720)}deg`,
+      delay: `${(Math.random() * 0.9).toFixed(2)}s`,
+      dur: `${(2.2 + Math.random() * 1.5).toFixed(2)}s`,
+    };
+  });
 
 /* سلکت فیلتر با برچسب کوچک بالای آن */
 function FilterCell({ label, children }: { label: string; children: React.ReactNode }) {
@@ -110,7 +116,6 @@ export default function Watchlist({
     type: "all",
     state: "all",
     genre: "all",
-    age: "all",
     q: "",
     sort: "alpha",
   });
@@ -119,6 +124,7 @@ export default function Watchlist({
   const [toast, setToast] = useState("");
   const [flashId, setFlashId] = useState<string | null>(null);
   const [pick, setPick] = useState<Item | null>(null);
+  const [burst, setBurst] = useState(0); // شمارندهٔ اجرای کاغذرنگی — با هر انتخاب شانسی یک بار
   const [detailItem, setDetailItem] = useState<Item | null>(null);
   const [fbItem, setFbItem] = useState<Item | null>(null); // مودال پرسش‌وپاسخ بازخورد
   const gridTop = useRef<HTMLDivElement>(null);
@@ -140,7 +146,7 @@ export default function Watchlist({
   const types = useMemo(() => allTypes(store), [store]);
   const stateOptions = useMemo(() => allStates(store), [store]);
   const genres = useMemo(() => allGenres(store), [store]);
-  const ages = useMemo(() => allAges(store), [store]);
+  const confetti = useMemo(() => makeConfetti(90), [burst]); // هر انتخاب شانسی → بارش تازه
   const notedCount = items.filter((it) => it.state).length;
 
   const countBy = (fn: (it: Item) => boolean) =>
@@ -153,8 +159,6 @@ export default function Watchlist({
         (filter.type === "all" || it.type === filter.type) &&
         (filter.genre === "all" ||
           (filter.genre === "none" ? !it.genre : it.genre === filter.genre)) &&
-        (filter.age === "all" ||
-          (filter.age === "none" ? !it.age : it.age === filter.age)) &&
         (filter.state === "all" ||
           (filter.state === "none" ? it.state === "" : it.state === filter.state))
     );
@@ -165,6 +169,10 @@ export default function Watchlist({
     else if (filter.sort === "year")
       list = [...list].sort(
         (a, b) => (b.year ?? -1) - (a.year ?? -1) || a.t.localeCompare(b.t, "en")
+      );
+    else if (filter.sort === "yearOld")
+      list = [...list].sort(
+        (a, b) => (a.year ?? 9999) - (b.year ?? 9999) || a.t.localeCompare(b.t, "en")
       );
     else if (filter.sort === "imdb")
       // امتیاز IMDb از بالا — عنوان‌های بی‌امتیاز ته لیست
@@ -269,7 +277,7 @@ export default function Watchlist({
     upsert(data, isNew, targetId);
     say(isNew ? "اضافه شد ✔" : "ویرایش شد ✔");
     if (isNew) {
-      setF({ origin: data.origin, type: "all", state: "all", genre: "all", age: "all", q: "", sort: "added" });
+      setF({ origin: data.origin, type: "all", state: "all", genre: "all", q: "", sort: "added" });
       // کارت جدید در انتهای لیست → اسکرول + هایلایت
       setTimeout(() => {
         const cards = document.querySelectorAll("[data-card]");
@@ -345,185 +353,44 @@ export default function Watchlist({
       return;
     }
     setPick(visible[Math.floor(Math.random() * visible.length)]);
+    setBurst((b) => b + 1); // کاغذرنگی تازه با هر انتخاب
   };
 
-  /* ---------- پشتیبان (فقط پروفایل خودت) ---------- */
-  const exportJson = () => {
-    const blob = new Blob([JSON.stringify({ items }, null, 2)], {
-      type: "application/json;charset=utf-8",
-    });
-    dl("filmfolio-data.json", blob);
-    say("خروجی JSON دانلود شد ✔");
-  };
+  /* ---------- پشتیبان‌گیری و خروجی‌ها — از v5.1 به صفحهٔ تنظیمات منتقل شد ---------- */
 
-  const importJson = (f: File) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(reader.result as string);
-        const arr = Array.isArray(parsed) ? parsed : parsed.items;
-        if (!Array.isArray(arr) || !arr.length) throw new Error("bad");
-        const validKeys = [...origins.map((o) => o.key), ...types.map((t) => t.key)];
-        const clean = arr
-          .filter((it) => it && it.t && validKeys.includes(it.origin))
-          .map((it) => ({
-            id: String(it.id ?? "u-" + Math.random().toString(36).slice(2, 10)),
-            t: String(it.t),
-            origin: String(it.origin),
-            type: String(it.type),
-            state: (STATES.find((s) => s.key === it.state)?.key ?? "") as Item["state"],
-            year: Number.isInteger(it.year) ? it.year : null,
-            poster: it.poster ?? null,
-            note: it.note ?? null,
-            voice: it.voice ?? null,
-            voiceText: it.voiceText ?? null,
-            vote: it.vote === 1 || it.vote === -1 ? it.vote : 0,
-            genre: typeof it.genre === "string" ? it.genre : "",
-            age: typeof it.age === "string" ? it.age : "",
-            imdb: typeof it.imdb === "number" ? it.imdb : undefined,
-            imdbVotes: typeof it.imdbVotes === "number" ? it.imdbVotes : undefined,
-            summary: typeof it.summary === "string" ? it.summary : null,
-          }));
-        // همه به‌عنوان افزوده‌شدهٔ کاربر؛ دادهٔ اولیه حذف می‌شود تا دوباره‌کاری نشود
-        const ids = new Set(clean.map((c) => c.id));
-        setStore((s) => {
-          const ns: Store = {
-            ...s,
-            added: clean,
-            removed: [...new Set([...s.removed, ...ids])].filter(
-              (id) => !id.startsWith("u-")
-            ),
-            edits: {},
-          };
-          saveStore(ns, uid);
-          return ns;
-        });
-        say(`${faNum(clean.length)} عنوان وارد شد ✔`);
-        logActivity("import", uid, user.name, `${faNum(clean.length)} عنوان`);
-      } catch {
-        say("فایل JSON معتبر نیست");
-      }
-    };
-    reader.readAsText(f);
-  };
-
-  /* خروجی PDF — نمای چاپی لیست (با همان فیلتر و مرتب‌سازی فعلی)؛
-     در دیالوگ چاپ مرورگر گزینهٔ «ذخیره به‌صورت PDF» را انتخاب می‌کنی */
-  const exportPdf = () => {
-    if (!visible.length) {
-      say("چیزی برای خروجی نیست");
-      return;
-    }
-    const esc = (s: string) =>
-      s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
-    const rows = visible
-      .map((it) => {
-        const meta = [
-          originFa(it.origin, store.origins),
-          typeFa(it.type, store.types),
-          it.genre ? genreFa(it.genre, store.genres) : "",
-          it.age ? ageFa(it.age, store.ages) : "",
-          it.year ? `سال ${faNum(it.year)}` : "",
-          it.state ? stateFa(it.state, store.states) : "",
-          it.imdb != null ? `IMDb ${faRate(it.imdb)}` : "",
-        ]
-          .filter(Boolean)
-          .join(" · ");
-        const note = it.note ?? it.voiceText ?? "";
-        return `<tr>
-          <td class="poster">${it.poster ? `<img src="${it.poster}" referrerpolicy="no-referrer">` : ""}</td>
-          <td class="info">
-            <div class="t">${esc(it.t)}${it.year ? ` <span class="y">(${faNum(it.year)})</span>` : ""}</div>
-            <div class="m">${esc(meta)}</div>
-            ${note ? `<div class="n">${esc(note)}</div>` : ""}
-          </td>
-        </tr>`;
-      })
-      .join("");
-    const w = window.open("", "_blank");
-    if (!w) {
-      say("پنجرهٔ چاپ باز نشد — بلاک‌کنندهٔ پاپ‌آپ را برای این سایت خاموش کن و دوباره بزن");
-      return;
-    }
-    w.document.write(`<!doctype html><html dir="rtl" lang="fa"><head><meta charset="utf-8">
-<title>لیستِ ${esc(user.name)} — FilmFolio</title>
-<style>
-  @page { size: A4; margin: 14mm; }
-  body { font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif; color: #16115e; margin: 0; }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  .sub { color: #6f6aa0; font-size: 12px; margin-bottom: 16px; }
-  table { width: 100%; border-collapse: collapse; }
-  tr { page-break-inside: avoid; }
-  td { border-bottom: 1px solid #d8d4f5; padding: 10px 4px; vertical-align: top; }
-  td.poster { width: 58px; }
-  td.poster img { width: 54px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid #d8d4f5; }
-  .t { font-weight: 800; font-size: 14px; }
-  .y { color: #6f6aa0; font-weight: 400; font-size: 12px; }
-  .m { color: #56518f; font-size: 11.5px; margin-top: 2px; }
-  .n { color: #16115e; font-size: 12px; margin-top: 4px; white-space: pre-wrap; }
-</style></head><body>
-<h1>لیستِ ${esc(user.name)}</h1>
-<div class="sub">FilmFolio · ${faNum(visible.length)} عنوان از ${faNum(items.length)} · ${new Date().toLocaleDateString("fa-IR", { year: "numeric", month: "long", day: "numeric" })}</div>
-<table>${rows}</table>
-</body></html>`);
-    w.document.close();
-    w.focus();
-    w.print();
-  };
-
-  const reset = () => {
-    if (!confirm("همهٔ تغییرات این پروفایل پاک شود و فهرست به حالت اولیهٔ شیت برگردد؟")) return;
-    saveStore(emptyStore(), uid);
-    logActivity("reset-data", uid, user.name);
-    location.reload();
-  };
-
-  /* افزودن گزینهٔ تازه به یکی از پنج مجموعهٔ فیلتر — از داخل خود دراپ‌داون (SelectAdd) یا صفحهٔ دسته‌بندی‌ها.
-     برمی‌گرداند کلید ساخته‌شده؛ null یعنی نام تکراری بود */
+  /* ---------- افزودن گزینهٔ تازه به فیلترها ---------- */
   const addLabelOpt = (
-    group: "origins" | "types" | "states" | "genres" | "ages",
+    group: "origins" | "types" | "states" | "genres",
     name: string
   ): string | null => {
     const fa = name.trim();
     if (!fa) return null;
     const existing =
-      group === "origins" ? origins : group === "types" ? types : group === "states" ? stateOptions : group === "genres" ? genres : ages;
+      group === "origins" ? origins : group === "types" ? types : group === "states" ? stateOptions : genres;
     if (existing.some((l) => l.fa === fa)) return null;
     const rand = Math.random().toString(36).slice(2, 8);
     const key =
       group === "origins" ? "o-" + rand
         : group === "types" ? "t-" + rand
         : group === "states" ? "cs-" + rand
-        : group === "genres" ? "g-" + rand
-        : "a-" + rand;
+        : "g-" + rand;
     setStore((s) => {
       const ns: Store = { ...s };
       if (group === "origins") ns.origins = [...s.origins, { key, fa }];
       else if (group === "types") ns.types = [...s.types, { key, fa }];
       else if (group === "states") ns.states = [...(s.states ?? []), { key, fa }];
-      else if (group === "genres") ns.genres = [...(s.genres ?? []), { key, fa }];
-      else ns.ages = [...(s.ages ?? []), { key, fa }];
+      else ns.genres = [...(s.genres ?? []), { key, fa }];
       saveStore(ns, uid);
       return ns;
     });
     logActivity(
-      group === "origins" ? "add-origin" : group === "types" ? "add-type" : group === "states" ? "add-state" : group === "genres" ? "add-genre" : "add-age",
+      group === "origins" ? "add-origin" : group === "types" ? "add-type" : group === "states" ? "add-state" : "add-genre",
       uid,
       user.name,
       fa
     );
     return key;
   };
-
-  function dl(name: string, blob: Blob) {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  }
 
   /* ---------- UI ---------- */
 
@@ -662,32 +529,6 @@ export default function Watchlist({
             </SelectContent>
           </Select>
         </FilterCell>
-        <FilterCell label="ردهٔ سنی">
-          <Select value={filter.age} onValueChange={(v) => setF({ age: v })}>
-            <SelectTrigger aria-label="فیلتر ردهٔ سنی">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">همه</SelectItem>
-              {ages.map((a) => (
-                <SelectItem key={a.key} value={a.key}>
-                  {a.fa} ({countBy((it) => it.age === a.key)})
-                </SelectItem>
-              ))}
-              <SelectItem value="none">بدون رده ({countBy((it) => !it.age)})</SelectItem>
-              {isOwn && <SelectAdd onAdd={(n) => addLabelOpt("ages", n)} placeholder="ردهٔ سنی جدید…" />}
-            </SelectContent>
-          </Select>
-        </FilterCell>
-        <FilterCell label="مدیریت گزینه‌ها">
-          <button
-            onClick={() => { window.location.hash = "#/labels"; }}
-            title="تغییر نام، حذف و مدیریت کامل گزینه‌ها در صفحهٔ «دسته‌بندی‌های من»"
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line bg-panel px-3 py-2.5 text-[13px] font-bold text-mute transition hover:border-accent hover:text-accent"
-          >
-            🏷️ دسته‌بندی‌های من
-          </button>
-        </FilterCell>
       </div>
 
       {/* تولبار */}
@@ -707,11 +548,14 @@ export default function Watchlist({
         <div className="min-w-0 grow basis-[150px]">
           <Select value={filter.sort} onValueChange={(v) => setF({ sort: v as Filter["sort"] })}>
             <SelectTrigger aria-label="مرتب‌سازی">
-              <SelectValue />
+              <span className="truncate">
+                مرتب‌سازی: <SelectValue />
+              </span>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="alpha">الفبایی</SelectItem>
               <SelectItem value="year">سال (جدیدترین)</SelectItem>
+              <SelectItem value="yearOld">سال (قدیمی‌ترین)</SelectItem>
               <SelectItem value="added">ترتیب افزودن</SelectItem>
               <SelectItem value="imdb">امتیاز IMDb</SelectItem>
             </SelectContent>
@@ -720,23 +564,6 @@ export default function Watchlist({
         <Button variant="outline" onClick={dice}>🎲 شانسی</Button>
         <Button variant="outline" onClick={share}>🔗 اشتراک‌گذاری</Button>
         {isOwn && <Button onClick={openNew}>＋ افزودن</Button>}
-        {isOwn && (
-          <>
-            <Button variant="outline" onClick={exportJson} title="دانلود پشتیبان JSON لیست">
-              ⬇️ JSON
-            </Button>
-            <label
-              className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-line bg-card px-4 py-2.5 text-[13px] font-bold text-ink transition hover:border-[#5248d6]"
-              title="بازیابی لیست از فایل JSON"
-            >
-              ⬆️ JSON
-              <input type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importJson(f); e.target.value = ""; }} />
-            </label>
-            <Button variant="outline" onClick={exportPdf} title="نمای چاپی/PDF لیست — با فیلتر و مرتب‌سازی فعلی">
-              📄 PDF
-            </Button>
-          </>
-        )}
       </div>
 
       {/* تیتر بخش لیست — دستهٔ فعال را بزرگ نشان می‌دهد */}
@@ -770,7 +597,6 @@ export default function Watchlist({
         {(filter.type !== "all" ||
           filter.state !== "all" ||
           filter.genre !== "all" ||
-          filter.age !== "all" ||
           filter.q.trim()) && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12.5px] text-mute">
             <span className="text-faint">فیلترشده روی این دسته:</span>
@@ -787,11 +613,6 @@ export default function Watchlist({
             {filter.genre !== "all" && (
               <span className="rounded-full bg-panel px-2.5 py-0.5">
                 {filter.genre === "none" ? "بدون ژانر" : genreFa(filter.genre, store.genres)}
-              </span>
-            )}
-            {filter.age !== "all" && (
-              <span className="rounded-full bg-panel px-2.5 py-0.5">
-                {filter.age === "none" ? "بدون ردهٔ سنی" : ageFa(filter.age, store.ages)}
               </span>
             )}
             {filter.q.trim() && (
@@ -898,25 +719,8 @@ export default function Watchlist({
         )}
       </main>
 
-      {isOwn && (
-        <details className="mt-11 rounded-2xl border border-line bg-panel px-5 py-2">
-          <summary className="cursor-pointer py-3 font-bold">بازنشانی و راهنمای انتشار نظرات برای همه</summary>
-          <div className="flex flex-wrap gap-2.5 pb-3 pt-1">
-            <button onClick={reset} className="rounded-xl border border-line px-4 py-2.5 text-[13px] text-danger hover:border-[#f87171]">
-              بازگشت به دادهٔ اولیه
-            </button>
-          </div>
-          <p className="pb-4 text-[13px] leading-7 text-faint">
-            دکمه‌های «خروجی JSON»، «ورودی JSON» و «خروجی PDF» بالای لیست‌اند. تغییرات اول در مرورگر همین دستگاه
-            ذخیره می‌شوند؛ برای اینکه بقیه هم نظرات و عنوان‌های جدیدت را ببینند، «خروجی JSON» بگیر، محتوای آن را در
-            فایل <code dir="ltr">data/movies.json</code> پروژه جایگزین کن و دوباره دیپلوی کن (راهنما در README پروژه هست).
-            لینک لیستت را می‌توانی با دکمهٔ «اشتراک‌گذاری» بفرستی.
-          </p>
-        </details>
-      )}
-
       <footer className="pb-10 pt-8 text-center text-[13px] text-faint">
-        FilmFolio · لیستِ {user.name} · {faNum(items.length)} عنوان · سال‌ها و پوسترها از Wikipedia/Wikidata
+        FilmFolio · لیستِ {user.name} · {faNum(items.length)} عنوان · پوسترها از Wikipedia/Wikidata
       </footer>
 
       {/* دیالوگ جزئیات عنوان */}
@@ -926,7 +730,6 @@ export default function Watchlist({
         customTypes={store.types}
         customStates={store.states}
         customGenres={store.genres}
-        customAges={store.ages}
         readOnly={readOnly}
         ownerUid={uid}
         viewer={viewer}
@@ -963,18 +766,30 @@ export default function Watchlist({
         />
       )}
 
-      {/* دیالوگ شانسی — با پوستر، امتیاز و بارش کاغذرنگی (v5.0) */}
+      {/* دیالوگ شانسی — با پوستر، امتیاز و بارش کاغذرنگی (v5.1) */}
       {pick && (
         <>
           <div className="fixed inset-0 z-40 bg-[rgba(8,4,18,0.7)] backdrop-blur-[2px]" onClick={() => setPick(null)} />
           <dialog open className="fixed inset-0 z-50 m-auto h-fit max-h-[88dvh] w-[min(92vw,430px)] overflow-hidden rounded-2xl border border-line bg-panel p-5 text-center text-ink min-[480px]:p-6">
-            {/* بارش کاغذرنگی — جشن انتخاب شانسی */}
-            <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-              {CONFETTI.map((p, i) => (
+            {/* بارش کاغذرنگی — key={burst} باعث می‌شود با هر انتخاب شانسی انیمیشن از نو اجرا شود */}
+            <div key={burst} className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+              {confetti.map((p, i) => (
                 <span
                   key={i}
                   className="confetti-piece"
-                  style={{ left: p.left, background: p.color, width: p.w, height: p.h, animationDelay: p.delay, animationDuration: p.dur }}
+                  style={
+                    {
+                      left: p.left,
+                      background: p.color,
+                      width: p.w,
+                      height: p.circle ? p.w : p.h,
+                      borderRadius: p.circle ? "50%" : 2,
+                      "--dx": p.dx,
+                      "--rot": p.rot,
+                      "--delay": p.delay,
+                      "--dur": p.dur,
+                    } as CSSProperties
+                  }
                 />
               ))}
             </div>
@@ -1020,6 +835,7 @@ export default function Watchlist({
                   onClick={(e) => {
                     e.stopPropagation();
                     setPick(visible[Math.floor(Math.random() * visible.length)]);
+                    setBurst((b) => b + 1); // بارش تازه
                   }}
                   className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#5248d6]"
                 >

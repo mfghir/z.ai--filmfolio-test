@@ -56,7 +56,7 @@ export const stateColor = (k: string, custom?: Label[]) => {
   return ["#ff653f", "#c084fc", "#2dd4a8", "#38bdf8", "#f472b6"][((i % 5) + 5) % 5];
 };
 
-/* ---------- ژانر و ردهٔ سنی (v5.0) ----------
+/* ---------- ژانرها (v5.0) ----------
    ژانرهای کاتالوگ از دیتاست رسمی IMDb گرفته شده‌اند؛ کلیدها همان نقشهٔ scripts/prefill_imdb.py */
 export const DEFAULT_GENRES: Label[] = [
   { key: "g-action", fa: "اکشن" },
@@ -94,31 +94,8 @@ export const genreColor = (key: string, custom?: Label[]) => {
   return GENRE_PALETTE[((j % GENRE_PALETTE.length) + GENRE_PALETTE.length) % GENRE_PALETTE.length];
 };
 
-/* ردهٔ سنی — چهار پیش‌فرض با رنگ هشدارِ تدریجی */
-export const DEFAULT_AGES: Label[] = [
-  { key: "a-all", fa: "همهٔ سنین", },
-  { key: "a-12", fa: "مناسب بالای ۱۲ سال" },
-  { key: "a-15", fa: "مناسب بالای ۱۵ سال" },
-  { key: "a-18", fa: "فقط بزرگسالان (+۱۸)" },
-];
-
-export const ageColor = (key: string) => {
-  switch (key) {
-    case "a-all":
-      return "#34d399";
-    case "a-12":
-      return "#facc15";
-    case "a-15":
-      return "#fb923c";
-    case "a-18":
-      return "#f87171";
-    default:
-      return "#8f8bc0";
-  }
-};
-
 /* ---------- ادغام گزینه‌های پیش‌فرض و سفارشی ----------
-   اگر کاربر در «دسته‌بندی‌های من» نام یک گزینهٔ پیش‌فرض را عوض کند، همان کلید با نامِ تازه برنده می‌شود (v5.0) */
+   اگر کاربر نام یک گزینهٔ پیش‌فرض را با کلید همان گزینه در لیست سفارشی بنویسد، نامِ تازه برنده می‌شود (v5.0) */
 export const mergeLabels = (defaults: Label[], custom: Label[]): Label[] => {
   const map = new Map(defaults.map((l) => [l.key, { ...l }]));
   for (const c of custom) {
@@ -135,8 +112,6 @@ export const typeFa = (key: string, custom: Label[]) =>
   custom.find((t) => t.key === key)?.fa ?? DEFAULT_TYPES.find((t) => t.key === key)?.fa ?? key;
 export const genreFa = (key: string, custom?: Label[]) =>
   custom?.find((g) => g.key === key)?.fa ?? DEFAULT_GENRES.find((g) => g.key === key)?.fa ?? key;
-export const ageFa = (key: string, custom?: Label[]) =>
-  custom?.find((a) => a.key === key)?.fa ?? DEFAULT_AGES.find((a) => a.key === key)?.fa ?? key;
 export const typeColor = (key: string) =>
   TYPE_COLORS[key] ?? "#8f8bc0";
 

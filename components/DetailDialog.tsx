@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Poster from "./Poster";
 import VoicePlayer from "./VoicePlayer";
 import Avatar from "./Avatar";
@@ -11,8 +11,6 @@ import {
   faBig,
   faNum,
   faRate,
-  ageColor,
-  ageFa,
   genreColor,
   genreFa,
   originFa,
@@ -23,17 +21,18 @@ import {
   typeFa,
 } from "@/lib/constants";
 import { movieComments, movieVotes, type AppUser } from "@/lib/storage";
+import { wikiSummary, type WikiSummary } from "@/lib/wiki";
 
-/* مودال جزئیات عنوان بر پایهٔ Dialog شادcn.
+/* مودال جزئیات عنوان بر پایهٔ Dialog شادcn — مثل صفحهٔ جزئیات سایت‌های دانلود.
    - لیست خودم: نمایش + ویرایش/حذف (بدون لایک/دیس‌لایک — رأی مال ویژگی بیننده‌هاست)
-   - لیست دیگران: همان جزئیات + رأی بیننده با شمارنده + کامنت‌های ثبت‌شده */
+   - لیست دیگران: همان جزئیات + رأی بیننده با شمارنده + کامنت‌های ثبت‌شده
+   - خلاصهٔ داستان: اول خلاصهٔ دستی کاربر؛ نبود → خودکار از ویکی‌پدیا (فارسی اگر مقاله داشت، وگرنه انگلیسی) */
 export default function DetailDialog({
   item,
   customOrigins,
   customTypes,
   customStates,
   customGenres,
-  customAges,
   readOnly = false,
   ownerUid,
   viewer = null,
@@ -47,7 +46,6 @@ export default function DetailDialog({
   customTypes: Label[];
   customStates?: Label[];
   customGenres?: Label[];
-  customAges?: Label[];
   readOnly?: boolean;
   ownerUid?: string;
   viewer?: AppUser | null;
@@ -56,6 +54,26 @@ export default function DetailDialog({
   onEdit: (it: Item) => void;
   onDelete: (it: Item) => void;
 }) {
+  /* خلاصهٔ خودکار — undefined = در حال دریافت، null = پیدا نشد */
+  const [wiki, setWiki] = useState<WikiSummary | undefined>(undefined);
+  const itemId = item?.id ?? null;
+  const hasManualSummary = !!item?.summary;
+  const wikiTitle = item?.t ?? "";
+  const wikiYear = item?.year ?? null;
+  useEffect(() => {
+    if (!itemId || hasManualSummary) return;
+    setWiki(undefined);
+    let dead = false;
+    wikiSummary(wikiTitle, wikiYear).then((w) => {
+      if (!dead) setWiki(w);
+    });
+    return () => {
+      dead = true;
+    };
+    // عنوان و سال در طول عمر یک مودال ثابت‌اند
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itemId, hasManualSummary]);
+
   if (!item) return null;
 
   const oc = ORIGIN_COLORS[item.origin] ?? "#8f8bc0";
@@ -104,15 +122,6 @@ export default function DetailDialog({
                   {genreFa(item.genre, customGenres)}
                 </span>
               )}
-              {item.age && (
-                <span
-                  className="chip-tint rounded-full px-2.5 py-0.5 font-medium"
-                  style={{ "--c": ageColor(item.age), background: ageColor(item.age) + "1f" } as CSSProperties}
-                  title="ردهٔ سنی"
-                >
-                  {ageFa(item.age, customAges)}
-                </span>
-              )}
               {item.voice && (
                 <span className="rounded-full border border-accent/60 px-2.5 py-0.5 text-accent">🎙 نظر صوتی</span>
               )}
@@ -146,7 +155,7 @@ export default function DetailDialog({
               </div>
             )}
 
-            {/* خلاصهٔ داستان — مثل سایت‌های دانلود (v5.0) */}
+            {/* خلاصهٔ داستان — اول خلاصهٔ دستی، وگرنه خودکار از ویکی‌پدیا (v5.1) */}
             {item.summary ? (
               <div className="rounded-xl border border-line bg-card px-3.5 py-3">
                 <div className="mb-1 text-[11.5px] font-bold text-faint">📖 خلاصهٔ داستان</div>
@@ -154,10 +163,24 @@ export default function DetailDialog({
                   {item.summary}
                 </p>
               </div>
+            ) : wiki === undefined ? (
+              <p className="flex items-center gap-2 text-[12px] text-faint">
+                <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-line border-t-accent" aria-hidden />
+                در حال گرفتن خلاصه از ویکی‌پدیا…
+              </p>
+            ) : wiki ? (
+              <div className="rounded-xl border border-line bg-card px-3.5 py-3">
+                <div className="mb-1 text-[11.5px] font-bold text-faint">
+                  📖 خلاصهٔ داستان <span className="font-normal">{wiki.fa ? "(ویکی‌پدیا — فارسی)" : "(ویکی‌پدیا — انگلیسی)"}</span>
+                </div>
+                <p className="whitespace-pre-wrap text-[13px] leading-7 text-ink/90" dir="auto">
+                  {wiki.text}
+                </p>
+              </div>
             ) : (
               !readOnly && (
                 <p className="text-[12px] text-faint">
-                  خلاصه‌ای ثبت نشده — با دکمهٔ «ویرایش» می‌توانی دو سه جملهٔ داستان را فارسی بنویسی تا این‌جا نشان داده شود.
+                  خلاصه‌ای پیدا نشد — با دکمهٔ «ویرایش» می‌توانی دو سه جملهٔ داستان را خودت بنویسی تا این‌جا نشان داده شود.
                 </p>
               )
             )}

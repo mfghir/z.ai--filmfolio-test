@@ -2,7 +2,7 @@
 
 import seedData from "@/data/movies.json";
 import type { Item, Label, Store } from "./types";
-import { DEFAULT_AGES, DEFAULT_GENRES, DEFAULT_ORIGINS, DEFAULT_TYPES, STATES, mergeLabels } from "./constants";
+import { DEFAULT_GENRES, DEFAULT_ORIGINS, DEFAULT_TYPES, STATES, mergeLabels } from "./constants";
 import {
   fetchAll,
   saveStoreRow,
@@ -51,7 +51,6 @@ export const emptyStore = (): Store => ({
   origins: [],
   types: [],
   genres: [],
-  ages: [],
 });
 
 /* لیست ادمین = کل کاتالوگ سایت (۵۷۳ عنوان) + ویرایش‌های خودش؛ کاربران عادی از صفر شروع می‌کنند */
@@ -246,7 +245,6 @@ export const activityFa: Record<string, string> = {
   "add-type": "افزودن نوع جدید",
   "add-state": "افزودن نظر شخصی جدید",
   "add-genre": "افزودن ژانر جدید",
-  "add-age": "افزودن ردهٔ سنی جدید",
   "label-rename": "تغییر نام گزینهٔ فیلترها",
   "label-delete": "حذف گزینهٔ فیلترها",
   comment: "کامنت روی عنوان",
@@ -568,14 +566,9 @@ export function allStates(store: Store): Label[] {
   );
 }
 
-/* ژانرها — پیش‌فرض‌ها از دیتاست IMDb؛ سفارشی‌ها و تغییر نام‌ها از دست کاربر (v5.0) */
+/* ژانرها — پیش‌فرض‌ها از دیتاست IMDb؛ سفارشی‌ها از دست کاربر (v5.0) */
 export function allGenres(store: Store): Label[] {
   return mergeLabels(DEFAULT_GENRES, store.genres ?? []);
-}
-
-/* رده‌های سنی — چهار پیش‌فرض + سفارشی‌ها (v5.0) */
-export function allAges(store: Store): Label[] {
-  return mergeLabels(DEFAULT_AGES, store.ages ?? []);
 }
 
 /* دادهٔ نهایی = (کاتالوگ فقط برای ادمین) − حذف‌شده‌ها + ویرایش‌ها + افزوده‌های کاربر */

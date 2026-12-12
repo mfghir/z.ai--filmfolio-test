@@ -4,14 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Avatar from "@/components/Avatar";
 import ConfirmModal from "@/components/ConfirmModal";
 import { getTheme, setTheme, type Theme } from "@/lib/theme";
+import { exportJsonData, exportPdfData, importJsonFile } from "@/lib/exporters";
 import {
   catalogStore,
   clearAvatar,
-  deriveItems,
   deleteUser,
   emptyStore,
   getAvatar,
-  loadStore,
   logActivity,
   renameUser,
   saveStore,
@@ -100,17 +99,12 @@ export default function Settings({
     location.reload(); // نام در نشست و ساید‌بار هم به‌روز شود
   };
 
-  /* دانلود پشتیبان JSON از لیست */
-  const downloadBackup = () => {
-    const data = JSON.stringify({ user: me.name, items: deriveItems(loadStore(me.id)) }, null, 2);
-    const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `filmfolio-${me.name}-backup.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    logActivity("backup", me.id, me.name);
-  };
+  const [dataMsg, setDataMsg] = useState("");
+  const jsonRef = useRef<HTMLInputElement>(null);
+
+  /* پشتیبان‌گیری و خروجی‌ها — از v5.1 این‌جاست (قبلاً بالای لیست بود) */
+  const runExportJson = () => setDataMsg(exportJsonData(me.id, me.name));
+  const runExportPdf = () => exportPdfData(me.id, me.name, setDataMsg);
 
   /* بازیابی لیست — ادمین به کاتالوگ کامل برمی‌گردد، کاربر عادی به لیست خالی (با مودال تأیید) */
   const resetList = () => {
@@ -234,17 +228,42 @@ export default function Settings({
         </div>
       </section>
 
-      {/* پشتیبان و بازیابی */}
+      {/* پشتیبان‌گیری، خروجی‌ها و بازیابی */}
       <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
         <h2 className="text-[14.5px] font-extrabold">داده‌های لیست</h2>
+        <p className="mt-1 text-[12px] leading-6 text-faint">
+          تغییرات اول در مرورگر همین دستگاه ذخیره می‌شوند؛ برای اینکه بقیه هم نظرات و عنوان‌های جدیدت را ببینند،
+          «خروجی JSON» بگیر، محتوای آن را در فایل <code dir="ltr">data/movies.json</code> پروژه جایگزین کن و دوباره
+          دیپلوی کن (راهنما در README پروژه هست). «ورودی JSON» لیست را از فایل خروجی بازمی‌گرداند.
+        </p>
         <div className="mt-3 flex flex-wrap gap-2.5 text-[13px]">
-          <button onClick={downloadBackup} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-accent/60 hover:text-ink">
-            ⬇ دانلود پشتیبان JSON
+          <button onClick={runExportJson} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-accent/60 hover:text-ink">
+            ⬇ خروجی JSON
+          </button>
+          <button
+            onClick={() => jsonRef.current?.click()}
+            className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-accent/60 hover:text-ink"
+          >
+            ⬆ ورودی JSON
+          </button>
+          <button onClick={runExportPdf} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-accent/60 hover:text-ink">
+            🖨 خروجی PDF
           </button>
           <button onClick={resetList} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-[#ff653f] hover:text-[#ff8a63]">
             ♻ بازیابی لیست به حالت اولیه
           </button>
+          <input
+            ref={jsonRef}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={(e) => {
+              importJsonFile(me.id, me.name, e.target.files?.[0] as File, setDataMsg);
+              e.target.value = ""; // انتخاب دوبارهٔ همان فایل هم کار کند
+            }}
+          />
         </div>
+        {dataMsg && <p className="mt-2.5 text-[12px] text-success">{dataMsg}</p>}
       </section>
 
       {/* ناحیهٔ خطر */}

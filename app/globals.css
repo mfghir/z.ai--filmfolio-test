@@ -119,23 +119,26 @@ html[data-theme="light"] .chip-tint {
   color: color-mix(in srgb, var(--c) 56%, #16115e);
 }
 
-/* بارش کاغذرنگی (confetti) برای مودال انتخاب شانسی (v5.0) */
+/* بارش کاغذرنگی (confetti) برای مودال انتخاب شانسی (v5.1) — پر و شاد؛
+   با هر بار انتخابِ «شانسی» دوباره اجرا می‌شود (تغییر key → مونت تازهٔ ذرات) */
 @keyframes confettiFall {
   0% {
-    transform: translateY(-14px) rotate(0deg);
+    transform: translate3d(0, -18px, 0) rotate(0deg);
     opacity: 0;
   }
-  8% {
+  6% {
+    opacity: 1;
+  }
+  84% {
     opacity: 1;
   }
   100% {
-    transform: translateY(430px) rotate(560deg);
+    transform: translate3d(var(--dx, 0px), 480px, 0) rotate(var(--rot, 560deg));
     opacity: 0;
   }
 }
 .confetti-piece {
   position: absolute;
-  top: -14px;
-  border-radius: 2px;
-  animation: confettiFall 2.6s ease-in forwards;
+  top: -18px;
+  animation: confettiFall var(--dur, 2.6s) cubic-bezier(0.3, 0.4, 0.6, 1) var(--delay, 0s) forwards;
 }

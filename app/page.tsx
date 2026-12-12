@@ -9,7 +9,6 @@ import AppLayout from "@/components/AppLayout";
 import AuthScreen from "@/components/AuthScreen";
 import ChangePass from "@/components/ChangePass";
 import Follows from "@/components/Follows";
-import LabelsManager from "@/components/LabelsManager";
 import Landing from "@/components/Landing";
 import NewComments from "@/components/NewComments";
 import Notifications from "@/components/Notifications";
@@ -30,7 +29,6 @@ type View =
   | { kind: "dash" }
   | { kind: "my-list" }
   | { kind: "follows" }
-  | { kind: "labels" } // دسته‌بندی‌های من — مدیریت گزینه‌های دسته/نوع/نظر (v4.8)
   | { kind: "notifications" } // اعلان‌های بازخورد فیلم‌های من
   | { kind: "comments" } // کامنت‌های جدید بینندگان
   | { kind: "password" }
@@ -40,7 +38,7 @@ type View =
   | { kind: "site-users" }
   | { kind: "site-activity" };
 
-const APP_KINDS = ["dash", "my-list", "follows", "labels", "notifications", "comments", "password", "settings"];
+const APP_KINDS = ["dash", "my-list", "follows", "notifications", "comments", "password", "settings"];
 const ADMIN_KINDS = ["site", "site-users", "site-activity"];
 
 /* مسیریابی هش: #/ (خانه) · #/auth · #/u/<id> · #/dash · #/my-list · #/follows ·
@@ -346,7 +344,6 @@ function UserShell({
         />
       )}
       {kind === "follows" && <Follows me={me} onOpenProfile={openProfile} />}
-      {kind === "labels" && <LabelsManager me={me} />}
       {kind === "notifications" && <Notifications me={me} />}
       {kind === "comments" && <NewComments me={me} />}
       {kind === "password" && <ChangePass me={me} />}
@@ -400,7 +397,6 @@ function AdminShell({
         />
       )}
       {kind === "follows" && <Follows me={me} onOpenProfile={openProfile} />}
-      {kind === "labels" && <LabelsManager me={me} />}
       {kind === "notifications" && <Notifications me={me} />}
       {kind === "comments" && <NewComments me={me} />}
       {kind === "password" && <ChangePass me={me} />}

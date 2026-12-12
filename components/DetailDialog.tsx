@@ -8,7 +8,13 @@ import { Dialog, DialogCloseX, DialogContent, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import type { Item, Label } from "@/lib/types";
 import {
+  faBig,
   faNum,
+  faRate,
+  ageColor,
+  ageFa,
+  genreColor,
+  genreFa,
   originFa,
   ORIGIN_COLORS,
   stateColor,
@@ -26,6 +32,8 @@ export default function DetailDialog({
   customOrigins,
   customTypes,
   customStates,
+  customGenres,
+  customAges,
   readOnly = false,
   ownerUid,
   viewer = null,
@@ -38,6 +46,8 @@ export default function DetailDialog({
   customOrigins: Label[];
   customTypes: Label[];
   customStates?: Label[];
+  customGenres?: Label[];
+  customAges?: Label[];
   readOnly?: boolean;
   ownerUid?: string;
   viewer?: AppUser | null;
@@ -86,18 +96,70 @@ export default function DetailDialog({
               <span className="rounded-full bg-card px-2.5 py-0.5 text-mute">
                 {item.year ? faNum(item.year) : "سال نامشخص"}
               </span>
+              {item.genre && (
+                <span
+                  className="chip-tint rounded-full px-2.5 py-0.5 font-medium"
+                  style={{ "--c": genreColor(item.genre, customGenres), background: genreColor(item.genre, customGenres) + "1f" } as CSSProperties}
+                >
+                  {genreFa(item.genre, customGenres)}
+                </span>
+              )}
+              {item.age && (
+                <span
+                  className="chip-tint rounded-full px-2.5 py-0.5 font-medium"
+                  style={{ "--c": ageColor(item.age), background: ageColor(item.age) + "1f" } as CSSProperties}
+                  title="ردهٔ سنی"
+                >
+                  {ageFa(item.age, customAges)}
+                </span>
+              )}
               {item.voice && (
                 <span className="rounded-full border border-accent/60 px-2.5 py-0.5 text-accent">🎙 نظر صوتی</span>
               )}
             </div>
 
-            {item.state && sc && (
-              <div
-                className="chip-tint inline-block rounded-full px-3 py-1 text-[13px] font-medium"
-                style={{ "--c": sc, background: sc + "1c", border: `1px solid ${sc}55` } as CSSProperties}
-              >
-                {stateFa(item.state, customStates)}
+            {/* نوار اطلاعات فیلم — شبیه صفحهٔ جزئیات سایت‌های دانلود (v5.0) */}
+            {(item.imdb != null || item.imdbVotes != null || item.state) && (
+              <div className="flex flex-wrap items-center gap-2">
+                {item.imdb != null && (
+                  <span
+                    className="chip-tint inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-extrabold"
+                    style={{ "--c": "#facc15", background: "#facc151f" } as CSSProperties}
+                    title={item.imdbVotes ? `تعداد رأی ثبت‌شده در IMDb: ${faBig(item.imdbVotes)}` : "امتیاز کاربران IMDb"}
+                  >
+                    <span aria-hidden className="text-[14px]">★</span>
+                    {faRate(item.imdb)}
+                    <span className="text-[11px] font-bold opacity-90">IMDb</span>
+                    {item.imdbVotes != null && (
+                      <span className="text-[10.5px] font-bold opacity-75">({faBig(item.imdbVotes)} رأی)</span>
+                    )}
+                  </span>
+                )}
+                {item.state && sc && (
+                  <div
+                    className="chip-tint inline-block rounded-full px-3 py-1 text-[13px] font-medium"
+                    style={{ "--c": sc, background: sc + "1c", border: `1px solid ${sc}55` } as CSSProperties}
+                  >
+                    {stateFa(item.state, customStates)}
+                  </div>
+                )}
               </div>
+            )}
+
+            {/* خلاصهٔ داستان — مثل سایت‌های دانلود (v5.0) */}
+            {item.summary ? (
+              <div className="rounded-xl border border-line bg-card px-3.5 py-3">
+                <div className="mb-1 text-[11.5px] font-bold text-faint">📖 خلاصهٔ داستان</div>
+                <p className="whitespace-pre-wrap text-[13px] leading-7 text-ink/90" dir="auto">
+                  {item.summary}
+                </p>
+              </div>
+            ) : (
+              !readOnly && (
+                <p className="text-[12px] text-faint">
+                  خلاصه‌ای ثبت نشده — با دکمهٔ «ویرایش» می‌توانی دو سه جملهٔ داستان را فارسی بنویسی تا این‌جا نشان داده شود.
+                </p>
+              )
             )}
 
             {/* رأی بیننده — فقط در لیست دیگران */}

@@ -5,6 +5,7 @@ import Poster from "./Poster";
 import type { Item, Label } from "@/lib/types";
 import {
   faNum,
+  faRate,
   originFa,
   ORIGIN_COLORS,
   stateColor,
@@ -74,6 +75,14 @@ export default function MovieCard({
             title={item.voice ? "نظر صوتی" : "متن نظر"}
           >
             {item.voice ? "🎙" : "💬"}
+          </span>
+        )}
+        {item.imdb != null && (
+          <span
+            className="absolute bottom-2 left-2 rounded-full bg-[#14113fd9] px-2 py-0.5 text-[10.5px] font-bold text-[#facc15] backdrop-blur-sm"
+            title="امتیاز IMDb"
+          >
+            ★ {faRate(item.imdb)}
           </span>
         )}
       </div>

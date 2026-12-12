@@ -23,11 +23,11 @@ const GOOGLE_LOGO = (
 );
 
 /* صفحهٔ ورود/ثبت‌نام FilmFolio — احراز هویت واقعی با Supabase Auth
-   ورود با «ایمیل یا نام کاربری» + رمز، ثبت‌نام با ایمیل، بازیابی رمز با ایمیل واقعی
-   و ورود با گوگل (OAuth واقعی — باید در پنل Supabase فعال شده باشد) */
+   v5.0: ورود فقط با «ایمیل + رمز» (ورود با نام کاربری حذف شد — سطح حملهٔ حدس‌زدن را بالا می‌برد)؛
+   ثبت‌نام با نام نمایشی + ایمیل، بازیابی رمز فقط با ایمیل، و ورود با گوگل */
 export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
   const [tab, setTab] = useState<Tab>("login");
-  const [name, setName] = useState(""); // ورود: ایمیل یا نام کاربری · ثبت‌نام: نام نمایشی
+  const [name, setName] = useState(""); // ثبت‌نام: نام نمایشی · ورود/بازیابی: ایمیل
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [pass2, setPass2] = useState("");
@@ -65,14 +65,14 @@ export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
     try {
       if (tab === "forgot") {
         if (!n) {
-          setErr("ایمیل یا نام کاربری‌ات را بنویس");
+          setErr("ایمیلت را بنویس");
           return;
         }
-        const mail = n.includes("@") ? n.trim().toLowerCase() : await emailByUsername(n);
-        if (!mail) {
-          setErr("کاربری با این نام/ایمیل پیدا نشد");
+        if (!/^\S+@\S+\.\S+$/.test(n)) {
+          setErr("ایمیل معتبر نیست");
           return;
         }
+        const mail = n.trim().toLowerCase();
         const res = await authResetEmail(mail);
         if (!res.ok) {
           setErr(res.err ?? "ارسال لینک ممکن نشد");
@@ -120,17 +120,16 @@ export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
         return;
       }
 
-      /* ورود — با ایمیل یا نام کاربری */
+      /* ورود — فقط با ایمیل + رمز (v5.0) */
       if (!n || !pass) {
-        setErr("ایمیل/نام کاربری و رمز عبور را وارد کن");
+        setErr("ایمیل و رمز عبور را وارد کن");
         return;
       }
-      const mail = n.includes("@") ? n.trim().toLowerCase() : await emailByUsername(n);
-      if (!mail) {
-        setErr("کاربری با این نام پیدا نشد");
+      if (!/^\S+@\S+\.\S+$/.test(n)) {
+        setErr("ایمیل معتبر نیست — ورود فقط با ایمیل انجام می‌شود");
         return;
       }
-      const res = await authSignIn(mail, pass);
+      const res = await authSignIn(n.trim().toLowerCase(), pass);
       if (!res.ok) {
         setErr(res.err ?? "ورود انجام نشد");
         return;
@@ -155,14 +154,24 @@ export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-5xl flex-col justify-center px-4 py-10 min-[480px]:px-6">
-      {/* برند */}
+      {/* برند — کلیک روی لوگو → صفحهٔ اصلی سایت */}
       <header className="mb-8 text-center">
         <div className="mb-3 flex items-center justify-center">
-          <Logo height={52} />
+          <a
+            href="#/"
+            title="بازگشت به صفحهٔ اصلی"
+            aria-label="FilmFolio — بازگشت به صفحهٔ اصلی"
+            className="rounded-xl transition hover:opacity-80"
+          >
+            <Logo height={52} />
+          </a>
         </div>
         <h1 className="bg-gradient-to-l from-accent via-[#ffb08f] to-accent bg-clip-text text-[clamp(1.25rem,4.5vw,1.9rem)] font-extrabold leading-relaxed text-transparent">
           پروندهٔ فیلم‌هایی که دیدی — با نظرت، برای دوستانت
         </h1>
+        <a href="#/" className="mt-1.5 inline-block text-[12px] text-faint transition hover:text-accent">
+          → بازگشت به صفحهٔ اصلی
+        </a>
       </header>
 
       {/* کارت ورود/ثبت‌نام/بازیابی رمز */}
@@ -192,19 +201,20 @@ export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
           <div className="mb-5">
             <div className="text-[15px] font-bold text-ink">بازیابی رمز عبور</div>
             <p className="mt-1 text-[12.5px] leading-6 text-faint">
-              ایمیل یا نام کاربری‌ات را بزن — لینک بازیابی رمز به ایمیلت ارسال می‌شود.
+              ایمیلت را بنویس — لینک بازیابی رمز به همان ایمیل ارسال می‌شود.
             </p>
           </div>
         )}
 
         <form onSubmit={submit} className="flex flex-col gap-3">
           <label className="block text-[12.5px] text-mute">
-            {tab === "signup" ? "نام نمایشی" : "ایمیل یا نام کاربری"}
+            {tab === "signup" ? "نام نمایشی" : "ایمیل"}
             <input
               dir={tab === "signup" ? "auto" : "ltr"}
+              type={tab === "signup" ? "text" : "email"}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={tab === "signup" ? "مثلاً علی" : tab === "forgot" ? "you@gmail.com" : "you@gmail.com یا علی"}
+              placeholder={tab === "signup" ? "مثلاً علی" : "you@gmail.com"}
               maxLength={60}
               className={`mt-1 ${inputCls}`}
             />

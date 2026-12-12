@@ -5,9 +5,9 @@ import VoicePlayer from "./VoicePlayer";
 import { Dialog, DialogCloseX, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/form";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectAdd, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Item, Label, Store, StateKey } from "@/lib/types";
-import { allOrigins, allTypes, allStates } from "@/lib/storage";
+import { allAges, allGenres, allOrigins, allStates, allTypes } from "@/lib/storage";
 
 export type FormResult = Omit<Item, "id">;
 
@@ -185,11 +185,16 @@ async function wikiLangTitle(
 export default function AddDialog({
   openItem, // null → افزودن جدید
   store,
+  onAddLabel, // افزودن گزینهٔ تازه به یکی از پنج مجموعه — در Watchlist ذخیره می‌شود
   onClose,
   onSubmit,
 }: {
   openItem: Item | null;
   store: Store;
+  onAddLabel: (
+    group: "origins" | "types" | "states" | "genres" | "ages",
+    name: string
+  ) => string | null;
   onClose: () => void;
   onSubmit: (data: FormResult, isNew: boolean) => void;
 }) {
@@ -208,6 +213,10 @@ export default function AddDialog({
   const [type, setType] = useState("Series");
   const [year, setYear] = useState("");
   const [state, setState] = useState<StateKey | "">("");
+  const [genre, setGenre] = useState("");
+  const [age, setAge] = useState("");
+  const [imdb, setImdb] = useState(""); // امتیاز IMDb — ورود دستی (کاتالوگ از دیتاست IMDb پر شده)
+  const [summary, setSummary] = useState(""); // خلاصهٔ داستان فارسی
   const [err, setErr] = useState("");
 
   /* پوستر */
@@ -268,6 +277,10 @@ export default function AddDialog({
       setType(openItem.type);
       setYear(openItem.year ? String(openItem.year) : "");
       setState(openItem.state);
+      setGenre(openItem.genre ?? "");
+      setAge(openItem.age ?? "");
+      setImdb(openItem.imdb != null ? String(openItem.imdb) : "");
+      setSummary(openItem.summary ?? "");
       setNote(openItem.note ?? "");
       setVoice(openItem.voice ?? null);
       setVoiceText(openItem.voiceText ?? null);
@@ -277,6 +290,10 @@ export default function AddDialog({
       setType("Series");
       setYear("");
       setState("");
+      setGenre("");
+      setAge("");
+      setImdb("");
+      setSummary("");
       setNote("");
       setVoice(null);
       setVoiceText(null);
@@ -686,6 +703,17 @@ export default function AddDialog({
       }
       y = n;
     }
+    /* امتیاز IMDb — ارقام فارسی و ممیز فارسی هم قبول است؛ خالی یعنی «دست نزن به مقدار قبلی» */
+    let imdbV: number | null = null;
+    const imdbRaw = imdb.trim().replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace("٫", ".");
+    if (imdbRaw) {
+      const n = parseFloat(imdbRaw);
+      if (Number.isNaN(n) || n <= 0 || n > 10) {
+        setErr("امتیاز IMDb باید عددی بین ۰ و ۱۰ باشد");
+        return;
+      }
+      imdbV = Math.round(n * 10) / 10;
+    }
     onSubmit(
       {
         t: title,
@@ -699,6 +727,11 @@ export default function AddDialog({
         voiceText: voice ? voiceText ?? null : null,
         // لایک/دیس‌لایک دیگر در مودال ثبت نیست — رأی مال بیننده‌هاست (بازخورد)
         vote: openItem?.vote ?? 0,
+        genre,
+        age,
+        imdb: imdbV !== null ? imdbV : openItem?.imdb,
+        imdbVotes: openItem?.imdbVotes,
+        summary: summary.trim() || null,
       },
       !openItem
     );
@@ -708,6 +741,8 @@ export default function AddDialog({
   const origins: Label[] = allOrigins(store);
   const types: Label[] = allTypes(store);
   const states: Label[] = allStates(store);
+  const genreOptions: Label[] = allGenres(store);
+  const ageOptions: Label[] = allAges(store);
 
   return (
     <Dialog open onOpenChange={(o) => { if (!o) close(); }}>
@@ -745,16 +780,17 @@ export default function AddDialog({
 
         <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
           <div className="text-[13px] text-mute">
-            دستهٔ اصلی
+            کشور (دستهٔ اصلی)
             <div className="mt-1.5">
               <Select value={origin} onValueChange={(v) => setOrigin(v)}>
-                <SelectTrigger aria-label="دستهٔ اصلی">
+                <SelectTrigger aria-label="کشور یا دستهٔ اصلی">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {origins.map((o) => (
                     <SelectItem key={o.key} value={o.key}>{o.fa}</SelectItem>
                   ))}
+                  <SelectAdd onAdd={(n) => onAddLabel("origins", n)} placeholder="کشور یا دستهٔ جدید…" />
                 </SelectContent>
               </Select>
             </div>
@@ -771,6 +807,7 @@ export default function AddDialog({
                   {types.map((o) => (
                     <SelectItem key={o.key} value={o.key}>{o.fa}</SelectItem>
                   ))}
+                  <SelectAdd onAdd={(n) => onAddLabel("types", n)} placeholder="نوع جدید…" />
                 </SelectContent>
               </Select>
             </div>
@@ -782,6 +819,58 @@ export default function AddDialog({
             سال <small>(اختیاری)</small>
             <Input inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value)} placeholder="۲۰۲۴ یا 2024" className="mt-1.5" />
           </label>
+          <label className="block text-[13px] text-mute">
+            امتیاز IMDb <small>(اختیاری — بین ۰ تا ۱۰)</small>
+            <Input
+              dir="ltr"
+              inputMode="decimal"
+              maxLength={4}
+              value={imdb}
+              onChange={(e) => setImdb(e.target.value)}
+              placeholder="8.4 یا ۸٫۴"
+              className="mt-1.5"
+            />
+          </label>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
+          <div className="text-[13px] text-mute">
+            ژانر
+            <div className="mt-1.5">
+              <Select value={genre || "__none__"} onValueChange={(v) => setGenre(v === "__none__" ? "" : v)}>
+                <SelectTrigger aria-label="ژانر">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">— بدون ژانر —</SelectItem>
+                  {genreOptions.map((g) => (
+                    <SelectItem key={g.key} value={g.key}>{g.fa}</SelectItem>
+                  ))}
+                  <SelectAdd onAdd={(n) => onAddLabel("genres", n)} placeholder="ژانر جدید…" />
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="text-[13px] text-mute">
+            ردهٔ سنی
+            <div className="mt-1.5">
+              <Select value={age || "__none__"} onValueChange={(v) => setAge(v === "__none__" ? "" : v)}>
+                <SelectTrigger aria-label="ردهٔ سنی">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">— تعیین نشده —</SelectItem>
+                  {ageOptions.map((a) => (
+                    <SelectItem key={a.key} value={a.key}>{a.fa}</SelectItem>
+                  ))}
+                  <SelectAdd onAdd={(n) => onAddLabel("ages", n)} placeholder="ردهٔ سنی جدید…" />
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
           <div className="text-[13px] text-mute">
             نظر شخصی
             <div className="mt-1.5">
@@ -794,15 +883,30 @@ export default function AddDialog({
                   {states.map((s) => (
                     <SelectItem key={s.key} value={s.key}>{s.fa}</SelectItem>
                   ))}
+                  <SelectAdd onAdd={(n) => onAddLabel("states", n)} placeholder="نظر جدید…" />
                 </SelectContent>
               </Select>
             </div>
           </div>
         </div>
 
-        {/* گزینه‌ها فقط از صفحهٔ «دسته‌بندی‌های من» در پنل ساخته و ویرایش می‌شوند (v4.8) */}
+        {/* خلاصهٔ داستان — در مودال جزئیات مثل صفحهٔ فیلم سایت‌های دانلود نشان داده می‌شود */}
+        <label className="mt-4 block text-[13px] text-mute">
+          خلاصهٔ داستان <small>(اختیاری — دو سه جملهٔ فارسی)</small>
+          <Textarea
+            dir="auto"
+            rows={3}
+            maxLength={900}
+            value={summary}
+            onChange={(e) => setSummary(e.target.value)}
+            placeholder="مثلاً: مأمور فضایی در دورهٔ چوسان گیر می‌افتد و…"
+            className="mt-1.5"
+          />
+        </label>
+
+        {/* گزینه‌ها: افزودن سریع از داخل هر منو با «＋»؛ تغییر نام و حذف در صفحهٔ «دسته‌بندی‌های من» */}
         <p className="mt-2.5 text-[12px] leading-6 text-faint">
-          🏷️ افزودن یا ویرایش دسته، نوع و نظرِ شخصی از صفحهٔ «دسته‌بندی‌های من» در منوی پنل انجام می‌شود.
+          🏷️ گزینهٔ تازه را از داخل خود منو با «＋» بساز؛ تغییر نام و حذف گزینه‌ها هم در صفحهٔ «دسته‌بندی‌های من» پنل انجام می‌شود.
         </p>
 
         {/* ---------- نظر صوتی یا متنی ---------- */}

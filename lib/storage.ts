@@ -2,7 +2,7 @@
 
 import seedData from "@/data/movies.json";
 import type { Item, Label, Store } from "./types";
-import { DEFAULT_ORIGINS, DEFAULT_TYPES, STATES } from "./constants";
+import { DEFAULT_AGES, DEFAULT_GENRES, DEFAULT_ORIGINS, DEFAULT_TYPES, STATES, mergeLabels } from "./constants";
 import {
   fetchAll,
   saveStoreRow,
@@ -50,6 +50,8 @@ export const emptyStore = (): Store => ({
   removed: [],
   origins: [],
   types: [],
+  genres: [],
+  ages: [],
 });
 
 /* لیست ادمین = کل کاتالوگ سایت (۵۷۳ عنوان) + ویرایش‌های خودش؛ کاربران عادی از صفر شروع می‌کنند */
@@ -243,6 +245,10 @@ export const activityFa: Record<string, string> = {
   "add-origin": "افزودن دستهٔ جدید",
   "add-type": "افزودن نوع جدید",
   "add-state": "افزودن نظر شخصی جدید",
+  "add-genre": "افزودن ژانر جدید",
+  "add-age": "افزودن ردهٔ سنی جدید",
+  "label-rename": "تغییر نام گزینهٔ فیلترها",
+  "label-delete": "حذف گزینهٔ فیلترها",
   comment: "کامنت روی عنوان",
   "comment-approve": "تأیید کامنت روی فیلمش",
   "comment-reject": "رد کامنت روی فیلمش",
@@ -543,18 +549,33 @@ export function userStats(uid: string) {
   };
 }
 
-/* ---------- دادهٔ اولیه و ترکیب نهایی ---------- */
+/* ---------- دادهٔ اولیه و ترکیب نهایی ----------
+   همهٔ مجموعه‌ها با mergeLabels ترکیب می‌شوند: گزینه‌های سفارشی اضافه می‌شوند و
+   تغییر نامِ گزینه‌های پیش‌فرض (همان کلید با نام تازه) جایگزین می‌شود (v5.0) */
 export function allOrigins(store: Store): Label[] {
-  return [...DEFAULT_ORIGINS, ...store.origins];
+  return mergeLabels(DEFAULT_ORIGINS, store.origins);
 }
 
 export function allTypes(store: Store): Label[] {
-  return [...DEFAULT_TYPES, ...store.types];
+  return mergeLabels(DEFAULT_TYPES, store.types);
 }
 
 /* گزینه‌های نظر شخصی: شش سطح پیش‌فرض + نظرهای سفارشی کاربر */
 export function allStates(store: Store): Label[] {
-  return [...STATES.map((s) => ({ key: s.key, fa: s.fa })), ...(store.states ?? [])];
+  return mergeLabels(
+    STATES.map((s) => ({ key: s.key, fa: s.fa })),
+    store.states ?? []
+  );
+}
+
+/* ژانرها — پیش‌فرض‌ها از دیتاست IMDb؛ سفارشی‌ها و تغییر نام‌ها از دست کاربر (v5.0) */
+export function allGenres(store: Store): Label[] {
+  return mergeLabels(DEFAULT_GENRES, store.genres ?? []);
+}
+
+/* رده‌های سنی — چهار پیش‌فرض + سفارشی‌ها (v5.0) */
+export function allAges(store: Store): Label[] {
+  return mergeLabels(DEFAULT_AGES, store.ages ?? []);
 }
 
 /* دادهٔ نهایی = (کاتالوگ فقط برای ادمین) − حذف‌شده‌ها + ویرایش‌ها + افزوده‌های کاربر */

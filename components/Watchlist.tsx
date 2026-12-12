@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import AddDialog, { type FormResult } from "@/components/AddDialog";
 import DetailDialog from "@/components/DetailDialog";
 import FeedbackModal from "@/components/FeedbackModal";
 import MovieCard, { type CardStats } from "@/components/MovieCard";
+import Poster from "@/components/Poster";
 import SiteHeader from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectAdd, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Pagination,
   PaginationContent,
@@ -18,9 +19,11 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { faNum, STATES, originFa, ORIGIN_COLORS, ORIGIN_FLAGS, stateFa, typeFa } from "@/lib/constants";
+import { faBig, faNum, faRate, STATES, ageFa, genreFa, originFa, ORIGIN_COLORS, ORIGIN_FLAGS, stateColor, stateFa, typeFa } from "@/lib/constants";
 import Avatar from "@/components/Avatar";
 import {
+  allAges,
+  allGenres,
   allOrigins,
   allStates,
   allTypes,
@@ -42,6 +45,27 @@ import type { Filter, Item, Store } from "@/lib/types";
 
 /* تعداد کارت در هر صفحه */
 const PER_PAGE = 24;
+
+/* ذرات کاغذرنگی مودال «شانسی» — مقادیر قطعی (نه تصادفی) تا هیدرِیشن دوگانه نشود */
+const CONFETTI_COLORS = ["#ff653f", "#ffc85c", "#34d399", "#38bdf8", "#a78bfa", "#f472b6"];
+const CONFETTI = Array.from({ length: 44 }, (_, i) => ({
+  left: `${((i * 137.5) % 100).toFixed(1)}%`,
+  color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+  w: 6 + (i % 4) * 2,
+  h: 10 + (i % 3) * 3,
+  delay: `${((i % 11) * 0.14).toFixed(2)}s`,
+  dur: `${(2.1 + (i % 5) * 0.25).toFixed(2)}s`,
+}));
+
+/* سلکت فیلتر با برچسب کوچک بالای آن */
+function FilterCell({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <div className="mb-1 ps-1 text-[11px] text-faint">{label}</div>
+      {children}
+    </div>
+  );
+}
 
 /* صفحهٔ پروفایل — لیست فیلم‌ها و سریال‌هایی که این کاربر دیده
    هم به‌صورت صفحهٔ عمومی (#/u/<id>) و هم داخل حساب با ساید‌بار (embedded) استفاده می‌شود */
@@ -85,6 +109,8 @@ export default function Watchlist({
     origin: "all",
     type: "all",
     state: "all",
+    genre: "all",
+    age: "all",
     q: "",
     sort: "alpha",
   });
@@ -113,6 +139,8 @@ export default function Watchlist({
   const origins = useMemo(() => allOrigins(store), [store]);
   const types = useMemo(() => allTypes(store), [store]);
   const stateOptions = useMemo(() => allStates(store), [store]);
+  const genres = useMemo(() => allGenres(store), [store]);
+  const ages = useMemo(() => allAges(store), [store]);
   const notedCount = items.filter((it) => it.state).length;
 
   const countBy = (fn: (it: Item) => boolean) =>
@@ -123,6 +151,10 @@ export default function Watchlist({
       (it) =>
         (filter.origin === "all" || it.origin === filter.origin) &&
         (filter.type === "all" || it.type === filter.type) &&
+        (filter.genre === "all" ||
+          (filter.genre === "none" ? !it.genre : it.genre === filter.genre)) &&
+        (filter.age === "all" ||
+          (filter.age === "none" ? !it.age : it.age === filter.age)) &&
         (filter.state === "all" ||
           (filter.state === "none" ? it.state === "" : it.state === filter.state))
     );
@@ -133,6 +165,11 @@ export default function Watchlist({
     else if (filter.sort === "year")
       list = [...list].sort(
         (a, b) => (b.year ?? -1) - (a.year ?? -1) || a.t.localeCompare(b.t, "en")
+      );
+    else if (filter.sort === "imdb")
+      // امتیاز IMDb از بالا — عنوان‌های بی‌امتیاز ته لیست
+      list = [...list].sort(
+        (a, b) => (b.imdb ?? -1) - (a.imdb ?? -1) || a.t.localeCompare(b.t, "en")
       );
     return list; // "added": ترتیب افزودن (جدیدها آخر)
   }, [items, filter]);
@@ -232,7 +269,7 @@ export default function Watchlist({
     upsert(data, isNew, targetId);
     say(isNew ? "اضافه شد ✔" : "ویرایش شد ✔");
     if (isNew) {
-      setF({ origin: data.origin, type: "all", state: "all", q: "", sort: "added" });
+      setF({ origin: data.origin, type: "all", state: "all", genre: "all", age: "all", q: "", sort: "added" });
       // کارت جدید در انتهای لیست → اسکرول + هایلایت
       setTimeout(() => {
         const cards = document.querySelectorAll("[data-card]");
@@ -341,6 +378,11 @@ export default function Watchlist({
             voice: it.voice ?? null,
             voiceText: it.voiceText ?? null,
             vote: it.vote === 1 || it.vote === -1 ? it.vote : 0,
+            genre: typeof it.genre === "string" ? it.genre : "",
+            age: typeof it.age === "string" ? it.age : "",
+            imdb: typeof it.imdb === "number" ? it.imdb : undefined,
+            imdbVotes: typeof it.imdbVotes === "number" ? it.imdbVotes : undefined,
+            summary: typeof it.summary === "string" ? it.summary : null,
           }));
         // همه به‌عنوان افزوده‌شدهٔ کاربر؛ دادهٔ اولیه حذف می‌شود تا دوباره‌کاری نشود
         const ids = new Set(clean.map((c) => c.id));
@@ -379,8 +421,11 @@ export default function Watchlist({
         const meta = [
           originFa(it.origin, store.origins),
           typeFa(it.type, store.types),
+          it.genre ? genreFa(it.genre, store.genres) : "",
+          it.age ? ageFa(it.age, store.ages) : "",
           it.year ? `سال ${faNum(it.year)}` : "",
           it.state ? stateFa(it.state, store.states) : "",
+          it.imdb != null ? `IMDb ${faRate(it.imdb)}` : "",
         ]
           .filter(Boolean)
           .join(" · ");
@@ -431,6 +476,43 @@ export default function Watchlist({
     saveStore(emptyStore(), uid);
     logActivity("reset-data", uid, user.name);
     location.reload();
+  };
+
+  /* افزودن گزینهٔ تازه به یکی از پنج مجموعهٔ فیلتر — از داخل خود دراپ‌داون (SelectAdd) یا صفحهٔ دسته‌بندی‌ها.
+     برمی‌گرداند کلید ساخته‌شده؛ null یعنی نام تکراری بود */
+  const addLabelOpt = (
+    group: "origins" | "types" | "states" | "genres" | "ages",
+    name: string
+  ): string | null => {
+    const fa = name.trim();
+    if (!fa) return null;
+    const existing =
+      group === "origins" ? origins : group === "types" ? types : group === "states" ? stateOptions : group === "genres" ? genres : ages;
+    if (existing.some((l) => l.fa === fa)) return null;
+    const rand = Math.random().toString(36).slice(2, 8);
+    const key =
+      group === "origins" ? "o-" + rand
+        : group === "types" ? "t-" + rand
+        : group === "states" ? "cs-" + rand
+        : group === "genres" ? "g-" + rand
+        : "a-" + rand;
+    setStore((s) => {
+      const ns: Store = { ...s };
+      if (group === "origins") ns.origins = [...s.origins, { key, fa }];
+      else if (group === "types") ns.types = [...s.types, { key, fa }];
+      else if (group === "states") ns.states = [...(s.states ?? []), { key, fa }];
+      else if (group === "genres") ns.genres = [...(s.genres ?? []), { key, fa }];
+      else ns.ages = [...(s.ages ?? []), { key, fa }];
+      saveStore(ns, uid);
+      return ns;
+    });
+    logActivity(
+      group === "origins" ? "add-origin" : group === "types" ? "add-type" : group === "states" ? "add-state" : group === "genres" ? "add-genre" : "add-age",
+      uid,
+      user.name,
+      fa
+    );
+    return key;
   };
 
   function dl(name: string, blob: Blob) {
@@ -510,57 +592,102 @@ export default function Watchlist({
         </>
       )}
 
-      {/* فیلترها — سلکت شادcn تا صفحه شلوغ نشود */}
-      <div className="mt-6 grid grid-cols-1 gap-2 min-[520px]:grid-cols-2 min-[900px]:grid-cols-3">
-        <Select value={filter.origin} onValueChange={(v) => setF({ origin: v })}>
-          <SelectTrigger aria-label="فیلتر دستهٔ اصلی">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">همهٔ دسته‌ها ({faNum(items.length)})</SelectItem>
-            {origins.map((o) => (
-              <SelectItem key={o.key} value={o.key}>
-                {o.fa} ({countBy((it) => it.origin === o.key)})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={filter.type} onValueChange={(v) => setF({ type: v })}>
-          <SelectTrigger aria-label="فیلتر نوع">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">همهٔ انواع</SelectItem>
-            {types.map((tp) => (
-              <SelectItem key={tp.key} value={tp.key}>
-                {tp.fa} ({countBy((it) => it.type === tp.key)})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={filter.state} onValueChange={(v) => setF({ state: v })}>
-          <SelectTrigger aria-label="فیلتر نظر شخصی">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">همهٔ نظرات</SelectItem>
-            {stateOptions.map((s) => (
-              <SelectItem key={s.key} value={s.key}>
-                {s.fa} ({countBy((it) => it.state === s.key)})
-              </SelectItem>
-            ))}
-            <SelectItem value="none">بدون نظر ({countBy((it) => it.state === "")})</SelectItem>
-          </SelectContent>
-        </Select>
-        {isOwn && (
+      {/* فیلترها — پنج سلکت سفارشی؛ افزودن گزینهٔ تازه از داخل خود منو (v5.0) */}
+      <div className="mt-6 grid grid-cols-2 gap-2 min-[900px]:grid-cols-3">
+        <FilterCell label="کشور (دستهٔ اصلی)">
+          <Select value={filter.origin} onValueChange={(v) => setF({ origin: v })}>
+            <SelectTrigger aria-label="فیلتر کشور">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">همه ({faNum(items.length)} عنوان)</SelectItem>
+              {origins.map((o) => (
+                <SelectItem key={o.key} value={o.key}>
+                  {o.fa} ({countBy((it) => it.origin === o.key)})
+                </SelectItem>
+              ))}
+              {isOwn && (
+                <SelectAdd onAdd={(n) => addLabelOpt("origins", n)} placeholder="کشور یا دستهٔ جدید…" />
+              )}
+            </SelectContent>
+          </Select>
+        </FilterCell>
+        <FilterCell label="نوع">
+          <Select value={filter.type} onValueChange={(v) => setF({ type: v })}>
+            <SelectTrigger aria-label="فیلتر نوع">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">همه</SelectItem>
+              {types.map((tp) => (
+                <SelectItem key={tp.key} value={tp.key}>
+                  {tp.fa} ({countBy((it) => it.type === tp.key)})
+                </SelectItem>
+              ))}
+              {isOwn && <SelectAdd onAdd={(n) => addLabelOpt("types", n)} placeholder="نوع جدید…" />}
+            </SelectContent>
+          </Select>
+        </FilterCell>
+        <FilterCell label="نظر من">
+          <Select value={filter.state} onValueChange={(v) => setF({ state: v })}>
+            <SelectTrigger aria-label="فیلتر نظر شخصی">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">همه</SelectItem>
+              {stateOptions.map((s) => (
+                <SelectItem key={s.key} value={s.key}>
+                  {s.fa} ({countBy((it) => it.state === s.key)})
+                </SelectItem>
+              ))}
+              <SelectItem value="none">بدون نظر ({countBy((it) => it.state === "")})</SelectItem>
+              {isOwn && <SelectAdd onAdd={(n) => addLabelOpt("states", n)} placeholder="نظر جدید…" />}
+            </SelectContent>
+          </Select>
+        </FilterCell>
+        <FilterCell label="ژانر">
+          <Select value={filter.genre} onValueChange={(v) => setF({ genre: v })}>
+            <SelectTrigger aria-label="فیلتر ژانر">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">همه</SelectItem>
+              {genres.map((g) => (
+                <SelectItem key={g.key} value={g.key}>
+                  {g.fa} ({countBy((it) => it.genre === g.key)})
+                </SelectItem>
+              ))}
+              <SelectItem value="none">بدون ژانر ({countBy((it) => !it.genre)})</SelectItem>
+              {isOwn && <SelectAdd onAdd={(n) => addLabelOpt("genres", n)} placeholder="ژانر جدید…" />}
+            </SelectContent>
+          </Select>
+        </FilterCell>
+        <FilterCell label="ردهٔ سنی">
+          <Select value={filter.age} onValueChange={(v) => setF({ age: v })}>
+            <SelectTrigger aria-label="فیلتر ردهٔ سنی">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">همه</SelectItem>
+              {ages.map((a) => (
+                <SelectItem key={a.key} value={a.key}>
+                  {a.fa} ({countBy((it) => it.age === a.key)})
+                </SelectItem>
+              ))}
+              <SelectItem value="none">بدون رده ({countBy((it) => !it.age)})</SelectItem>
+              {isOwn && <SelectAdd onAdd={(n) => addLabelOpt("ages", n)} placeholder="ردهٔ سنی جدید…" />}
+            </SelectContent>
+          </Select>
+        </FilterCell>
+        <FilterCell label="مدیریت گزینه‌ها">
           <button
             onClick={() => { window.location.hash = "#/labels"; }}
-            title="افزودن یا ویرایش گزینه‌های فیلترها"
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-line bg-panel px-4 py-2.5 text-[13px] font-bold text-mute transition hover:border-accent hover:text-accent"
+            title="تغییر نام، حذف و مدیریت کامل گزینه‌ها در صفحهٔ «دسته‌بندی‌های من»"
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line bg-panel px-3 py-2.5 text-[13px] font-bold text-mute transition hover:border-accent hover:text-accent"
           >
-            ＋ افزودن دسته، نوع یا نظر
+            🏷️ دسته‌بندی‌های من
           </button>
-        )}
+        </FilterCell>
       </div>
 
       {/* تولبار */}
@@ -583,9 +710,10 @@ export default function Watchlist({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="alpha">مرتب‌سازی: الفبایی</SelectItem>
-              <SelectItem value="year">مرتب‌سازی: سال (جدیدترین)</SelectItem>
-              <SelectItem value="added">مرتب‌سازی: ترتیب افزودن</SelectItem>
+              <SelectItem value="alpha">الفبایی</SelectItem>
+              <SelectItem value="year">سال (جدیدترین)</SelectItem>
+              <SelectItem value="added">ترتیب افزودن</SelectItem>
+              <SelectItem value="imdb">امتیاز IMDb</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -639,7 +767,11 @@ export default function Watchlist({
             {faNum(visible.length)} عنوان
           </span>
         </h2>
-        {(filter.type !== "all" || filter.state !== "all" || filter.q.trim()) && (
+        {(filter.type !== "all" ||
+          filter.state !== "all" ||
+          filter.genre !== "all" ||
+          filter.age !== "all" ||
+          filter.q.trim()) && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12.5px] text-mute">
             <span className="text-faint">فیلترشده روی این دسته:</span>
             {filter.type !== "all" && (
@@ -649,7 +781,17 @@ export default function Watchlist({
             )}
             {filter.state !== "all" && (
               <span className="rounded-full bg-panel px-2.5 py-0.5">
-                {filter.state === "none" ? "بدون نظر" : filter.state}
+                {filter.state === "none" ? "بدون نظر" : stateFa(filter.state, store.states)}
+              </span>
+            )}
+            {filter.genre !== "all" && (
+              <span className="rounded-full bg-panel px-2.5 py-0.5">
+                {filter.genre === "none" ? "بدون ژانر" : genreFa(filter.genre, store.genres)}
+              </span>
+            )}
+            {filter.age !== "all" && (
+              <span className="rounded-full bg-panel px-2.5 py-0.5">
+                {filter.age === "none" ? "بدون ردهٔ سنی" : ageFa(filter.age, store.ages)}
               </span>
             )}
             {filter.q.trim() && (
@@ -783,6 +925,8 @@ export default function Watchlist({
         customOrigins={store.origins}
         customTypes={store.types}
         customStates={store.states}
+        customGenres={store.genres}
+        customAges={store.ages}
         readOnly={readOnly}
         ownerUid={uid}
         viewer={viewer}
@@ -813,37 +957,78 @@ export default function Watchlist({
         <AddDialog
           openItem={dialogItem}
           store={store}
+          onAddLabel={addLabelOpt}
           onClose={() => setDialogOpen(false)}
           onSubmit={handleSubmit}
         />
       )}
 
-      {/* دیالوگ شانسی */}
+      {/* دیالوگ شانسی — با پوستر، امتیاز و بارش کاغذرنگی (v5.0) */}
       {pick && (
         <>
           <div className="fixed inset-0 z-40 bg-[rgba(8,4,18,0.7)] backdrop-blur-[2px]" onClick={() => setPick(null)} />
-          <dialog open className="fixed inset-0 z-50 m-auto h-fit max-h-[88dvh] w-[min(92vw,420px)] overflow-y-auto rounded-2xl border border-line bg-panel p-5 text-center text-ink min-[480px]:p-6">
-            <div className="text-4xl">🎲</div>
-            <div className="mt-1 text-[13px] text-mute">از فهرست فعلی، این یکی را ببین:</div>
-            <h2 className="my-3 text-xl font-bold" dir="auto">{pick.t}</h2>
-            <div className="mb-4 text-[13px] text-faint">
-              {originFa(pick.origin, store.origins)}
-              {pick.year ? ` · ${faNum(pick.year)}` : ""}
-              {pick.state ? ` · ${pick.state}` : ""}
+          <dialog open className="fixed inset-0 z-50 m-auto h-fit max-h-[88dvh] w-[min(92vw,430px)] overflow-hidden rounded-2xl border border-line bg-panel p-5 text-center text-ink min-[480px]:p-6">
+            {/* بارش کاغذرنگی — جشن انتخاب شانسی */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+              {CONFETTI.map((p, i) => (
+                <span
+                  key={i}
+                  className="confetti-piece"
+                  style={{ left: p.left, background: p.color, width: p.w, height: p.h, animationDelay: p.delay, animationDuration: p.dur }}
+                />
+              ))}
             </div>
-            <div className="flex justify-center gap-2.5">
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setPick(visible[Math.floor(Math.random() * visible.length)]);
-                }}
-                className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#5248d6]"
-              >
-                یکی دیگه 🎲
-              </button>
-              <button onClick={() => setPick(null)} className="rounded-xl bg-accent px-5 py-2.5 text-[13px] font-bold text-accent-ink">
-                باشه
-              </button>
+            <div className="relative">
+              <div className="text-4xl">🎲</div>
+              <div className="mt-1 text-[13px] text-mute">از فهرست فعلی، این یکی را ببین:</div>
+              <div className="mx-auto mt-3.5 w-32 min-[480px]:w-36">
+                <Poster src={pick.poster} title={pick.t} origin={pick.origin} />
+              </div>
+              <h2 className="mt-3 text-xl font-bold leading-relaxed" dir="auto">
+                {pick.t}
+              </h2>
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-[12.5px] text-faint">
+                <span>{originFa(pick.origin, store.origins)}</span>
+                {pick.year ? <span>· {faNum(pick.year)}</span> : null}
+                <span>· {typeFa(pick.type, store.types)}</span>
+                {pick.imdb != null && (
+                  <span
+                    className="chip-tint rounded-full px-2.5 py-0.5 font-bold"
+                    style={{ "--c": "#facc15", background: "#facc151f" } as CSSProperties}
+                    title={pick.imdbVotes ? `با ${faBig(pick.imdbVotes)} رأی در IMDb` : "امتیاز IMDb"}
+                  >
+                    ★ {faRate(pick.imdb)} IMDb
+                  </span>
+                )}
+                {pick.state ? (
+                  <span
+                    className="chip-tint rounded-full px-2.5 py-0.5 font-medium"
+                    style={
+                      {
+                        "--c": stateColor(pick.state, store.states),
+                        background: stateColor(pick.state, store.states) + "1c",
+                        border: `1px solid ${stateColor(pick.state, store.states)}55`,
+                      } as CSSProperties
+                    }
+                  >
+                    {stateFa(pick.state, store.states)}
+                  </span>
+                ) : null}
+              </div>
+              <div className="mt-5 flex justify-center gap-2.5">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setPick(visible[Math.floor(Math.random() * visible.length)]);
+                  }}
+                  className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#5248d6]"
+                >
+                  🎲 یکی دیگر
+                </button>
+                <button onClick={() => setPick(null)} className="rounded-xl bg-accent px-5 py-2.5 text-[13px] font-bold text-accent-ink">
+                  باشه
+                </button>
+              </div>
             </div>
           </dialog>
         </>

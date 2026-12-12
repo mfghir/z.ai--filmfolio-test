@@ -5,6 +5,7 @@
   "description": "تماشاخانهٔ من — فهرست شخصی فیلم‌ها و سریال‌ها با نظر",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/prebuild-clean.js",
     "build": "next build",
     "start": "next start"
   },

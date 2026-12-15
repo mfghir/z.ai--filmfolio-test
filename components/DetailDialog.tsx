@@ -128,7 +128,7 @@ export default function DetailDialog({
             </div>
 
             {/* نوار اطلاعات فیلم — شبیه صفحهٔ جزئیات سایت‌های دانلود (v5.0) */}
-            {(item.imdb != null || item.imdbVotes != null || item.state) && (
+            {(item.imdb != null || item.imdbVotes != null || item.state || item.myRating != null || item.watchedDate) && (
               <div className="flex flex-wrap items-center gap-2">
                 {item.imdb != null && (
                   <span
@@ -151,6 +151,24 @@ export default function DetailDialog({
                   >
                     {stateFa(item.state, customStates)}
                   </div>
+                )}
+                {/* امتیاز شخصی من — بنفش امضای v6، متمایز از زرد IMDb (v6.0) */}
+                {item.myRating != null && (
+                  <span
+                    className="chip-tint inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-extrabold"
+                    style={{ "--c": "#c34dff", background: "#c34dff1f" } as CSSProperties}
+                    title="امتیاز شخصی من برای این عنوان"
+                  >
+                    <span aria-hidden className="text-[14px]">★</span>
+                    {faRate(item.myRating)}
+                    <span className="text-[11px] font-bold opacity-90">امتیاز من</span>
+                  </span>
+                )}
+                {item.watchedDate && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-[12.5px] font-medium text-mute">
+                    <span aria-hidden>📅</span>
+                    تماشا: {new Date(item.watchedDate).toLocaleDateString("fa-IR")}
+                  </span>
                 )}
               </div>
             )}

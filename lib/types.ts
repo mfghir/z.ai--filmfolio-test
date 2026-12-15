@@ -22,6 +22,8 @@ export type Item = {
   imdb?: number; // امتیاز IMDb — از دیتاست رسمی IMDb یا ورود دستی (v5.0)
   imdbVotes?: number; // تعداد رأی‌های ثبت‌شدهٔ IMDb (v5.0)
   summary?: string | null; // خلاصهٔ داستان — ورود دستی؛ در نبودش از ویکی‌پدیا گرفته می‌شود (v5.1)
+  myRating?: number | null; // امتیاز شخصی ۰ تا ۱۰ — اختیاری، جدا از IMDb (v6.0)
+  watchedDate?: string | null; // تاریخ تماشا به‌صورت ISO (yyyy-mm-dd) — اختیاری (v6.0)
 };
 
 export type Label = { key: string; fa: string };
@@ -44,4 +46,31 @@ export type Filter = {
   genre: string; // "all" یا کلید ژانر (v5.0)
   q: string;
   sort: "alpha" | "year" | "yearOld" | "added" | "imdb"; // imdb = امتیاز IMDb از بالا؛ yearOld = سال (قدیمی‌ترین) (v5.1)
+};
+
+/* ---------- لیست‌های کاربری (v6.0 — §۵٫۴ سند design.me) ---------- */
+
+export type ListVisibility = "public" | "private";
+
+export type ListItemRow = {
+  id: string;
+  listId: string;
+  movieId: string; // آی‌دی عنوان در استور صاحب لیست
+  title: string;
+  year: number | null;
+  poster: string | null;
+  position: number; // ترتیب دستی داخل لیست
+  addedAt: string;
+};
+
+export type MovieList = {
+  id: string;
+  owner: string;
+  ownerName: string | null;
+  title: string;
+  description: string | null;
+  visibility: ListVisibility;
+  createdAt: string;
+  updatedAt: string;
+  items: ListItemRow[]; // هنگام خواندن از list_items پر می‌شود (به‌ترتیب position)
 };

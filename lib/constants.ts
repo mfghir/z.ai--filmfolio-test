@@ -53,7 +53,7 @@ export const stateColor = (k: string, custom?: Label[]) => {
   if (c) return c;
   // نظرهای سفارشی: رنگ بر اساس ترتیب در لیست — از یک پالت هماهنگ با پالت سایت (مرجانی، زرد، سبز، آبی، بنفش)
   const i = custom?.findIndex((s) => s.key === k) ?? -1;
-  return ["#ff653f", "#c084fc", "#2dd4a8", "#38bdf8", "#f472b6"][((i % 5) + 5) % 5];
+  return ["#c34dff", "#c084fc", "#2dd4a8", "#38bdf8", "#f472b6"][((i % 5) + 5) % 5];
 };
 
 /* ---------- ژانرها (v5.0) ----------

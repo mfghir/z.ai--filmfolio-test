@@ -22,6 +22,7 @@ import {
   type FeedbackRow,
   type FetchAllData,
 } from "./db";
+import { insertNotificationRow } from "./notifications";
 
 export const SEED: Item[] = (seedData as { items: Item[] }).items;
 
@@ -250,6 +251,11 @@ export const activityFa: Record<string, string> = {
   comment: "کامنت روی عنوان",
   "comment-approve": "تأیید کامنت روی فیلمش",
   "comment-reject": "رد کامنت روی فیلمش",
+  report: "گزارش محتوا",
+  "list-create": "ساخت لیست جدید",
+  "list-edit": "ویرایش لیست",
+  "list-delete": "حذف لیست",
+  "list-add": "افزودن فیلم به لیست",
   import: "ورودی JSON",
   "reset-data": "بازگشت به دادهٔ اولیه",
   "user-deleted": "حذف کاربر توسط ادمین",
@@ -386,6 +392,21 @@ export function setFeedback(
     comment: row.comment,
     approved,
   });
+  /* v6.0 — اعلان «کامنت جدید روی فیلم من» در جدول notifications (§۵٫۱۱ سند)؛
+     فقط کامنت روی فیلم دیگران — لایک اعلان نمی‌سازد */
+  if (row.comment && voter !== movieUid) {
+    void insertNotificationRow({
+      userId: movieUid,
+      type: "comment",
+      payload: {
+        movie_uid: movieUid,
+        movie_id: movieId,
+        voter,
+        voter_name: voterName,
+        text: (row.comment ?? "").slice(0, 120),
+      },
+    });
+  }
   logActivity(
     vote === 1 ? "like" : vote === -1 ? "dislike" : "comment",
     voter,

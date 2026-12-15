@@ -113,7 +113,7 @@ export function exportPdfData(uid: string, userName: string, onErr: (msg: string
 <title>لیستِ ${esc(userName)} — FilmFolio</title>
 <style>
   @page { size: A4; margin: 14mm; }
-  body { font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif; color: #16115e; margin: 0; }
+  body { font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif; color: #171233; margin: 0; }
   h1 { font-size: 20px; margin: 0 0 4px; }
   .sub { color: #6f6aa0; font-size: 12px; margin-bottom: 16px; }
   table { width: 100%; border-collapse: collapse; }
@@ -124,7 +124,7 @@ export function exportPdfData(uid: string, userName: string, onErr: (msg: string
   .t { font-weight: 800; font-size: 14px; }
   .y { color: #6f6aa0; font-weight: 400; font-size: 12px; }
   .m { color: #56518f; font-size: 11.5px; margin-top: 2px; }
-  .n { color: #16115e; font-size: 12px; margin-top: 4px; white-space: pre-wrap; }
+  .n { color: #171233; font-size: 12px; margin-top: 4px; white-space: pre-wrap; }
 </style></head><body>
 <h1>لیستِ ${esc(userName)}</h1>
 <div class="sub">FilmFolio · ${faNum(items.length)} عنوان · ${new Date().toLocaleDateString("fa-IR", { year: "numeric", month: "long", day: "numeric" })}</div>

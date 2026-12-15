@@ -46,7 +46,7 @@ import type { Filter, Item, Store } from "@/lib/types";
 const PER_PAGE = 24;
 
 /* ذرات کاغذرنگی مودال «شانسی» — با هر انتخاب، مجموعهٔ تازه‌ای ساخته می‌شود (v5.1) */
-const CONFETTI_COLORS = ["#ff653f", "#ffc85c", "#34d399", "#38bdf8", "#a78bfa", "#f472b6", "#c084fc", "#4ade80", "#22d3ee", "#fb7185"];
+const CONFETTI_COLORS = ["#c34dff", "#ffc85c", "#34d399", "#38bdf8", "#a78bfa", "#f472b6", "#c084fc", "#4ade80", "#22d3ee", "#fb7185"];
 const makeConfetti = (n: number) =>
   Array.from({ length: n }, () => {
     const circle = Math.random() < 0.3;
@@ -837,7 +837,7 @@ export default function Watchlist({
                     setPick(visible[Math.floor(Math.random() * visible.length)]);
                     setBurst((b) => b + 1); // بارش تازه
                   }}
-                  className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#5248d6]"
+                  className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#8b5cf6]"
                 >
                   🎲 یکی دیگر
                 </button>
@@ -851,7 +851,7 @@ export default function Watchlist({
       )}
 
       <div
-        className={`fixed bottom-5 left-1/2 z-50 max-w-[88vw] -translate-x-1/2 rounded-xl border border-[#5248d6] bg-[#1d2432] px-5 py-2.5 text-center text-[13px] transition ${toast ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
+        className={`fixed bottom-5 left-1/2 z-50 max-w-[88vw] -translate-x-1/2 rounded-xl border border-[#8b5cf6] bg-[#1d2432] px-5 py-2.5 text-center text-[13px] transition ${toast ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
         role="status"
       >
         {toast}

@@ -4,12 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import AdminActivity from "@/components/AdminActivity";
 import AdminLogin from "@/components/AdminLogin";
 import AdminOverview from "@/components/AdminOverview";
+import AdminReports from "@/components/AdminReports";
 import AdminUsers from "@/components/AdminUsers";
 import AppLayout from "@/components/AppLayout";
 import AuthScreen from "@/components/AuthScreen";
 import ChangePass from "@/components/ChangePass";
 import Follows from "@/components/Follows";
 import Landing from "@/components/Landing";
+import ListsManager from "@/components/ListsManager";
 import NewComments from "@/components/NewComments";
 import Notifications from "@/components/Notifications";
 import Settings from "@/components/Settings";
@@ -28,6 +30,7 @@ type View =
   /* صفحات داخل حساب با ساید‌بار */
   | { kind: "dash" }
   | { kind: "my-list" }
+  | { kind: "lists" } // لیست‌های کاربری (v6.0)
   | { kind: "follows" }
   | { kind: "notifications" } // اعلان‌های بازخورد فیلم‌های من
   | { kind: "comments" } // کامنت‌های جدید بینندگان
@@ -36,13 +39,14 @@ type View =
   /* صفحات ادمین */
   | { kind: "site" }
   | { kind: "site-users" }
+  | { kind: "site-reports" } // صف گزارش‌های تخلف (v6.0)
   | { kind: "site-activity" };
 
-const APP_KINDS = ["dash", "my-list", "follows", "notifications", "comments", "password", "settings"];
-const ADMIN_KINDS = ["site", "site-users", "site-activity"];
+const APP_KINDS = ["dash", "my-list", "lists", "follows", "notifications", "comments", "password", "settings"];
+const ADMIN_KINDS = ["site", "site-users", "site-reports", "site-activity"];
 
-/* مسیریابی هش: #/ (خانه) · #/auth · #/u/<id> · #/dash · #/my-list · #/follows ·
-   #/password · #/settings · #/site · #/site-users · #/site-activity · #/admin-login */
+/* مسیریابی هش: #/ (خانه) · #/auth · #/u/<id> · #/dash · #/my-list · #/lists · #/follows ·
+   #/password · #/settings · #/site · #/site-users · #/site-reports · #/site-activity · #/admin-login */
 const parseHash = (): View => {
   const h = window.location.hash;
   if (h.startsWith("#/users")) return { kind: "users" }; // لیست کاربران — قبل از چک #/u/
@@ -258,7 +262,7 @@ function SetupNotice({ offline }: { offline: boolean }) {
           <div className="mt-2.5 text-right">
             <p className="text-[13px] leading-7 text-mute">
               جداول Supabase ساخته نشده‌اند. فقط یک‌بار لازم است: فایل{" "}
-              <code dir="ltr" className="rounded bg-[#14113f] px-2 py-0.5 text-[12px] text-[#93c5fd]">supabase-setup.sql</code>{" "}
+              <code dir="ltr" className="rounded bg-[#0d1220] px-2 py-0.5 text-[12px] text-[#93c5fd]">supabase-setup.sql</code>{" "}
               را در پنل Supabase اجرا کن:
             </p>
             <ol className="mt-2.5 list-decimal space-y-1.5 ps-5 text-[12.5px] leading-7 text-mute">
@@ -343,6 +347,7 @@ function UserShell({
           onLogin={() => nav("#/dash")}
         />
       )}
+      {kind === "lists" && <ListsManager key={"lists-" + me.id} me={me} />}
       {kind === "follows" && <Follows me={me} onOpenProfile={openProfile} />}
       {kind === "notifications" && <Notifications me={me} />}
       {kind === "comments" && <NewComments me={me} />}
@@ -381,6 +386,7 @@ function AdminShell({
     <AppLayout me={me} active={kind} onNav={nav} onLogout={onLogout}>
       {kind === "site" && <AdminOverview me={me} onNav={nav} onOpenProfile={openProfile} />}
       {kind === "site-users" && <AdminUsers me={me} onOpenProfile={openProfile} />}
+      {kind === "site-reports" && <AdminReports me={me} />}
       {kind === "site-activity" && <AdminActivity />}
       {/* صفحات کاربر هم برای ادمین در دسترس است */}
       {kind === "dash" && <UserDash me={me} onNav={nav} onOpenProfile={openProfile} />}
@@ -396,6 +402,7 @@ function AdminShell({
           onLogin={() => nav("#/dash")}
         />
       )}
+      {kind === "lists" && <ListsManager key={"lists-" + me.id} me={me} />}
       {kind === "follows" && <Follows me={me} onOpenProfile={openProfile} />}
       {kind === "notifications" && <Notifications me={me} />}
       {kind === "comments" && <NewComments me={me} />}

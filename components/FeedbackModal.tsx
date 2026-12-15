@@ -8,14 +8,17 @@ import { Textarea } from "@/components/ui/form";
 import { faNum } from "@/lib/constants";
 import {
   loadFeedback,
+  logActivity,
   movieVotes,
   setFeedback,
   type AppUser,
 } from "@/lib/storage";
+import { insertReportRow } from "@/lib/reports";
 import type { Item } from "@/lib/types";
 
 /* مودال پرسش‌وپاسخ بازخورد (Dialog شادcn) — بیننده روی فیلمِ کاربر دیگر لایک/دیس‌لایک می‌زند
-   و (اختیاری) نظرش را می‌نویسد؛ کامنت‌های قبلی بقیه هم همین‌جا دیده می‌شود */
+   و (اختیاری) نظرش را می‌نویسد؛ کامنت‌های قبلی بقیه هم همین‌جا دیده می‌شود.
+   v6.0: دکمهٔ «گزارش» — ثبت تخلف در جدول reports برای صف رسیدگی ادمین */
 export default function FeedbackModal({
   item,
   ownerUid,
@@ -31,6 +34,8 @@ export default function FeedbackModal({
   const [text, setText] = useState("");
   const [saved, setSaved] = useState(false);
   const [tick, setTick] = useState(0);
+  const [reportOpen, setReportOpen] = useState(false); // پیکر دلیل گزارش (v6.0)
+  const [reported, setReported] = useState(false);
 
   useEffect(() => {
     if (!saved) return;
@@ -54,6 +59,23 @@ export default function FeedbackModal({
     setSaved(true);
     setTick((t) => t + 1);
   };
+
+  /* ثبت گزارش تخلف — فقط روی فیلم دیگران؛ در صف «گزارش‌ها»ی پنل ادمین می‌نشیند (v6.0) */
+  const doReport = (reason: string) => {
+    void insertReportRow({
+      reporter: viewer.id,
+      reporterName: viewer.name,
+      targetType: "movie",
+      targetUid: ownerUid,
+      targetId: item.id,
+      reason,
+    });
+    logActivity("report", viewer.id, viewer.name, `${reason} · ${item.t.slice(0, 60)}`);
+    setReportOpen(false);
+    setReported(true);
+  };
+
+  const REPORT_REASONS = ["محتوای نامناسب", "اسپم یا تبلیغ", "توهین یا آزار", "اطلاعات غلط فیلم"];
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -119,6 +141,34 @@ export default function FeedbackModal({
             <Button onClick={submit} disabled={vote === 0 && !text.trim()}>
               ثبت بازخورد
             </Button>
+          </div>
+        )}
+
+        {/* گزارش تخلف — فقط روی فیلم کاربر دیگر (v6.0) */}
+        {ownerUid !== viewer.id && !saved && (
+          <div className="mt-3 border-t border-line pt-3">
+            {reported ? (
+              <p className="text-[12px] font-medium text-success">گزارش ثبت شد ✔ ادمین سایت بررسی می‌کند.</p>
+            ) : reportOpen ? (
+              <div className="rounded-xl border border-line bg-panel px-3.5 py-3">
+                <div className="text-[12.5px] font-bold text-mute">دلیل گزارش این عنوان چیست؟</div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {REPORT_REASONS.map((r) => (
+                    <button
+                      key={r}
+                      onClick={() => doReport(r)}
+                      className="rounded-xl border border-line bg-card px-3 py-1.5 text-[12px] transition hover:border-[#f87171] hover:text-danger"
+                    >
+                      {r}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <button onClick={() => setReportOpen(true)} className="text-[11.5px] text-faint transition hover:text-danger">
+                🚩 گزارش این عنوان
+              </button>
+            )}
           </div>
         )}
 

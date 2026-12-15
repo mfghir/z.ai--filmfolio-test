@@ -58,7 +58,7 @@ export default function MovieCard({
   return (
     <article
       onClick={() => onOpen(item)}
-      className="group flex cursor-pointer flex-col gap-2 rounded-2xl border border-line bg-card p-3 transition hover:-translate-y-0.5 hover:border-[#5248d6]"
+      className="group flex cursor-pointer flex-col gap-2 rounded-2xl border border-line bg-card p-3 transition hover:-translate-y-0.5 hover:border-[#8b5cf6]"
       title="دیدن جزئیات"
     >
       <div className="relative">
@@ -79,7 +79,7 @@ export default function MovieCard({
         )}
         {item.imdb != null && (
           <span
-            className="absolute bottom-2 left-2 rounded-full bg-[#14113fd9] px-2 py-0.5 text-[10.5px] font-bold text-[#facc15] backdrop-blur-sm"
+            className="absolute bottom-2 left-2 rounded-full bg-[#0d1220d9] px-2 py-0.5 text-[10.5px] font-bold text-[#facc15] backdrop-blur-sm"
             title="امتیاز IMDb"
           >
             ★ {faRate(item.imdb)}

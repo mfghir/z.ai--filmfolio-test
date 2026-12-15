@@ -1,0 +1,172 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { faNum } from "@/lib/constants";
+import { fetchReports, resolveReportRow, type ReportRow, type ReportStatus } from "@/lib/reports";
+import { loadUsers, type AppUser } from "@/lib/storage";
+
+/* ============================================================================
+   صف گزارش‌های ادمین (v6.0 — §۶٫۹ سند design.me)
+   گزارش‌هایی که اعضا از FeedbackModal ثبت کرده‌اند؛ رسیدگی: resolved (اقدام شد)
+   یا dismissed (بی‌اساس). خواندن جدول reports با RLS فقط برای ادمین باز است.
+   ============================================================================ */
+
+const TYPE_FA: Record<string, string> = {
+  movie: "فیلم",
+  list: "لیست",
+  member: "عضو",
+  comment: "کامنت",
+};
+
+const STATUS_FA: Record<ReportStatus, { label: string; cls: string }> = {
+  open: { label: "در انتظار رسیدگی", cls: "bg-[#ffc85c1f] text-warn" },
+  resolved: { label: "رسیدگی شد", cls: "bg-[#34d3991f] text-success" },
+  dismissed: { label: "بی‌اساس", cls: "bg-card text-faint" },
+};
+
+const faDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+
+export default function AdminReports({ me }: { me: AppUser }) {
+  const [rows, setRows] = useState<ReportRow[] | null>(null);
+  const [filter, setFilter] = useState<"all" | ReportStatus>("all");
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [err, setErr] = useState("");
+
+  const reload = async () => {
+    const r = await fetchReports();
+    setRows(r);
+  };
+
+  useEffect(() => {
+    void (async () => {
+      const r = await fetchReports();
+      setRows(r);
+    })();
+  }, []);
+
+  const shown = useMemo(
+    () => (rows ?? []).filter((r) => filter === "all" || r.status === filter),
+    [rows, filter]
+  );
+
+  const resolve = async (id: number, status: "resolved" | "dismissed") => {
+    setBusyId(id);
+    const ok = await resolveReportRow(id, status);
+    setBusyId(null);
+    if (!ok) setErr("ثبت رسیدگی ممکن نشد");
+    else await reload();
+  };
+
+  const nameOf = (uid: string | null) =>
+    uid ? loadUsers().find((u) => u.id === uid)?.name ?? "کاربر ناشناس" : "—";
+
+  const counts = useMemo(() => {
+    const c = { all: rows?.length ?? 0, open: 0, resolved: 0, dismissed: 0 };
+    for (const r of rows ?? []) c[r.status] += 1;
+    return c;
+  }, [rows]);
+
+  const tabCls = (on: boolean) =>
+    `rounded-xl px-3.5 py-2 text-[12.5px] font-bold transition ${
+      on ? "bg-accent text-accent-ink" : "border border-line bg-panel text-mute hover:text-ink"
+    }`;
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-[clamp(1.25rem,4.5vw,1.7rem)] font-extrabold leading-relaxed">گزارش‌ها</h1>
+        <button
+          onClick={() => void reload()}
+          className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent hover:text-ink"
+        >
+          ⟳ تازه‌سازی
+        </button>
+      </div>
+      <p className="mt-1.5 text-[13.5px] leading-7 text-mute">
+        تخلف‌هایی که اعضا از پنجرهٔ بازخورد فیلم‌ها گزارش کرده‌اند. رسیدگی فقط همین‌جا ممکن است و
+        ثبت آن در سمت سرور محدود به نقش ادمین است — حساب فعلی تو: {me.name}.
+      </p>
+
+      {/* تب‌های وضعیت */}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button onClick={() => setFilter("all")} className={tabCls(filter === "all")}>
+          همه ({faNum(counts.all)})
+        </button>
+        <button onClick={() => setFilter("open")} className={tabCls(filter === "open")}>
+          ⏳ باز ({faNum(counts.open)})
+        </button>
+        <button onClick={() => setFilter("resolved")} className={tabCls(filter === "resolved")}>
+          ✓ رسیدگی‌شده ({faNum(counts.resolved)})
+        </button>
+        <button onClick={() => setFilter("dismissed")} className={tabCls(filter === "dismissed")}>
+          ✕ بی‌اساس ({faNum(counts.dismissed)})
+        </button>
+      </div>
+
+      {rows === null ? (
+        <p className="mt-6 flex items-center gap-2 text-[13px] text-mute">
+          <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-line border-t-accent" aria-hidden />
+          در حال خواندن گزارش‌ها…
+        </p>
+      ) : shown.length === 0 ? (
+        <div className="mt-5 rounded-2xl border border-dashed border-line px-5 py-14 text-center">
+          <div className="text-4xl">🚩</div>
+          <h3 className="mt-3 font-extrabold">گزارشی این‌جا نیست</h3>
+          <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">
+            وقتی عضوی از پنجرهٔ بازخورد یک فیلم را گزارش کند، همین‌جا برای رسیدگی می‌آید.
+          </p>
+        </div>
+      ) : (
+        <div className="mt-5 flex flex-col gap-2.5">
+          {shown.map((r) => (
+            <div key={r.id} className="rounded-2xl border border-line bg-panel p-3.5">
+              <div className="flex flex-wrap items-center gap-2 text-[13px]">
+                <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${STATUS_FA[r.status].cls}`}>
+                  {STATUS_FA[r.status].label}
+                </span>
+                <b dir="auto">{r.reason}</b>
+                <span className="text-[11.5px] text-faint">
+                  · {TYPE_FA[r.targetType] ?? r.targetType} از {nameOf(r.targetUid)}
+                </span>
+              </div>
+              {r.details && (
+                <p className="mt-2 whitespace-pre-wrap rounded-xl border border-line bg-card px-3 py-2 text-[12.5px] leading-6 text-mute" dir="auto">
+                  {r.details}
+                </p>
+              )}
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11.5px] text-faint">
+                  گزارش‌دهنده: <b className="text-mute" dir="auto">{r.reporterName ?? nameOf(r.reporter)}</b>
+                  {" · "}
+                  {faDate(r.createdAt)}
+                  {r.resolvedAt && ` · رسیدگی: ${faDate(r.resolvedAt)}`}
+                </span>
+                {r.status === "open" && (
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => void resolve(r.id, "resolved")}
+                      disabled={busyId === r.id}
+                      className="rounded-xl bg-[#34d399] px-3.5 py-2 text-[12.5px] font-bold text-[#06342a] transition hover:brightness-110 disabled:opacity-50"
+                    >
+                      ✓ رسیدگی شد
+                    </button>
+                    <button
+                      onClick={() => void resolve(r.id, "dismissed")}
+                      disabled={busyId === r.id}
+                      className="rounded-xl border border-line bg-card px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent disabled:opacity-50"
+                    >
+                      بی‌اساس بود
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {err && <p className="mt-3 text-[13px] text-danger">{err}</p>}
+    </div>
+  );
+}

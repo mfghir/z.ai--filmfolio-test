@@ -298,7 +298,7 @@ export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
               type="button"
               onClick={googleSubmit}
               disabled={busy}
-              className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-line bg-card px-5 py-3 text-[13.5px] font-bold text-ink transition hover:border-[#5248d6] disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-line bg-card px-5 py-3 text-[13.5px] font-bold text-ink transition hover:border-[#8b5cf6] disabled:opacity-60"
             >
               {GOOGLE_LOGO}
               ورود با گوگل

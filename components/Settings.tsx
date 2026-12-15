@@ -249,7 +249,7 @@ export default function Settings({
           <button onClick={runExportPdf} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-accent/60 hover:text-ink">
             🖨 خروجی PDF
           </button>
-          <button onClick={resetList} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-[#ff653f] hover:text-[#ff8a63]">
+          <button onClick={resetList} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-[#c34dff] hover:text-[#ff8a63]">
             ♻ بازیابی لیست به حالت اولیه
           </button>
           <input

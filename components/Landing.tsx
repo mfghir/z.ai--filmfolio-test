@@ -168,7 +168,7 @@ export default function Landing({
                   onClick={() => onOpen(u.id)}
                   title={`پروفایل ${u.name}`}
                   className={`flex cursor-pointer flex-col items-center rounded-3xl border p-5 text-center transition hover:-translate-y-0.5 ${
-                    isMe ? "border-accent/70 bg-accent/5" : "border-line bg-panel hover:border-[#5248d6]"
+                    isMe ? "border-accent/70 bg-accent/5" : "border-line bg-panel hover:border-[#8b5cf6]"
                   }`}
                 >
                   <Avatar uid={u.id} name={u.name} size={64} />

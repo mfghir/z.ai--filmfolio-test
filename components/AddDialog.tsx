@@ -216,6 +216,8 @@ export default function AddDialog({
   const [genre, setGenre] = useState("");
   const [imdb, setImdb] = useState(""); // امتیاز IMDb — ورود دستی (کاتالوگ از دیتاست IMDb پر شده)
   const [summary, setSummary] = useState(""); // خلاصهٔ داستان فارسی
+  const [myRating, setMyRating] = useState(""); // امتیاز شخصی ۰ تا ۱۰ — جدا از IMDb (v6.0)
+  const [watchedDate, setWatchedDate] = useState(""); // تاریخ تماشا — ISO yyyy-mm-dd (v6.0)
   const [err, setErr] = useState("");
 
   /* پوستر */
@@ -279,6 +281,8 @@ export default function AddDialog({
       setGenre(openItem.genre ?? "");
       setImdb(openItem.imdb != null ? String(openItem.imdb) : "");
       setSummary(openItem.summary ?? "");
+      setMyRating(openItem.myRating != null ? String(openItem.myRating) : "");
+      setWatchedDate(openItem.watchedDate ?? "");
       setNote(openItem.note ?? "");
       setVoice(openItem.voice ?? null);
       setVoiceText(openItem.voiceText ?? null);
@@ -291,6 +295,8 @@ export default function AddDialog({
       setGenre("");
       setImdb("");
       setSummary("");
+      setMyRating("");
+      setWatchedDate("");
       setNote("");
       setVoice(null);
       setVoiceText(null);
@@ -711,6 +717,17 @@ export default function AddDialog({
       }
       imdbV = Math.round(n * 10) / 10;
     }
+    /* امتیاز شخصی من — اختیاری؛ ارقام فارسی و ممیز فارسی هم قبول است */
+    let myRatingV: number | null = null;
+    const ratingRaw = myRating.trim().replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace("٫", ".");
+    if (ratingRaw) {
+      const n = parseFloat(ratingRaw);
+      if (Number.isNaN(n) || n < 0 || n > 10) {
+        setErr("امتیاز من باید عددی بین ۰ و ۱۰ باشد");
+        return;
+      }
+      myRatingV = Math.round(n * 10) / 10;
+    }
     onSubmit(
       {
         t: title,
@@ -728,6 +745,8 @@ export default function AddDialog({
         imdb: imdbV !== null ? imdbV : openItem?.imdb,
         imdbVotes: openItem?.imdbVotes,
         summary: summary.trim() || null,
+        myRating: myRatingV !== null ? myRatingV : openItem?.myRating ?? null,
+        watchedDate: watchedDate || null,
       },
       !openItem
     );
@@ -829,6 +848,31 @@ export default function AddDialog({
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
+          <label className="block text-[13px] text-mute">
+            امتیاز من <small>(اختیاری — ۰ تا ۱۰، جدا از IMDb)</small>
+            <Input
+              dir="ltr"
+              inputMode="decimal"
+              maxLength={4}
+              value={myRating}
+              onChange={(e) => setMyRating(e.target.value)}
+              placeholder="9 یا ۹٫۵"
+              className="mt-1.5"
+            />
+          </label>
+          <label className="block text-[13px] text-mute">
+            تاریخ تماشا <small>(اختیاری — میلادی)</small>
+            <Input
+              dir="ltr"
+              type="date"
+              value={watchedDate}
+              onChange={(e) => setWatchedDate(e.target.value)}
+              className="mt-1.5"
+            />
+          </label>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
           <div className="text-[13px] text-mute">
             ژانر
             <div className="mt-1.5">
@@ -918,7 +962,7 @@ export default function AddDialog({
 
           {/* سوال بعد از ضبط: ویس یا متن؟ */}
           {choiceOpen && (
-            <div className="mt-2.5 rounded-xl border border-[#ff653f55] bg-[#ff653f0f] px-3.5 py-3.5">
+            <div className="mt-2.5 rounded-xl border border-[#c34dff55] bg-[#c34dff0f] px-3.5 py-3.5">
               <div className="text-[13.5px] font-bold text-accent">
                 نظر ضبط شد — چطور ثبت بشه؟
               </div>
@@ -1115,7 +1159,7 @@ export default function AddDialog({
                     /* اندازهٔ ثابت و یکنواخت برای همهٔ کاندیداها (حتی اگر ابعاد اصلی تصویرها فرق کند) */
                     style={{ width: 180, height: 270 }}
                     className={`shrink-0 overflow-hidden rounded-lg border-2 transition ${
-                      poster === c.url ? "border-accent" : "border-transparent hover:border-[#5248d6]"
+                      poster === c.url ? "border-accent" : "border-transparent hover:border-[#8b5cf6]"
                     }`}
                   >
                     <img
@@ -1146,13 +1190,13 @@ export default function AddDialog({
             </div>
           )}
           {!searching && cands.length > 0 && liveCands.length === 0 && (
-            <div className="mt-2.5 rounded-xl border border-dashed border-[#ff653f66] bg-[#ff653f14] px-3.5 py-3 text-[12.5px] leading-6 text-warn">
+            <div className="mt-2.5 rounded-xl border border-dashed border-[#c34dff66] bg-[#c34dff14] px-3.5 py-3 text-[12.5px] leading-6 text-warn">
               نتایجی پیدا شد ولی تصاویرشان بارگذاری نشد (محدودیت موقت سرور تصاویر ویکی‌مدیا).
               چند لحظه بعد دوباره «جستجوی پوستر» را بزن، یا تصویر را خودت آپلود کن.
             </div>
           )}
           {!searching && liveCands.length === 0 && searchMsg === "notfound" && (
-            <div className="mt-2.5 rounded-xl border border-dashed border-[#ff653f66] bg-[#ff653f14] px-3.5 py-3 text-[12.5px] leading-6 text-warn">
+            <div className="mt-2.5 rounded-xl border border-dashed border-[#c34dff66] bg-[#c34dff14] px-3.5 py-3 text-[12.5px] leading-6 text-warn">
               برای «{lastQuery}» پوستری پیدا نشد. خودت یک تصویر مناسب از فیلم پیدا کن
               (مثلاً از جستجوی گوگل)، کپی کن و <b dir="ltr">Ctrl+V</b> بزن — یا با «آپلود تصویر» اضافه‌ش کن.
             </div>

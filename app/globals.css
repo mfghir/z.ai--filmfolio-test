@@ -19,59 +19,61 @@
   --font-sans: var(--font-vazirmatn), "Segoe UI", Tahoma, sans-serif;
 }
 
-/* پالت سایت:
-   #16115E  نیلی عمیق (پس‌زمینه و ساختار)
-   #3730AA  نیلی اصلی (خط‌ها و سطوح دوم)
-   #FF653F  نارنجی مرجانی (رنگ کنش — دکمه‌ها و هایلایت‌ها)
-   #FFC85C  زرد گرم (تأکید دوم — لوگو و هشدارها) */
+/* پالت سایت v6 — بر اساس سند design.me:
+   #0D1220  شبِ سینمایی (پس‌زمینهٔ اصلی تم دارک)
+   #111827  سطح دوم (پنل) · #161F31 کارت · #233047 خط‌ها
+   #C34DFF  بنفش امضای FilmFolio (رنگ کنش — دکمه‌ها و هایلایت‌ها؛ فقط برای کنش، نه متن بدنه)
+   #FFC85C  زرد گرم (تأکید دوم — لوگو و هشدارها)
+   متن بدنه در دارک #F5F3FA است؛ بنفش اکسنت روی پس‌زمینهٔ تیره برای متن بلند کنتراست کافی
+   ندارد، بنابراین فقط دکمه‌ها و حالت فعال را رنگ می‌کند (توصیهٔ گزارش تحلیل شکاف). */
 
 /* تم دارک — پیش‌فرض */
 :root {
-  --bg: #0f0c47;
-  --panel: #16115e;
-  --card: #1c1769;
-  --line: #3730aa;
-  --ink: #f2f0ff;
-  --mute: #b9b5e6;
-  --faint: #8a86bd;
-  --accent: #ff653f;
-  --accent-ink: #2b1004;
+  --bg: #0d1220;
+  --panel: #111827;
+  --card: #161f31;
+  --line: #233047;
+  --ink: #f5f3fa;
+  --mute: #a6abc0;
+  --faint: #7c8199;
+  --accent: #c34dff;
+  --accent-ink: #1c0634;
   --warn: #ffc85c;
   --danger: #f87171;
   --danger-soft: #f8a1a1;
   --success: #34d399;
-  --backdrop: rgba(8, 6, 40, 0.75);
+  --backdrop: rgba(4, 7, 16, 0.78);
   /* رنگ‌های لوگوی تایپوگرافیک — روی دارک */
-  --logo-film: #f2f0ff;
-  --logo-accent: #ff653f;
+  --logo-film: #f5f3fa;
+  --logo-accent: #c34dff;
   --logo-clapper: #ffc85c;
-  --logo-hole: #0f0c47;
+  --logo-hole: #0d1220;
   color-scheme: dark;
 }
 
 /* تم لایت */
 html[data-theme="light"] {
-  --bg: #f7f5ff;
-  --panel: #edeaff;
+  --bg: #f6f5fb;
+  --panel: #ecebf5;
   --card: #ffffff;
-  --line: #d8d4f5;
-  --ink: #16115e;
-  --mute: #56518f;
-  --faint: #6f6aa0;
-  --accent: #ff653f;
-  /* متن روی دکمهٔ مرجانی: تیره — روی پس‌زمینهٔ روشن هم کنتراست کافی دارد */
-  --accent-ink: #2b1004;
+  --line: #dcd9ee;
+  --ink: #171233;
+  --mute: #54507a;
+  --faint: #6e6a8f;
+  --accent: #c34dff;
+  /* متن روی دکمهٔ بنفش: تیره — کنتراست روی هر دو تم حفظ می‌شود */
+  --accent-ink: #1c0634;
   /* نسخه‌های تیرهٔ رنگ‌های معنایی — خوانا روی سفید (کنتراست ≥ ۴.۵) */
   --warn: #8a5a00;
   --danger: #c0393f;
   --danger-soft: #a83232;
   --success: #0e7a4e;
-  --backdrop: rgba(22, 17, 94, 0.45);
+  --backdrop: rgba(13, 18, 32, 0.45);
   /* رنگ‌های لوگو — روی لایت */
-  --logo-film: #16115e;
-  --logo-accent: #ff653f;
+  --logo-film: #171233;
+  --logo-accent: #a21cd6;
   --logo-clapper: #ffc85c;
-  --logo-hole: #f7f5ff;
+  --logo-hole: #f6f5fb;
   color-scheme: light;
 }
 
@@ -88,7 +90,7 @@ body {
 }
 
 ::selection {
-  background: rgba(255, 101, 63, 0.32);
+  background: rgba(195, 77, 255, 0.3);
 }
 
 dialog::backdrop {
@@ -116,7 +118,7 @@ dialog::backdrop {
   color: var(--c);
 }
 html[data-theme="light"] .chip-tint {
-  color: color-mix(in srgb, var(--c) 56%, #16115e);
+  color: color-mix(in srgb, var(--c) 56%, #171233);
 }
 
 /* بارش کاغذرنگی (confetti) برای مودال انتخاب شانسی (v5.1) — پر و شاد؛

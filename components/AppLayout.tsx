@@ -19,6 +19,7 @@ import { getTheme, setTheme, type Theme } from "@/lib/theme";
 const SECTIONS: { key: string; icon: string; label: string; hash: string }[] = [
   { key: "dash", icon: "🏠", label: "داشبورد", hash: "#/dash" },
   { key: "my-list", icon: "🎞", label: "لیست فیلم و سریال من", hash: "#/my-list" },
+  { key: "lists", icon: "🗂", label: "لیست‌های من", hash: "#/lists" }, // v6.0
   { key: "follows", icon: "👥", label: "فالوها", hash: "#/follows" },
   { key: "notifications", icon: "🔔", label: "اعلان‌ها", hash: "#/notifications" },
   { key: "comments", icon: "💬", label: "کامنت‌ها", hash: "#/comments" },
@@ -35,6 +36,7 @@ const ACCOUNT: { key: string; icon: string; label: string; hash: string }[] = [
 const ADMIN: { key: string; icon: string; label: string; hash: string }[] = [
   { key: "site", icon: "📊", label: "نمای کلی سایت", hash: "#/site" },
   { key: "site-users", icon: "🧑‍💼", label: "مدیریت کاربران", hash: "#/site-users" },
+  { key: "site-reports", icon: "🚩", label: "گزارش‌ها", hash: "#/site-reports" }, // v6.0
   { key: "site-activity", icon: "📜", label: "فعالیت سایت", hash: "#/site-activity" },
 ];
 

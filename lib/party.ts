@@ -1,6 +1,7 @@
 "use client";
 
 import { supabase } from "./db";
+import { insertNotificationRow } from "./notifications";
 
 /* ============================================================================
    اتاق تماشای گروهی (v6.4 — جدول‌های watch_rooms و watch_messages؛ §فاز ۵)
@@ -20,6 +21,10 @@ export type PartyRoom = {
   movieYear: number | null;
   open: boolean;
   createdAt: string;
+  /* v6.5 — تایمر همگام تماشا */
+  watchState: "idle" | "running" | "paused";
+  watchStartedAt: string | null;
+  watchElapsedSec: number;
 };
 
 export type PartyMessage = {
@@ -43,6 +48,10 @@ type RoomRow = {
   movie_year: number | null;
   open: boolean;
   created_at: string;
+  /* v6.5 — اختیاری: بدون مهاجرت v6.4 هم ردیف امن نگاشت می‌شود */
+  watch_state?: string | null;
+  watch_started_at?: string | null;
+  watch_elapsed_sec?: number | null;
 };
 
 type MessageRow = {
@@ -65,6 +74,9 @@ const toRoom = (r: RoomRow): PartyRoom => ({
   movieYear: r.movie_year,
   open: r.open,
   createdAt: r.created_at,
+  watchState: r.watch_state === "running" || r.watch_state === "paused" ? r.watch_state : "idle",
+  watchStartedAt: r.watch_started_at ?? null,
+  watchElapsedSec: r.watch_elapsed_sec ?? 0,
 });
 
 const toMessage = (r: MessageRow): PartyMessage => ({
@@ -181,6 +193,89 @@ export async function closePartyRoom(roomId: string): Promise<boolean> {
   return !error;
 }
 
+/* ============================================================================
+   v6.5 — تایمر همگام تماشا، ری‌اکشن پیام‌ها و دعوت فالوها (§فاز ۶)
+   ============================================================================ */
+
+export type WatchState = "idle" | "running" | "paused";
+export type ReactionTuple = { messageId: number; emoji: string; uid: string };
+
+/* تغییر وضعیت تایمر — فقط میزبان (RLS)؛ UPDATE اتاق زنده به همهٔ اعضا می‌رسد */
+export async function updateWatchState(
+  roomId: string,
+  state: WatchState,
+  opts: { startedAt?: string | null; elapsedSec?: number } = {}
+): Promise<boolean> {
+  const patch: Record<string, unknown> = { watch_state: state };
+  if (opts.startedAt !== undefined) patch.watch_started_at = opts.startedAt;
+  if (opts.elapsedSec !== undefined) patch.watch_elapsed_sec = Math.max(0, Math.round(opts.elapsedSec));
+  const { error } = await supabase.from("watch_rooms").update(patch).eq("id", roomId);
+  if (error) console.warn("party-watch:", error.message);
+  return !error;
+}
+
+/* ری‌اکشن‌های موجود اتاق — یک‌بار هنگام ورود خوانده می‌شود */
+export async function fetchRoomReactions(roomId: string): Promise<ReactionTuple[]> {
+  const { data, error } = await supabase
+    .from("watch_reactions")
+    .select("message_id, uid, emoji")
+    .eq("room_id", roomId)
+    .limit(500);
+  if (error) {
+    console.warn("party-reactions:", error.message);
+    return [];
+  }
+  return (data ?? []).map((r) => {
+    const row = r as Record<string, unknown>;
+    return { messageId: Number(row.message_id), emoji: row.emoji as string, uid: row.uid as string };
+  });
+}
+
+/* زدن/برداشتن ری‌اکشن — روی unique(message_id, uid, emoji) */
+export async function toggleReaction(
+  roomId: string,
+  messageId: number,
+  emoji: string,
+  uid: string
+): Promise<boolean> {
+  const { data } = await supabase
+    .from("watch_reactions")
+    .select("id")
+    .eq("message_id", messageId)
+    .eq("uid", uid)
+    .eq("emoji", emoji)
+    .maybeSingle();
+  if (data) {
+    const { error } = await supabase
+      .from("watch_reactions")
+      .delete()
+      .eq("id", (data as Record<string, unknown>).id as number);
+    if (error) console.warn("party-react-del:", error.message);
+    return !error;
+  }
+  const { error } = await supabase.from("watch_reactions").insert({
+    message_id: messageId,
+    room_id: roomId,
+    uid,
+    emoji,
+  });
+  if (error) console.warn("party-react-add:", error.message);
+  return !error;
+}
+
+/* دعوت یک فالو به اتاق — برای او اعلان party-invite می‌رود (توست + نوتیف + صفحهٔ اعلان‌ها) */
+export async function inviteToRoom(
+  follow: { id: string },
+  room: PartyRoom,
+  by: { name: string }
+): Promise<boolean> {
+  return insertNotificationRow({
+    userId: follow.id,
+    type: "party-invite",
+    payload: { room_code: room.code, movie_title: room.movieTitle, by_name: by.name },
+  });
+}
+
 /* سابسکرایپشن زندهٔ اتاق: پیام جدید + تغییر اتاق + حضور اعضا (presence)
    نیازمند مهاجرت v6.3؛ اگر Realtime فعال نباشد فقط چیزی زنده نمی‌رسد. */
 export function subscribeParty(
@@ -190,6 +285,7 @@ export function subscribeParty(
     onMessage: (m: PartyMessage) => void;
     onRoom: (r: Partial<PartyRoom>) => void;
     onPresence: (members: PartyMember[]) => void;
+    onReaction: (r: ReactionTuple & { kind: "add" | "remove" }) => void;
   }
 ): () => void {
   const channel = supabase
@@ -215,7 +311,27 @@ export function subscribeParty(
           moviePoster: r.movie_poster as string | null,
           movieYear: r.movie_year as number | null,
           open: r.open as boolean,
+          watchState: r.watch_state === "running" || r.watch_state === "paused" ? (r.watch_state as "running" | "paused") : "idle",
+          watchStartedAt: (r.watch_started_at as string | null) ?? null,
+          watchElapsedSec: Number(r.watch_elapsed_sec ?? 0),
         });
+      }
+    )
+    .on(
+      "postgres_changes",
+      { event: "INSERT", schema: "public", table: "watch_reactions", filter: `room_id=eq.${roomId}` },
+      (payload) => {
+        const r = payload.new as Record<string, unknown>;
+        cb.onReaction({ messageId: Number(r.message_id), emoji: r.emoji as string, uid: r.uid as string, kind: "add" });
+      }
+    )
+    .on(
+      "postgres_changes",
+      { event: "DELETE", schema: "public", table: "watch_reactions", filter: `room_id=eq.${roomId}` },
+      (payload) => {
+        /* با replica identity full ستون‌ها در old می‌آیند */
+        const r = payload.old as Record<string, unknown>;
+        cb.onReaction({ messageId: Number(r.message_id), emoji: r.emoji as string, uid: r.uid as string, kind: "remove" });
       }
     )
     .on("presence", { event: "sync" }, () => {

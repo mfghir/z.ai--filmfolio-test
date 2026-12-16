@@ -83,15 +83,26 @@ export default function AppLayout({
             : "یک عضو";
       const text = typeof p.text === "string" ? p.text.slice(0, 90) : "";
       const isMention = n.type === "mention";
+      /* v6.5 — سه نوع اعلان: کامنت، منشن و دعوت به اتاق تماشا */
+      let title = `💬 کامنت جدید از ${who}`;
+      let sub = text;
+      if (isMention) title = `📣 ${who} تو را منشن کرد`;
+      if (n.type === "party-invite") {
+        title = `🎟 ${who} به اتاق تماشا دعوتت کرد`;
+        sub =
+          typeof p.movie_title === "string"
+            ? `فیلم: ${p.movie_title} — کد اتاق در صفحهٔ اعلان‌ها`
+            : "کد اتاق را از صفحهٔ اعلان‌ها بگیر";
+      }
       setToasts((t) => [
         ...t.slice(-2),
-        { key: n.id, title: isMention ? `📣 ${who} تو را منشن کرد` : `💬 کامنت جدید از ${who}`, sub: text },
+        { key: n.id, title, sub },
       ]);
       /* v6.4 — نوتیف سیستمی مرورگر؛ فقط وقتی تب در پس‌زمینه است تا مزاحم نباشد */
       try {
         if (document.hidden && "Notification" in window && Notification.permission === "granted") {
-          const note = new Notification(isMention ? `${who} تو را منشن کرد` : `کامنت جدید از ${who}`, {
-            body: text || "برای دیدنش به FilmFolio برگرد",
+          const note = new Notification(title, {
+            body: sub || "برای دیدنش به FilmFolio برگرد",
             icon: "/icon.png",
             tag: `ff-${n.id}`,
           });

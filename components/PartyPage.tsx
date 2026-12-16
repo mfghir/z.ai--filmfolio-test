@@ -13,15 +13,19 @@ import {
   createPartyRoom,
   fetchRoomByCode,
   fetchRoomMessages,
+  fetchRoomReactions,
+  inviteToRoom,
   sendPartyMessage,
   subscribeParty,
+  toggleReaction,
   updateRoomMovie,
+  updateWatchState,
   type PartyMember,
   type PartyMessage,
   type PartyRoom,
 } from "@/lib/party";
 import { catalog } from "@/lib/publicData";
-import { logActivity, type AppUser } from "@/lib/storage";
+import { followingOf, loadUsers, logActivity, type AppUser } from "@/lib/storage";
 import type { Item } from "@/lib/types";
 
 /* ============================================================================
@@ -44,6 +48,19 @@ const goCode = (code: string) => {
 const faTime = (iso: string) =>
   new Date(iso).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
 
+/* v6.5 — ایموجی‌های ری‌اکشن چت */
+const EMOJIS = ["👍", "😂", "❤️", "😮"] as const;
+const two = (n: number) => faNum(Math.floor(n / 10)) + faNum(n % 10);
+const mmss = (s: number) => `${faNum(Math.floor(s / 60))}:${two(s % 60)}`;
+const reactionsToMap = (list: { messageId: number; emoji: string; uid: string }[]) => {
+  const map: Record<number, Record<string, string[]>> = {};
+  for (const r of list) {
+    const msgR = (map[r.messageId] ??= {});
+    msgR[r.emoji] = [...(msgR[r.emoji] ?? []), r.uid];
+  }
+  return map;
+};
+
 export default function PartyPage({ me }: { me: AppUser }) {
   const [room, setRoom] = useState<PartyRoom | null | "notfound">(null); // null = لندینگ
   const [msgs, setMsgs] = useState<PartyMessage[]>([]);
@@ -59,9 +76,22 @@ export default function PartyPage({ me }: { me: AppUser }) {
   const [joinCode, setJoinCode] = useState("");
   const [copied, setCopied] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
+  /* v6.5 — تایمر همگام (تیک نیم‌ثانیه‌ای)، ری‌اکشن‌ها و دعوت فالوها */
+  const [nowTs, setNowTs] = useState(() => Date.now());
+  const [reacts, setReacts] = useState<Record<number, Record<string, string[]>>>({});
+  const [invOpen, setInvOpen] = useState(false);
+  const [invited, setInvited] = useState<Set<string>>(new Set());
   const chatRef = useRef<HTMLDivElement | null>(null);
 
   const memberNames = useMemo(() => [me.name, ...members.map((m) => m.name)], [me.name, members]);
+  /* v6.5 — فالوهای من برای دعوت به اتاق */
+  const myFollows = useMemo(
+    () =>
+      followingOf(me.id)
+        .map((id) => loadUsers().find((u) => u.id === id))
+        .filter((u): u is NonNullable<typeof u> => !!u),
+    [me.id]
+  );
 
   /* ورود مستقیم با کد در URL — #/party?c=… */
   useEffect(() => {
@@ -76,11 +106,20 @@ export default function PartyPage({ me }: { me: AppUser }) {
     })();
   }, []);
 
+  /* v6.5 — تیک نیم‌ثانیه‌ای برای تایمر همگام */
+  useEffect(() => {
+    const t = window.setInterval(() => setNowTs(Date.now()), 500);
+    return () => window.clearInterval(t);
+  }, []);
+
   /* سابسکرایپشن زندهٔ اتاق جاری */
   useEffect(() => {
     if (!room || room === "notfound") return;
     setMembers([{ uid: me.id, name: me.name }]);
-    void (async () => setMsgs(await fetchRoomMessages(room.id)))();
+    void (async () => {
+      setMsgs(await fetchRoomMessages(room.id));
+      setReacts(reactionsToMap(await fetchRoomReactions(room.id)));
+    })();
     const unsub = subscribeParty(room.id, { uid: me.id, name: me.name }, {
       onMessage: (m) =>
         setMsgs((prev) => {
@@ -99,6 +138,17 @@ export default function PartyPage({ me }: { me: AppUser }) {
         const all = [{ uid: me.id, name: me.name }, ...list.filter((m) => m.uid !== me.id)];
         setMembers(all);
       },
+      /* v6.5 — ری‌اکشن‌های زنده روی پیام‌ها */
+      onReaction: ({ messageId, emoji, uid, kind }) =>
+        setReacts((prev) => {
+          const msgR = { ...(prev[messageId] ?? {}) };
+          const list = new Set(msgR[emoji] ?? []);
+          if (kind === "add") list.add(uid);
+          else list.delete(uid);
+          if (list.size) msgR[emoji] = [...list];
+          else delete msgR[emoji];
+          return { ...prev, [messageId]: msgR };
+        }),
     });
     return unsub;
   }, [room === "notfound" ? "x" : room?.id, me.id, me.name]);
@@ -202,6 +252,82 @@ export default function PartyPage({ me }: { me: AppUser }) {
     } catch {
       setCopied(false);
     }
+  };
+
+  /* ---------- v6.5 — تایمر همگام تماشا: شمارش ۳-۲-۱ + مکث/پایان (میزبان) ---------- */
+  const watchElapsed = (() => {
+    if (!room || room === "notfound") return 0;
+    if (room.watchState === "running" && room.watchStartedAt)
+      return room.watchElapsedSec + Math.max(0, Math.floor((nowTs - Date.parse(room.watchStartedAt)) / 1000));
+    if (room.watchState === "paused") return room.watchElapsedSec;
+    return 0;
+  })();
+  const countdown =
+    room && room !== "notfound" && room.watchState === "running"
+      ? watchElapsed < 3
+        ? faNum(Math.ceil(3 - watchElapsed))
+        : watchElapsed < 4
+          ? "ببین! 🎬"
+          : null
+      : null;
+
+  const watchCtrl = async (action: "start" | "pause" | "resume" | "stop") => {
+    if (!room || room === "notfound") return;
+    setBusy(true);
+    const nowIso = new Date().toISOString();
+    let ok = false;
+    let nextState: "idle" | "running" | "paused" = "idle";
+    let nextStarted: string | null = null;
+    let nextElapsed = room.watchElapsedSec;
+    if (action === "start") {
+      ok = await updateWatchState(room.id, "running", { startedAt: nowIso, elapsedSec: 0 });
+      nextState = "running";
+      nextStarted = nowIso;
+      nextElapsed = 0;
+    } else if (action === "resume") {
+      ok = await updateWatchState(room.id, "running", { startedAt: nowIso, elapsedSec: room.watchElapsedSec });
+      nextState = "running";
+      nextStarted = nowIso;
+    } else if (action === "pause") {
+      ok = await updateWatchState(room.id, "paused", { startedAt: null, elapsedSec: watchElapsed });
+      nextState = "paused";
+      nextStarted = null;
+      nextElapsed = watchElapsed;
+    } else {
+      ok = await updateWatchState(room.id, "idle", { startedAt: null, elapsedSec: 0 });
+      nextStarted = null;
+      nextElapsed = 0;
+    }
+    setBusy(false);
+    if (ok) {
+      setRoom({ ...room, watchState: nextState, watchStartedAt: nextStarted, watchElapsedSec: nextElapsed });
+      logActivity(action === "start" || action === "resume" ? "party-watch-start" : "party-watch-stop", me.id, me.name, room.code);
+    } else setErr("تغییر تایمر ممکن نشد — فقط میزبان اجازه دارد");
+  };
+
+  /* ---------- v6.5 — دعوت فالوها و ری‌اکشن پیام‌ها ---------- */
+  const invite = (u: { id: string; name: string }) => {
+    if (!room || room === "notfound") return;
+    void inviteToRoom({ id: u.id }, room, { name: me.name });
+    setInvited((s) => new Set(s).add(u.id));
+    logActivity("party-invite", me.id, me.name, `${u.name} · ${room.code}`);
+  };
+
+  const react = async (m: PartyMessage, emoji: string) => {
+    if (!room || room === "notfound") return;
+    const has = (reacts[m.id]?.[emoji] ?? []).includes(me.id);
+    /* خوش‌بینانه — تایید سرور بعداً با رویداد Realtime همگام می‌شود */
+    setReacts((prev) => {
+      const msgR = { ...(prev[m.id] ?? {}) };
+      const list = new Set(msgR[emoji] ?? []);
+      if (has) list.delete(me.id);
+      else list.add(me.id);
+      if (list.size) msgR[emoji] = [...list];
+      else delete msgR[emoji];
+      return { ...prev, [m.id]: msgR };
+    });
+    const ok = await toggleReaction(room.id, m.id, emoji, me.id);
+    if (!ok) setErr("ثبت ری‌اکشن ممکن نشد");
   };
 
   const isHost = !!room && room !== "notfound" && room.host === me.id;
@@ -325,13 +451,22 @@ export default function PartyPage({ me }: { me: AppUser }) {
               </span>
             )}
           </h1>
-          <button
-            onClick={() => void copyInvite()}
-            className="rounded-xl border border-line bg-card px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent hover:text-ink"
-            title="کپی لینک دعوت"
-          >
-            <b dir="ltr">{room.code}</b> · 📋 {copied ? "کپی شد ✔" : "کپی لینک دعوت"}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setInvOpen(true)}
+              className="rounded-xl border border-line bg-card px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent hover:text-ink"
+              title="دعوت فالوها با اعلان"
+            >
+              🎟 دعوت فالوها
+            </button>
+            <button
+              onClick={() => void copyInvite()}
+              className="rounded-xl border border-line bg-card px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent hover:text-ink"
+              title="کپی لینک دعوت"
+            >
+              <b dir="ltr">{room.code}</b> · 📋 {copied ? "کپی شد ✔" : "کپی لینک دعوت"}
+            </button>
+          </div>
         </div>
         <p className="mt-1.5 text-[12.5px] leading-6 text-mute">
           میزبان: <b className="text-ink" dir="auto">{room.hostName || "عضو"}</b>
@@ -367,6 +502,45 @@ export default function PartyPage({ me }: { me: AppUser }) {
               )}
             </div>
           </div>
+        </div>
+
+        {/* v6.5 — تایمر همگام تماشا */}
+        <div className={`mt-3 rounded-2xl border px-4 py-3.5 ${room.watchState === "running" ? "border-accent/50 bg-accent/5" : "border-line bg-card"}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-[11px] font-bold text-faint">تایمر همگام تماشا</div>
+              <b className="text-[22px] leading-8" dir="ltr">
+                {room.watchState === "idle" && watchElapsed === 0 ? "--:--" : mmss(watchElapsed)}
+              </b>
+              {room.watchState === "paused" && <span className="ms-2 text-[11.5px] font-bold text-warn">⏸ مکث</span>}
+            </div>
+            {isHost && room.open && (
+              <div className="flex gap-2">
+                {room.watchState === "running" ? (
+                  <>
+                    <Button variant="secondary" onClick={() => void watchCtrl("pause")} disabled={busy}>
+                      ⏸ مکث
+                    </Button>
+                    <Button variant="outline" onClick={() => void watchCtrl("stop")} disabled={busy}>
+                      ⏹ پایان
+                    </Button>
+                  </>
+                ) : (
+                  <Button onClick={() => void watchCtrl(room.watchState === "paused" ? "resume" : "start")} disabled={busy}>
+                    {room.watchState === "paused" ? "▶ ادامه" : "▶ شروع (۳-۲-۱)"}
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+          {countdown && (
+            <div className="mt-2 rounded-xl bg-accent/10 py-3 text-center text-[clamp(1.6rem,6vw,2.4rem)] font-extrabold text-accent">
+              {countdown}
+            </div>
+          )}
+          {!isHost && room.watchState === "running" && !countdown && (
+            <p className="mt-1.5 text-[11.5px] text-faint">همه با هم می‌بینند — پخش را با میزبان هماهنگ کن 🍿</p>
+          )}
         </div>
 
         {/* حضور اعضا */}
@@ -407,6 +581,32 @@ export default function PartyPage({ me }: { me: AppUser }) {
                   <p className="mt-0.5 whitespace-pre-wrap text-[12.5px] leading-6 text-ink" dir="auto">
                     {renderWithMentions(m.text, memberNames)}
                   </p>
+                  {/* v6.5 — ری‌اکشن سریع */}
+                  {m.id > 0 && (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                      {EMOJIS.map((e) => {
+                        const list = reacts[m.id]?.[e] ?? [];
+                        const mine = list.includes(me.id);
+                        return (
+                          <button
+                            key={e}
+                            onClick={() => void react(m, e)}
+                            title={mine ? "برداشتن ری‌اکشن" : "ری‌اکشن"}
+                            className={`rounded-full px-1.5 py-0.5 text-[11px] transition ${
+                              mine
+                                ? "bg-accent/20 font-bold text-ink"
+                                : list.length
+                                  ? "text-mute hover:bg-card"
+                                  : "text-faint opacity-70 hover:opacity-100"
+                            }`}
+                          >
+                            {e}
+                            {list.length > 0 && <b className="ms-0.5">{faNum(list.length)}</b>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               </div>
             ))
@@ -472,6 +672,40 @@ export default function PartyPage({ me }: { me: AppUser }) {
                 </button>
               ))}
             </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* v6.5 — دعوت فالوها به اتاق */}
+      {invOpen && (
+        <Dialog open onOpenChange={(o) => { if (!o) setInvOpen(false); }}>
+          <DialogContent className="w-[min(94vw,440px)]">
+            <div className="flex items-center justify-between gap-3">
+              <DialogTitle>دعوت فالوها به اتاق</DialogTitle>
+              <DialogCloseX onClose={() => setInvOpen(false)} />
+            </div>
+            {myFollows.length === 0 ? (
+              <p className="py-6 text-center text-[13px] leading-7 text-mute">
+                هنوز کسی را فالو نکردی — از پروفایل اعضا فالو کن تا بتوانی دعوت‌شان کنی.
+              </p>
+            ) : (
+              <div className="thin-scroll mt-3 flex max-h-[50vh] flex-col gap-1.5 overflow-y-auto">
+                {myFollows.map((u) => (
+                  <div key={u.id} className="flex items-center gap-2.5 rounded-xl border border-line bg-card px-3 py-2">
+                    <Avatar uid={u.id} name={u.name} size={30} />
+                    <b className="min-w-0 flex-1 truncate text-[13px]" dir="auto">{u.name}</b>
+                    {invited.has(u.id) ? (
+                      <span className="text-[11.5px] font-bold text-success">دعوت شد ✔</span>
+                    ) : (
+                      <Button variant="secondary" onClick={() => invite(u)}>دعوت</Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            <p className="mt-3 text-[11.5px] leading-6 text-faint">
+              دعوت‌ها به‌صورت اعلان می‌روند؛ پیوستن با کد <b dir="ltr">{room.code}</b> است.
+            </p>
           </DialogContent>
         </Dialog>
       )}

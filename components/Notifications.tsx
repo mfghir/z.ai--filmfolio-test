@@ -128,8 +128,15 @@ export default function Notifications({ me }: { me: AppUser }) {
           </div>
           <div className="mt-2 flex flex-col gap-1.5">
             {dbRows.slice(0, 12).map((r) => {
-              const p = (r.payload ?? {}) as { voter_name?: string; by_name?: string; movie_id?: string; text?: string };
-              /* v6.4 — دو نوع اعلان: منشن و کامنت جدید */
+              const p = (r.payload ?? {}) as {
+                voter_name?: string;
+                by_name?: string;
+                movie_id?: string;
+                text?: string;
+                room_code?: string;
+                movie_title?: string;
+              };
+              /* v6.4/6.5 — سه نوع اعلان: منشن، دعوت به اتاق تماشا و کامنت جدید */
               const body =
                 r.type === "mention" ? (
                   <>
@@ -138,6 +145,23 @@ export default function Notifications({ me }: { me: AppUser }) {
                       <span className="block text-faint" dir="auto">
                         «{renderWithMentions(p.text, memberNames)}»
                       </span>
+                    )}
+                  </>
+                ) : r.type === "party-invite" ? (
+                  <>
+                    <b dir="auto">{p.by_name ?? "یک عضو"}</b> تو را به تماشای «<b>{p.movie_title ?? "یک فیلم"}</b>» دعوت کرد 🎟
+                    {p.room_code && (
+                      <>
+                        <span className="ms-1 text-faint" dir="ltr">({p.room_code})</span>
+                        <button
+                          onClick={() => {
+                            window.location.hash = `#/party?c=${encodeURIComponent(p.room_code as string)}`;
+                          }}
+                          className="ms-2 rounded-lg bg-accent px-2.5 py-1 text-[11.5px] font-bold text-accent-ink transition hover:brightness-110"
+                        >
+                          پیوستن به اتاق
+                        </button>
+                      </>
                     )}
                   </>
                 ) : (

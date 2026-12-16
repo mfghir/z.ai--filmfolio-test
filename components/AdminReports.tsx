@@ -73,6 +73,31 @@ export default function AdminReports({ me }: { me: AppUser }) {
     return (rows ?? []).filter((r) => Date.parse(r.createdAt) >= weekAgo).length;
   }, [rows]);
 
+  /* v6.4 — نرخ رسیدگی (رسیدگی‌شده از کلِ تعیین‌تکلیف‌شده‌ها) */
+  const resolutionRate = useMemo(() => {
+    const decided = counts.resolved + counts.dismissed;
+    if (!decided) return "—";
+    return `${faNum(Math.round((counts.resolved / decided) * 100))}٪`;
+  }, [counts]);
+
+  /* v6.4 — میانگین فاصلهٔ ثبت گزارش تا رسیدگی */
+  const avgResolveTime = useMemo(() => {
+    const times = (rows ?? [])
+      .filter((r) => r.status === "resolved" && r.resolvedAt)
+      .map((r) => Date.parse(r.resolvedAt as string) - Date.parse(r.createdAt));
+    if (!times.length) return "—";
+    const h = (times.reduce((a, b) => a + b, 0) / times.length) / 36e5;
+    return h < 24 ? `${faNum(Math.round(h * 10) / 10)} ساعت` : `${faNum(Math.round(h / 24))} روز`;
+  }, [rows]);
+
+  /* v6.4 — پرتکرارترین نوع تخلف گزارش‌شده */
+  const topViolation = useMemo(() => {
+    const c: Record<string, number> = {};
+    for (const r of rows ?? []) c[r.targetType] = (c[r.targetType] ?? 0) + 1;
+    const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+    return top ? `${TYPE_FA[top[0]] ?? top[0]} · ${faNum(top[1])}` : "—";
+  }, [rows]);
+
   const tabCls = (on: boolean) =>
     `rounded-xl px-3.5 py-2 text-[12.5px] font-bold transition ${
       on ? "bg-accent text-accent-ink" : "border border-line bg-panel text-mute hover:text-ink"
@@ -106,6 +131,15 @@ export default function AdminReports({ me }: { me: AppUser }) {
           />
           <StatBox icon="✓" label="رسیدگی‌شده" value={faNum(counts.resolved)} />
           <StatBox icon="🗓" label="گزارش این هفته" value={faNum(weekCount)} />
+        </div>
+      )}
+
+      {/* v6.4 — آمار پیشرفتهٔ رسیدگی */}
+      {rows !== null && rows.length > 0 && (
+        <div className="mt-2 grid grid-cols-2 gap-2 min-[560px]:grid-cols-3">
+          <StatBox icon="📈" label="نرخ رسیدگی" value={resolutionRate} />
+          <StatBox icon="⏱" label="میانگین زمان رسیدگی" value={avgResolveTime} />
+          <StatBox icon="🎯" label="بیشترین نوع تخلف" value={topViolation} />
         </div>
       )}
 

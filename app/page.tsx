@@ -14,6 +14,7 @@ import Landing from "@/components/Landing";
 import ListsManager from "@/components/ListsManager";
 import NewComments from "@/components/NewComments";
 import Notifications from "@/components/Notifications";
+import PartyPage from "@/components/PartyPage";
 import Settings from "@/components/Settings";
 import UserDash from "@/components/UserDash";
 import UsersPage from "@/components/UsersPage";
@@ -35,6 +36,7 @@ type View =
   | { kind: "follows" }
   | { kind: "notifications" } // اعلان‌های بازخورد فیلم‌های من
   | { kind: "comments" } // کامنت‌های جدید بینندگان
+  | { kind: "party" } // اتاق تماشای گروهی (v6.4)
   | { kind: "password" }
   | { kind: "settings" }
   /* صفحات ادمین */
@@ -43,7 +45,7 @@ type View =
   | { kind: "site-reports" } // صف گزارش‌های تخلف (v6.0)
   | { kind: "site-activity" };
 
-const APP_KINDS = ["dash", "my-list", "lists", "follows", "notifications", "comments", "password", "settings"];
+const APP_KINDS = ["dash", "my-list", "lists", "party", "follows", "notifications", "comments", "password", "settings"];
 const ADMIN_KINDS = ["site", "site-users", "site-reports", "site-activity"];
 /* v6.2 — بخش‌های مدیریتی که «ناظر محتوا» (moderator) هم به آن‌ها دسترسی دارد */
 const MOD_KINDS = ["site-reports"];
@@ -60,6 +62,7 @@ const parseHash = (): View => {
   if (h.startsWith("#/admin-login")) return { kind: "admin-login" };
   if (h.startsWith("#/admin")) return { kind: "site" }; // مسیر قدیمی پنل → نمای کلی سایت
   if (h.startsWith("#/auth")) return { kind: "auth" };
+  if (h.startsWith("#/party")) return { kind: "party" }; // اتاق تماشا — با کد: #/party?c=ABC123 (v6.4)
   for (const k of [...APP_KINDS, ...ADMIN_KINDS]) {
     if (h === `#/${k}`) return { kind: k } as View;
   }
@@ -367,6 +370,7 @@ function UserShell({
       {kind === "follows" && <Follows me={me} onOpenProfile={openProfile} />}
       {kind === "notifications" && <Notifications me={me} />}
       {kind === "comments" && <NewComments me={me} />}
+      {kind === "party" && <PartyPage me={me} />}
       {kind === "password" && <ChangePass me={me} />}
       {kind === "settings" && (
         <Settings
@@ -422,6 +426,7 @@ function AdminShell({
       {kind === "follows" && <Follows me={me} onOpenProfile={openProfile} />}
       {kind === "notifications" && <Notifications me={me} />}
       {kind === "comments" && <NewComments me={me} />}
+      {kind === "party" && <PartyPage me={me} />}
       {kind === "password" && <ChangePass me={me} />}
       {kind === "settings" && (
         <Settings

@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Avatar from "./Avatar";
 import { faNum } from "@/lib/constants";
 import { fetchMyNotifications, markNotificationRead, type NotificationRow } from "@/lib/notifications";
-import { deriveItems, loadStore, markInboxSeen, ownerInbox, inboxSeenTs, type AppUser } from "@/lib/storage";
+import { renderWithMentions } from "@/lib/mentions";
+import { deriveItems, loadStore, loadUsers, markInboxSeen, ownerInbox, inboxSeenTs, type AppUser } from "@/lib/storage";
 import type { Item } from "@/lib/types";
 
 /* دسته‌های اعلان — فیلتر بر اساس نوع رخداد */
@@ -31,6 +32,8 @@ export default function Notifications({ me }: { me: AppUser }) {
   );
   const titleOf = (id: string) => items.find((it) => it.id === id)?.t ?? "عنوان حذف‌شده";
   const unread = inbox.filter((f) => f.ts > seen).length;
+  /* v6.4 — نام اعضا برای هایلایت منشن‌ها */
+  const memberNames = useMemo(() => loadUsers().map((u) => u.name), []);
 
   /* اعلان‌های جدول notifications (v6.1) — کامنت‌های ثبت‌شده از v6.0 به بعد؛
      صندوق پایین همان تاریخچهٔ کامل با دکمه‌های مدیریت است */
@@ -125,7 +128,24 @@ export default function Notifications({ me }: { me: AppUser }) {
           </div>
           <div className="mt-2 flex flex-col gap-1.5">
             {dbRows.slice(0, 12).map((r) => {
-              const p = (r.payload ?? {}) as { voter_name?: string; movie_id?: string; text?: string };
+              const p = (r.payload ?? {}) as { voter_name?: string; by_name?: string; movie_id?: string; text?: string };
+              /* v6.4 — دو نوع اعلان: منشن و کامنت جدید */
+              const body =
+                r.type === "mention" ? (
+                  <>
+                    <b dir="auto">{p.by_name ?? "یک عضو"}</b> در کامنتش تو را منشن کرد 📣
+                    {p.text && (
+                      <span className="block text-faint" dir="auto">
+                        «{renderWithMentions(p.text, memberNames)}»
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <b dir="auto">{p.voter_name ?? "یک عضو"}</b> روی «<b>{titleOf(p.movie_id ?? "")}</b>» کامنت گذاشت 💬
+                    {p.text && <span className="text-faint" dir="auto"> — «{p.text}»</span>}
+                  </>
+                );
               return (
                 <div
                   key={r.id}
@@ -133,8 +153,7 @@ export default function Notifications({ me }: { me: AppUser }) {
                     r.read ? "border-line bg-card text-mute" : "border-accent/50 bg-accent/5 text-ink"
                   }`}
                 >
-                  <b dir="auto">{p.voter_name ?? "یک عضو"}</b> روی «<b>{titleOf(p.movie_id ?? "")}</b>» کامنت گذاشت 💬
-                  {p.text && <span className="text-faint" dir="auto"> — «{p.text}»</span>}
+                  {body}
                   {!r.read && (
                     <button
                       onClick={() => void markDb(r.id)}
@@ -204,7 +223,7 @@ export default function Notifications({ me }: { me: AppUser }) {
                 </p>
                 {f.comment && (
                   <p className="mt-1 whitespace-pre-wrap rounded-xl border border-line bg-card px-3 py-2 text-[13px] leading-6 text-mute" dir="auto">
-                    {f.comment}
+                    {renderWithMentions(f.comment, memberNames)}
                   </p>
                 )}
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">

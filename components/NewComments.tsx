@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Avatar from "./Avatar";
 import ConfirmModal from "./ConfirmModal";
 import { faNum } from "@/lib/constants";
+import { renderWithMentions } from "@/lib/mentions";
 import {
   approveComment,
   commentsReceived,
@@ -47,6 +48,8 @@ export default function NewComments({ me }: { me: AppUser }) {
     return it?.t ?? "عنوان حذف‌شده";
   };
   const ownerNameOf = (uid: string) => loadUsers().find((u) => u.id === uid)?.name ?? "کاربر";
+  /* v6.4 — نام اعضا برای هایلایت منشن‌ها */
+  const memberNames = useMemo(() => loadUsers().map((u) => u.name), []);
 
   const doApprove = (f: FeedbackEntry) => {
     approveComment(f.movieUid, f.movieId, f.voter);
@@ -135,7 +138,7 @@ export default function NewComments({ me }: { me: AppUser }) {
                   </div>
                 </div>
                 <p className="mt-2 whitespace-pre-wrap rounded-xl border border-line bg-card px-3.5 py-2.5 text-[13.5px] leading-7 text-ink/90" dir="auto">
-                  {f.comment}
+                  {renderWithMentions(f.comment ?? "", memberNames)}
                 </p>
                 <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -193,7 +196,7 @@ export default function NewComments({ me }: { me: AppUser }) {
                 </div>
               </div>
               <p className="mt-2 whitespace-pre-wrap rounded-xl border border-line bg-card px-3.5 py-2.5 text-[13.5px] leading-7 text-ink/90" dir="auto">
-                {f.comment}
+                {renderWithMentions(f.comment ?? "", memberNames)}
               </p>
               <div className="mt-2.5 flex items-center gap-2">
                 <span className="text-[11.5px] text-faint">

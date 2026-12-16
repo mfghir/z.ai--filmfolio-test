@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Avatar from "./Avatar";
 import { Dialog, DialogCloseX, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/form";
 import { faNum } from "@/lib/constants";
+import { findMentionFragment, renderWithMentions } from "@/lib/mentions";
+import { insertNotificationRow } from "@/lib/notifications";
 import {
   loadFeedback,
+  loadUsers,
   logActivity,
   movieVotes,
   setFeedback,
@@ -36,6 +39,8 @@ export default function FeedbackModal({
   const [tick, setTick] = useState(0);
   const [reportOpen, setReportOpen] = useState(false); // پیکر دلیل گزارش (v6.0)
   const [reported, setReported] = useState(false);
+  /* v6.4 — نام اعضا برای منشن و هایلایت کامنت‌ها */
+  const memberNames = useMemo(() => loadUsers().map((u) => u.name), []);
 
   useEffect(() => {
     if (!saved) return;
@@ -55,9 +60,44 @@ export default function FeedbackModal({
   );
 
   const submit = () => {
-    setFeedback(ownerUid, item.id, viewer.id, viewer.name, vote === 0 ? null : vote, text.trim() || null);
+    const finalText = text.trim() || null;
+    setFeedback(ownerUid, item.id, viewer.id, viewer.name, vote === 0 ? null : vote, finalText);
+    /* v6.4 — اعلان منشن برای اعضایی که با @نام خطاب شده‌اند (حتی پیش از تأیید کامنت) */
+    if (finalText) {
+      for (const u of loadUsers()) {
+        if (u.id !== viewer.id && finalText.includes("@" + u.name)) {
+          void insertNotificationRow({
+            userId: u.id,
+            type: "mention",
+            payload: {
+              movie_id: item.id,
+              movie_uid: ownerUid,
+              by_name: viewer.name,
+              text: finalText.slice(0, 120),
+            },
+          });
+        }
+      }
+    }
     setSaved(true);
     setTick((t) => t + 1);
+  };
+
+  /* v6.4 — منشن: اگر متن با @قطعه تمام شود، اعضای هم‌نام پیشنهاد می‌شوند */
+  const mentionFrag = findMentionFragment(text);
+  const mentionCandidates =
+    mentionFrag === null
+      ? []
+      : loadUsers()
+          .filter((u) => u.id !== viewer.id)
+          .filter((u) => !mentionFrag || u.name.includes(mentionFrag))
+          .slice(0, 6);
+  const pickMention = (name: string) => {
+    setText(
+      mentionFrag !== null
+        ? text.slice(0, text.length - mentionFrag.length - 1) + "@" + name + " "
+        : text
+    );
   };
 
   /* ثبت گزارش تخلف — فقط روی فیلم دیگران؛ در صف «گزارش‌ها»ی پنل ادمین می‌نشیند (v6.0) */
@@ -112,7 +152,7 @@ export default function FeedbackModal({
 
         {/* پرسش و پاسخ */}
         <label className="mt-4 block text-[12.5px] text-mute">
-          چرا این رأی را دادی؟ <small>(پرسش ما از تو — پاسخ اختیاری است)</small>
+          چرا این رأی را دادی؟ <small>(پاسخ اختیاری است — با <b dir="ltr">@</b> می‌توانی عضوی را خطاب کنی)</small>
           <Textarea
             dir="auto"
             rows={3}
@@ -123,6 +163,24 @@ export default function FeedbackModal({
             className="mt-1.5"
           />
         </label>
+
+        {/* v6.4 — پیشنهاد منشن @نام */}
+        {mentionCandidates.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {mentionCandidates.map((u) => (
+              <button
+                key={u.id}
+                type="button"
+                onClick={() => pickMention(u.name)}
+                className="flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1 text-[11.5px] text-mute transition hover:border-accent hover:text-ink"
+              >
+                <Avatar uid={u.id} name={u.name} size={16} />
+                {u.name}
+              </button>
+            ))}
+            <span className="text-[10.5px] text-faint">نام را بزن تا به متن اضافه شود</span>
+          </div>
+        )}
 
         {saved ? (
           <div className="mt-4 rounded-xl border border-[#34d39955] bg-[#34d39914] px-4 py-3 text-center text-[13px] font-bold text-success">
@@ -187,7 +245,7 @@ export default function FeedbackModal({
                     </div>
                     {f.comment && (
                       <p className="mt-0.5 whitespace-pre-wrap text-[12.5px] leading-6 text-mute" dir="auto">
-                        {f.comment}
+                        {renderWithMentions(f.comment, memberNames)}
                       </p>
                     )}
                   </div>

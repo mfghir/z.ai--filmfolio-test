@@ -20,7 +20,8 @@ import {
   typeColor,
   typeFa,
 } from "@/lib/constants";
-import { movieComments, movieVotes, type AppUser } from "@/lib/storage";
+import { movieComments, movieVotes, loadUsers, type AppUser } from "@/lib/storage";
+import { renderWithMentions } from "@/lib/mentions";
 import { wikiSummary, type WikiSummary } from "@/lib/wiki";
 
 /* مودال جزئیات عنوان بر پایهٔ Dialog شادcn — مثل صفحهٔ جزئیات سایت‌های دانلود.
@@ -272,7 +273,7 @@ export default function DetailDialog({
                           )}
                         </div>
                         <p className="mt-0.5 whitespace-pre-wrap text-[12.5px] leading-6 text-mute" dir="auto">
-                          {c.comment}
+                          {renderWithMentions(c.comment ?? "", loadUsers().map((u) => u.name))}
                         </p>
                       </div>
                     </div>

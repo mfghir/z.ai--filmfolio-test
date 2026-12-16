@@ -1,0 +1,491 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Avatar from "./Avatar";
+import ConfirmModal from "./ConfirmModal";
+import { Dialog, DialogCloseX, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/form";
+import { faNum } from "@/lib/constants";
+import { renderWithMentions } from "@/lib/mentions";
+import {
+  closePartyRoom,
+  createPartyRoom,
+  fetchRoomByCode,
+  fetchRoomMessages,
+  sendPartyMessage,
+  subscribeParty,
+  updateRoomMovie,
+  type PartyMember,
+  type PartyMessage,
+  type PartyRoom,
+} from "@/lib/party";
+import { catalog } from "@/lib/publicData";
+import { logActivity, type AppUser } from "@/lib/storage";
+import type { Item } from "@/lib/types";
+
+/* ============================================================================
+   تماشای گروهی (v6.4 — §فاز ۵)
+   اتاق با کد ۶ حرفی: صاحب اتاق فیلم جاری را تعیین/تعویض می‌کند، بقیه با کد
+   می‌پیوندند؛ حضور اعضا و چت اتاق با Supabase Realtime زنده است.
+   مسیر: #/party — با کد: #/party?c=ABC123
+   ============================================================================ */
+
+const readCode = (): string => {
+  const h = window.location.hash;
+  const i = h.indexOf("c=");
+  return i >= 0 ? decodeURIComponent(h.slice(i + 2)).trim().toUpperCase() : "";
+};
+
+const goCode = (code: string) => {
+  window.location.hash = `#/party?c=${encodeURIComponent(code)}`;
+};
+
+const faTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+
+export default function PartyPage({ me }: { me: AppUser }) {
+  const [room, setRoom] = useState<PartyRoom | null | "notfound">(null); // null = لندینگ
+  const [msgs, setMsgs] = useState<PartyMessage[]>([]);
+  const [members, setMembers] = useState<PartyMember[]>([]);
+  const [chatText, setChatText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+
+  /* لندینگ: ساخت اتاق — پیکر فیلم */
+  const [pickOpen, setPickOpen] = useState(false);
+  const [pickQ, setPickQ] = useState("");
+  /* لندینگ: پیوستن با کد */
+  const [joinCode, setJoinCode] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const chatRef = useRef<HTMLDivElement | null>(null);
+
+  const memberNames = useMemo(() => [me.name, ...members.map((m) => m.name)], [me.name, members]);
+
+  /* ورود مستقیم با کد در URL — #/party?c=… */
+  useEffect(() => {
+    const code = readCode();
+    if (!code) return;
+    void (async () => {
+      setBusy(true);
+      const r = await fetchRoomByCode(code);
+      setBusy(false);
+      if (r) setRoom(r);
+      else setRoom("notfound");
+    })();
+  }, []);
+
+  /* سابسکرایپشن زندهٔ اتاق جاری */
+  useEffect(() => {
+    if (!room || room === "notfound") return;
+    setMembers([{ uid: me.id, name: me.name }]);
+    void (async () => setMsgs(await fetchRoomMessages(room.id)))();
+    const unsub = subscribeParty(room.id, { uid: me.id, name: me.name }, {
+      onMessage: (m) =>
+        setMsgs((prev) => {
+          /* پیام محلی موقت (id منفی) را با نسخهٔ واقعی جایگزین کن */
+          const ti = prev.findIndex((x) => x.id < 0 && x.uid === m.uid && x.text === m.text);
+          if (ti >= 0) {
+            const copy = [...prev];
+            copy[ti] = m;
+            return copy;
+          }
+          if (prev.some((x) => x.id === m.id)) return prev;
+          return [...prev, m];
+        }),
+      onRoom: (patch) => setRoom((r) => (r && r !== "notfound" ? { ...r, ...patch } : r)),
+      onPresence: (list) => {
+        const all = [{ uid: me.id, name: me.name }, ...list.filter((m) => m.uid !== me.id)];
+        setMembers(all);
+      },
+    });
+    return unsub;
+  }, [room === "notfound" ? "x" : room?.id, me.id, me.name]);
+
+  /* اسکرول خودکار چت */
+  useEffect(() => {
+    const el = chatRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [msgs.length]);
+
+  const pickResults = useMemo(() => {
+    const q = pickQ.trim().toLowerCase();
+    return catalog()
+      .filter((it) => !q || it.t.toLowerCase().includes(q))
+      .slice(0, 18);
+  }, [pickQ]);
+
+  const createWith = async (it: Item) => {
+    setBusy(true);
+    const r = await createPartyRoom({ uid: me.id, name: me.name }, {
+      id: it.id,
+      title: it.t,
+      poster: it.poster ?? null,
+      year: it.year ?? null,
+    });
+    setBusy(false);
+    if (!r) {
+      setErr("ساخت اتاق ممکن نشد — مهاجرت v6.3 در Supabase اجرا شده است؟");
+      return;
+    }
+    logActivity("party-create", me.id, me.name, `${it.t} · ${r.code}`);
+    setRoom(r);
+    goCode(r.code);
+  };
+
+  const join = async () => {
+    if (joinCode.trim().length < 4) {
+      setErr("کد دعوت ۶ حرفی است");
+      return;
+    }
+    setBusy(true);
+    const r = await fetchRoomByCode(joinCode);
+    setBusy(false);
+    if (!r) {
+      setErr("اتاقی با این کد پیدا نشد");
+      return;
+    }
+    setErr("");
+    setRoom(r);
+    goCode(r.code);
+  };
+
+  const send = async () => {
+    if (!room || room === "notfound" || !room.open) return;
+    const text = chatText.trim();
+    if (!text) return;
+    setChatText("");
+    const ok = await sendPartyMessage(room.id, { uid: me.id, name: me.name }, text);
+    if (ok) {
+      /* نسخهٔ محلی تا Realtime برگردد (اگر Realtime فعال باشد جایگزین می‌شود) */
+      setMsgs((prev) => [...prev, { id: -Date.now(), uid: me.id, name: me.name, text, createdAt: new Date().toISOString() }]);
+    } else setErr("پیام ثبت نشد");
+  };
+
+  const switchMovie = async (it: Item) => {
+    if (!room || room === "notfound") return;
+    setBusy(true);
+    const ok = await updateRoomMovie(room.id, {
+      id: it.id,
+      title: it.t,
+      poster: it.poster ?? null,
+      year: it.year ?? null,
+    });
+    setBusy(false);
+    if (ok) {
+      logActivity("party-movie", me.id, me.name, `${it.t} · ${room.code}`);
+      setPickOpen(false);
+      setRoom({ ...room, movieId: it.id, movieTitle: it.t, moviePoster: it.poster ?? null, movieYear: it.year ?? null });
+    } else setErr("تعویض فیلم ممکن نشد — فقط صاحب اتاق اجازه دارد");
+  };
+
+  const doClose = async () => {
+    if (!room || room === "notfound") return;
+    setBusy(true);
+    const ok = await closePartyRoom(room.id);
+    setBusy(false);
+    setConfirmClose(false);
+    if (ok) {
+      logActivity("party-close", me.id, me.name, room.code);
+      setRoom({ ...room, open: false });
+    } else setErr("بستن اتاق ممکن نشد");
+  };
+
+  const copyInvite = async () => {
+    if (!room || room === "notfound") return;
+    const link = `${window.location.origin}${window.location.pathname}#/party?c=${room.code}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const isHost = !!room && room !== "notfound" && room.host === me.id;
+
+  /* ---------- لندینگ: ساخت یا پیوستن ---------- */
+  if (!room || room === "notfound") {
+    return (
+      <div className="mx-auto max-w-3xl">
+        <h1 className="text-[clamp(1.25rem,4.5vw,1.7rem)] font-extrabold leading-relaxed">🎭 تماشای گروهی</h1>
+        <p className="mt-1.5 max-w-[64ch] text-[13.5px] leading-7 text-mute">
+          اتاق بساز، کد ۶ حرفی‌اش را برای دوستانت بفرست، هم‌زمان یک فیلم انتخاب کن و با هم درباره‌اش حرف بزنید —
+          چت اتاق و فیلم جاری برای همه لحظه‌ای همگام می‌شود.
+        </p>
+
+        {room === "notfound" && (
+          <p className="mt-4 rounded-xl border border-[#f8717140] bg-[#f871710d] px-4 py-3 text-[13px] text-danger">
+            اتاقی با این کد پیدا نشد — کد را چک کن یا اتاق جدید بساز.
+          </p>
+        )}
+
+        <div className="mt-5 grid grid-cols-1 gap-3 min-[620px]:grid-cols-2">
+          {/* ساخت اتاق */}
+          <div className="rounded-2xl border border-line bg-panel p-5">
+            <h2 className="text-[14.5px] font-extrabold">🛋 میزبان می‌شوم</h2>
+            <p className="mt-1.5 text-[12.5px] leading-6 text-mute">
+              یک عنوان از کاتالوگ انتخاب کن؛ اتاق ساخته می‌شود و کد دعوت می‌گیری.
+              فقط تو می‌توانی فیلم جاری را عوض کنی و اتاق را ببندی.
+            </p>
+            <Button className="mt-3 w-full" onClick={() => { setPickQ(""); setPickOpen(true); }} disabled={busy}>
+              ＋ ساخت اتاق با یک فیلم
+            </Button>
+          </div>
+
+          {/* پیوستن */}
+          <div className="rounded-2xl border border-line bg-panel p-5">
+            <h2 className="text-[14.5px] font-extrabold">🎟 با کد می‌پیوندم</h2>
+            <p className="mt-1.5 text-[12.5px] leading-6 text-mute">
+              کد ۶ حرفی که میزبان فرستاده را بنویس — مثلاً <b dir="ltr">K7M2XP</b>.
+            </p>
+            <form
+              className="mt-3 flex gap-2"
+              onSubmit={(e) => { e.preventDefault(); void join(); }}
+            >
+              <Input
+                dir="ltr"
+                maxLength={8}
+                value={joinCode}
+                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                placeholder="ABC123"
+                aria-label="کد دعوت اتاق"
+                className="text-center tracking-[0.3em] font-bold"
+              />
+              <Button type="submit" disabled={busy}>پیوستن</Button>
+            </form>
+          </div>
+        </div>
+
+        {err && <p className="mt-3 text-[13px] text-danger">{err}</p>}
+
+        {/* پیکر فیلم برای ساخت اتاق */}
+        {pickOpen && (
+          <Dialog open onOpenChange={(o) => { if (!o) setPickOpen(false); }}>
+            <DialogContent className="w-[min(94vw,560px)]">
+              <div className="flex items-center justify-between gap-3">
+                <DialogTitle>فیلم جاری اتاق را انتخاب کن</DialogTitle>
+                <DialogCloseX onClose={() => setPickOpen(false)} />
+              </div>
+              <Input
+                dir="auto"
+                value={pickQ}
+                onChange={(e) => setPickQ(e.target.value)}
+                placeholder="جست‌وجو در کاتالوگ…"
+                className="mt-3"
+                autoFocus
+              />
+              <div className="thin-scroll mt-3 grid max-h-[46vh] grid-cols-2 gap-2 overflow-y-auto min-[430px]:grid-cols-3">
+                {pickResults.map((it) => (
+                  <button
+                    key={it.id}
+                    onClick={() => void createWith(it)}
+                    disabled={busy}
+                    className="flex items-center gap-2 rounded-xl border border-line bg-card p-2 text-right transition hover:border-accent disabled:opacity-50"
+                  >
+                    {it.poster ? (
+                      <img src={it.poster} alt="" referrerPolicy="no-referrer" loading="lazy" className="h-[52px] w-[35px] shrink-0 rounded-md object-cover" />
+                    ) : (
+                      <div className="grid h-[52px] w-[35px] shrink-0 place-items-center rounded-md border border-line bg-panel">🎬</div>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <b className="block truncate text-[12px]" dir="auto">{it.t}</b>
+                      <span className="text-[10.5px] text-faint">{it.year ? faNum(it.year) : "—"}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
+      </div>
+    );
+  }
+
+  /* ---------- نمای اتاق ---------- */
+  return (
+    <div className="mx-auto max-w-3xl">
+      <button
+        onClick={() => { setRoom(null); setErr(""); window.location.hash = "#/party"; }}
+        className="mb-3 rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent hover:text-ink"
+      >
+        → خروج از اتاق
+      </button>
+
+      {/* سربرگ اتاق */}
+      <div className="rounded-2xl border border-line bg-panel p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-[clamp(1.15rem,4vw,1.5rem)] font-extrabold leading-relaxed">
+            🎭 اتاق تماشا
+            {!room.open && (
+              <span className="ms-2.5 rounded-full bg-[#ffc85c1f] px-2.5 py-1 align-middle text-[11.5px] font-bold text-warn">
+                بسته شده
+              </span>
+            )}
+          </h1>
+          <button
+            onClick={() => void copyInvite()}
+            className="rounded-xl border border-line bg-card px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent hover:text-ink"
+            title="کپی لینک دعوت"
+          >
+            <b dir="ltr">{room.code}</b> · 📋 {copied ? "کپی شد ✔" : "کپی لینک دعوت"}
+          </button>
+        </div>
+        <p className="mt-1.5 text-[12.5px] leading-6 text-mute">
+          میزبان: <b className="text-ink" dir="auto">{room.hostName || "عضو"}</b>
+          {isHost && " (خودت)"} — لینک را برای دوستانت بفرست تا با همین کد بیایند.
+        </p>
+
+        {/* فیلم جاری */}
+        <div className="mt-4 flex items-start gap-3.5 rounded-2xl border border-line bg-card p-3.5">
+          {room.moviePoster ? (
+            <img
+              src={room.moviePoster}
+              alt={room.movieTitle}
+              referrerPolicy="no-referrer"
+              className="aspect-2/3 h-[110px] w-[74px] shrink-0 rounded-xl border border-line object-cover"
+            />
+          ) : (
+            <div className="grid aspect-2/3 h-[110px] w-[74px] shrink-0 place-items-center rounded-xl border border-line bg-panel text-2xl">🎬</div>
+          )}
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] font-bold text-faint">در حال تماشای</div>
+            <b className="mt-1 block text-[15px] leading-7" dir="auto">{room.movieTitle || "—"}</b>
+            <span className="text-[11.5px] text-faint">{room.movieYear ? faNum(room.movieYear) : ""}</span>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {isHost && room.open && (
+                <Button variant="secondary" onClick={() => { setPickQ(""); setPickOpen(true); }} disabled={busy}>
+                  🔄 تعویض فیلم
+                </Button>
+              )}
+              {isHost && room.open && (
+                <Button variant="outline" onClick={() => setConfirmClose(true)} disabled={busy}>
+                  🔒 بستن اتاق
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* حضور اعضا */}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-[11.5px] text-faint">
+            آن‌لاین‌ها ({faNum(members.length)}):
+          </span>
+          {members.map((m) => (
+            <span key={m.uid} className="flex items-center gap-1.5 rounded-full bg-card px-2 py-1 text-[11.5px] text-mute">
+              <Avatar uid={m.uid} name={m.name} size={16} />
+              {m.name}
+              {m.uid === room.host && <span className="text-[10px] text-accent">· میزبان</span>}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* چت اتاق */}
+      <div className="mt-4 rounded-2xl border border-line bg-panel">
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <b className="text-[13.5px]">💬 چت اتاق</b>
+          <span className="text-[11px] text-faint">{room.open ? "پیام‌ها زنده ارسال می‌شوند" : "اتاق بسته است — فقط تاریخچه"}</span>
+        </div>
+        <div ref={chatRef} className="thin-scroll flex max-h-[46vh] min-h-[180px] flex-col gap-2 overflow-y-auto px-4 py-3">
+          {msgs.length === 0 ? (
+            <p className="my-auto text-center text-[12.5px] leading-6 text-mute">
+              هنوز پیامی نیست — سلام کن! 👋
+            </p>
+          ) : (
+            msgs.map((m) => (
+              <div key={m.id} className={`flex items-start gap-2 ${m.uid === me.id ? "flex-row-reverse" : ""}`}>
+                <Avatar uid={m.uid} name={m.name} size={26} />
+                <div className={`max-w-[80%] rounded-2xl border px-3 py-2 ${m.uid === me.id ? "border-accent/40 bg-accent/10" : "border-line bg-card"}`}>
+                  <div className="flex items-center gap-2 text-[10.5px] text-faint">
+                    <b className="text-mute" dir="auto">{m.name || "عضو"}</b>
+                    {faTime(m.createdAt)}
+                  </div>
+                  <p className="mt-0.5 whitespace-pre-wrap text-[12.5px] leading-6 text-ink" dir="auto">
+                    {renderWithMentions(m.text, memberNames)}
+                  </p>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+        {room.open ? (
+          <form
+            className="flex gap-2 border-t border-line px-3.5 py-3"
+            onSubmit={(e) => { e.preventDefault(); void send(); }}
+          >
+            <Input
+              dir="auto"
+              maxLength={300}
+              value={chatText}
+              onChange={(e) => setChatText(e.target.value)}
+              placeholder="پیامت را بنویس…"
+              aria-label="پیام چت اتاق"
+            />
+            <Button type="submit" disabled={busy || !chatText.trim()}>ارسال</Button>
+          </form>
+        ) : (
+          <p className="border-t border-line px-4 py-3 text-center text-[12px] text-faint">
+            این اتاق بسته شده — میزبان می‌تواند اتاق جدید بسازد.
+          </p>
+        )}
+      </div>
+
+      {err && <p className="mt-3 text-[13px] text-danger">{err}</p>}
+
+      {/* پیکر تعویض فیلم (میزبان) */}
+      {pickOpen && (
+        <Dialog open onOpenChange={(o) => { if (!o) setPickOpen(false); }}>
+          <DialogContent className="w-[min(94vw,560px)]">
+            <div className="flex items-center justify-between gap-3">
+              <DialogTitle>فیلم جاری را عوض کن</DialogTitle>
+              <DialogCloseX onClose={() => setPickOpen(false)} />
+            </div>
+            <Input
+              dir="auto"
+              value={pickQ}
+              onChange={(e) => setPickQ(e.target.value)}
+              placeholder="جست‌وجو در کاتالوگ…"
+              className="mt-3"
+              autoFocus
+            />
+            <div className="thin-scroll mt-3 grid max-h-[46vh] grid-cols-2 gap-2 overflow-y-auto min-[430px]:grid-cols-3">
+              {pickResults.map((it) => (
+                <button
+                  key={it.id}
+                  onClick={() => void switchMovie(it)}
+                  disabled={busy || it.id === room.movieId}
+                  className="flex items-center gap-2 rounded-xl border border-line bg-card p-2 text-right transition hover:border-accent disabled:opacity-50"
+                >
+                  {it.poster ? (
+                    <img src={it.poster} alt="" referrerPolicy="no-referrer" loading="lazy" className="h-[52px] w-[35px] shrink-0 rounded-md object-cover" />
+                  ) : (
+                    <div className="grid h-[52px] w-[35px] shrink-0 place-items-center rounded-md border border-line bg-panel">🎬</div>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <b className="block truncate text-[12px]" dir="auto">{it.t}</b>
+                    <span className="text-[10.5px] text-faint">{it.year ? faNum(it.year) : "—"}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* تأیید بستن اتاق */}
+      <ConfirmModal
+        open={confirmClose}
+        title="بستن اتاق"
+        message={`اتاق ${room.code} بسته می‌شود؛ کسی نمی‌تواند پیام بفرستد و کد دیگر کار نمی‌کند. مطمئنی؟`}
+        confirmLabel="بله، ببند"
+        danger
+        onConfirm={() => void doClose()}
+        onCancel={() => setConfirmClose(false)}
+      />
+    </div>
+  );
+}

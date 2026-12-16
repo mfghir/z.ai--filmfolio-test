@@ -21,6 +21,7 @@ const SECTIONS: { key: string; icon: string; label: string; hash: string }[] = [
   { key: "dash", icon: "🏠", label: "داشبورد", hash: "#/dash" },
   { key: "my-list", icon: "🎞", label: "لیست فیلم و سریال من", hash: "#/my-list" },
   { key: "lists", icon: "🗂", label: "لیست‌های من", hash: "#/lists" }, // v6.0
+  { key: "party", icon: "🎭", label: "تماشای گروهی", hash: "#/party" }, // v6.4
   { key: "follows", icon: "👥", label: "فالوها", hash: "#/follows" },
   { key: "notifications", icon: "🔔", label: "اعلان‌ها", hash: "#/notifications" },
   { key: "comments", icon: "💬", label: "کامنت‌ها", hash: "#/comments" },
@@ -74,9 +75,31 @@ export default function AppLayout({
     if (!me.id) return;
     const unsub = subscribeMyNotifications(me.id, (n) => {
       const p = n.payload ?? {};
-      const who = typeof p.voter_name === "string" ? p.voter_name : "یک عضو";
+      const who =
+        typeof p.voter_name === "string"
+          ? p.voter_name
+          : typeof p.by_name === "string"
+            ? p.by_name
+            : "یک عضو";
       const text = typeof p.text === "string" ? p.text.slice(0, 90) : "";
-      setToasts((t) => [...t.slice(-2), { key: n.id, title: `💬 کامنت جدید از ${who}`, sub: text }]);
+      const isMention = n.type === "mention";
+      setToasts((t) => [
+        ...t.slice(-2),
+        { key: n.id, title: isMention ? `📣 ${who} تو را منشن کرد` : `💬 کامنت جدید از ${who}`, sub: text },
+      ]);
+      /* v6.4 — نوتیف سیستمی مرورگر؛ فقط وقتی تب در پس‌زمینه است تا مزاحم نباشد */
+      try {
+        if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+          const note = new Notification(isMention ? `${who} تو را منشن کرد` : `کامنت جدید از ${who}`, {
+            body: text || "برای دیدنش به FilmFolio برگرد",
+            icon: "/icon.png",
+            tag: `ff-${n.id}`,
+          });
+          window.setTimeout(() => note.close(), 8000);
+        }
+      } catch {
+        /* بعضی مرورگرها بدون service worker اجازهٔ نوتیف نمی‌دهند — بی‌اهمیت */
+      }
       window.setTimeout(() => setToasts((t) => t.filter((x) => x.key !== n.id)), 6500);
     });
     return unsub;

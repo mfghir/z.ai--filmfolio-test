@@ -36,9 +36,22 @@ export default function Settings({
   const [theme, setThemeState] = useState<Theme>("dark");
   const [resetConfirm, setResetConfirm] = useState(false);
   const [delConfirm, setDelConfirm] = useState(false);
+  /* v6.4 — مجوز اعلان سیستمی مرورگر (فقط در همین مرورگر معنا دارد) */
+  const [pushPerm, setPushPerm] = useState<NotificationPermission | null>(null);
 
   /* تم واقعی بعد از mount خوانده شود — با prerender تداخل نداشته باشد */
   useEffect(() => setThemeState(getTheme()), []);
+
+  /* v6.4 — وضعیت فعلی مجوز اعلان مرورگر، بعد از mount */
+  useEffect(() => {
+    setPushPerm("Notification" in window ? Notification.permission : null);
+  }, []);
+  const askPush = async () => {
+    if (!("Notification" in window)) return;
+    const p = await Notification.requestPermission();
+    setPushPerm(p);
+    if (p === "granted") logActivity("push-enable", me.id, me.name);
+  };
 
   /* آپلود تصویر پروفایل: خواندن فایل، برش مربع مرکزی و کوچک‌سازی به ۲۵۶px، ذخیرهٔ data URL در مرورگر */
   const handleFile = (f?: File) => {
@@ -225,6 +238,47 @@ export default function Settings({
               {t === "dark" ? "🌙 تم دارک" : "☀️ تم لایت"}
             </button>
           ))}
+        </div>
+      </section>
+
+      {/* v6.4 — اعلان‌های مرورگر */}
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+        <h2 className="text-[14.5px] font-extrabold">🔔 اعلان‌های مرورگر</h2>
+        <p className="mt-1 text-[12px] leading-6 text-faint">
+          با فعال‌کردن، وقتی کسی روی فیلم‌هایت کامنت می‌گذارد یا تو را منشن می‌کند و تب سایت در پس‌زمینه است،
+          اعلان سیستمی مرورگر می‌بینی. تصمیم را مرورگر می‌گیرد و در همین مرورگر ذخیره می‌شود.
+        </p>
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+          {pushPerm === null ? (
+            <span className="text-[12px] text-faint">مرورگر تو اعلان سیستمی را پشتیبانی نمی‌کند.</span>
+          ) : (
+            <>
+              <span
+                className={`rounded-full px-2.5 py-1 text-[11.5px] font-bold ${
+                  pushPerm === "granted"
+                    ? "bg-[#34d3991f] text-success"
+                    : pushPerm === "denied"
+                      ? "bg-[#f871711f] text-danger-soft"
+                      : "bg-card text-mute"
+                }`}
+              >
+                {pushPerm === "granted" ? "فعال ✔" : pushPerm === "denied" ? "مسدود ✕" : "فعال نشده"}
+              </span>
+              {pushPerm === "default" && (
+                <button
+                  onClick={() => void askPush()}
+                  className="rounded-xl bg-accent px-4 py-2.5 text-[13px] font-bold text-accent-ink transition hover:brightness-110"
+                >
+                  فعال‌کردن اعلان‌ها
+                </button>
+              )}
+              {pushPerm === "denied" && (
+                <span className="text-[11.5px] text-faint">
+                  در تنظیمات مرورگر، مجوز اعلان این سایت را بازگردان و صفحه را تازه کن.
+                </span>
+              )}
+            </>
+          )}
         </div>
       </section>
 

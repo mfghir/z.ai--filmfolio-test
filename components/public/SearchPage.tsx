@@ -1,0 +1,213 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Avatar from "@/components/Avatar";
+import Poster from "@/components/Poster";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/form";
+import { faNum, originFa, DEFAULT_ORIGINS } from "@/lib/constants";
+import { catalog, ensureBooted, ownerCounts } from "@/lib/publicData";
+import { fetchPublicLists } from "@/lib/lists";
+import { loadUsers } from "@/lib/storage";
+import type { AppUser } from "@/lib/storage";
+import type { MovieList } from "@/lib/types";
+
+/* ============================================================================
+   جست‌وجوی سراسری با URL مستقل (v6.2 — فاز ۳ بازسازی)
+   /search?q=… — یک جعبه، سه نتیجه: عنوان‌های کاتالوگ، اعضا، لیست‌های عمومی.
+   تاریخ‌چه با pushState؛ بدون اکانت هم کار می‌کند.
+   ============================================================================ */
+
+const SUGGESTS = ["اکشن", "انیمه", "کمدی", "هالیوود", "درام"];
+
+const readQ = () => new URLSearchParams(window.location.search).get("q") ?? "";
+
+export default function SearchPage() {
+  const [q, setQ] = useState("");
+  const [submitted, setSubmitted] = useState("");
+  const [booted, setBooted] = useState(false);
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [lists, setLists] = useState<MovieList[] | null>(null);
+
+  const run = useCallback((query: string) => {
+    history.pushState(null, "", query ? `/search?q=${encodeURIComponent(query)}` : "/search");
+    setSubmitted(query);
+    setQ(query);
+  }, []);
+
+  useEffect(() => {
+    void (async () => {
+      await ensureBooted();
+      setBooted(true);
+      setCounts(ownerCounts());
+      setLists(await fetchPublicLists());
+    })();
+    setQ(readQ());
+    setSubmitted(readQ());
+    const onPop = () => {
+      setQ(readQ());
+      setSubmitted(readQ());
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const query = submitted.trim().toLowerCase();
+
+  /* نتیجه‌ها — محاسبهٔ سبک سمت کلاینت روی کِش */
+  const movies = useMemo(() => {
+    if (!query) return [];
+    return catalog()
+      .filter((it) => it.t.toLowerCase().includes(query) || String(it.year ?? "") === query)
+      .slice(0, 24);
+  }, [query]);
+
+  const members = useMemo(() => {
+    if (!query || !booted) return [] as AppUser[];
+    return loadUsers().filter((u) => u.name.toLowerCase().includes(query)).slice(0, 12);
+  }, [query, booted]);
+
+  const foundLists = useMemo(() => {
+    if (!query) return [] as MovieList[];
+    return (lists ?? [])
+      .filter((l) => l.title.toLowerCase().includes(query) || (l.description ?? "").toLowerCase().includes(query))
+      .slice(0, 12);
+  }, [query, lists]);
+
+  const empty = query && movies.length === 0 && members.length === 0 && foundLists.length === 0;
+
+  return (
+    <div>
+      <h1 className="text-[clamp(1.3rem,4.5vw,1.8rem)] font-extrabold leading-relaxed">جست‌وجوی سراسری</h1>
+      <p className="mt-1.5 max-w-[70ch] text-[13.5px] leading-7 text-mute">
+        یک‌جا در کاتالوگ {faNum(catalog().length)} عنوانی، نام اعضا و لیست‌های عمومی بگرد —
+        URL هر جست‌وجو هم مستقل است و قابل اشتراک‌گذاری.
+      </p>
+
+      {/* جعبهٔ جست‌وجو */}
+      <form
+        className="mt-4 flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          run(q);
+        }}
+      >
+        <Input
+          dir="auto"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="نام فیلم، سریال، عضو یا لیست…"
+          className="max-w-md flex-1"
+          aria-label="جست‌وجوی سراسری"
+        />
+        <Button type="submit">🔎 جست‌وجو</Button>
+      </form>
+
+      {/* پیشنهادها */}
+      {!query && (
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <span className="text-[12px] text-faint">پیشنهاد:</span>
+          {SUGGESTS.map((s) => (
+            <button
+              key={s}
+              onClick={() => run(s)}
+              className="rounded-full border border-line bg-panel px-3 py-1.5 text-[12px] text-mute transition hover:border-accent hover:text-ink"
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {query && (
+        <p className="mt-3 text-[12px] text-faint">
+          نتایج برای «{submitted}» — {faNum(movies.length)} عنوان · {faNum(members.length)} عضو · {faNum(foundLists.length)} لیست
+        </p>
+      )}
+
+      {/* عنوان‌های کاتالوگ */}
+      {movies.length > 0 && (
+        <section className="mt-6">
+          <h2 className="text-[15px] font-extrabold">🎬 عنوان‌ها</h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 min-[560px]:grid-cols-3 min-[860px]:grid-cols-4 min-[1080px]:grid-cols-6">
+            {movies.map((it) => (
+              <a
+                key={it.id}
+                href={`/movie/${it.id}`}
+                className="group overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-accent"
+              >
+                <div className="relative">
+                  <Poster src={it.poster} title={it.t} origin={it.origin} />
+                  {(counts[it.id] ?? 0) > 0 && (
+                    <span className="absolute bottom-2 left-2 rounded-full bg-[#0d1220d9] px-2 py-0.5 text-[10.5px] font-bold text-[#ffc85c] backdrop-blur-sm">
+                      👥 {faNum(counts[it.id])}
+                    </span>
+                  )}
+                </div>
+                <div className="p-2.5">
+                  <b className="block truncate text-[12.5px]" dir="auto" title={it.t}>{it.t}</b>
+                  <span className="text-[11px] text-faint">
+                    {originFa(it.origin, DEFAULT_ORIGINS)}{it.year ? ` · ${faNum(it.year)}` : ""}
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* اعضا */}
+      {members.length > 0 && (
+        <section className="mt-8">
+          <h2 className="text-[15px] font-extrabold">🧑 اعضا</h2>
+          <div className="mt-3 grid grid-cols-1 gap-2 min-[560px]:grid-cols-2 min-[860px]:grid-cols-3">
+            {members.map((u) => (
+              <a
+                key={u.id}
+                href={`/#/u/${encodeURIComponent(u.id)}`}
+                className="flex items-center gap-2.5 rounded-2xl border border-line bg-panel p-3 transition hover:border-accent"
+              >
+                <Avatar uid={u.id} name={u.name} size={38} />
+                <b className="min-w-0 flex-1 truncate text-[13.5px]" dir="auto">{u.name}</b>
+                <span className="shrink-0 text-[11.5px] text-faint">دیدن پروفایل ←</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* لیست‌های عمومی */}
+      {foundLists.length > 0 && (
+        <section className="mt-8">
+          <h2 className="text-[15px] font-extrabold">🗂 لیست‌های عمومی</h2>
+          <div className="mt-3 grid grid-cols-1 gap-2 min-[560px]:grid-cols-2 min-[860px]:grid-cols-3">
+            {foundLists.map((l) => (
+              <a
+                key={l.id}
+                href={`/lists?l=${encodeURIComponent(l.id)}`}
+                className="flex items-center gap-2.5 rounded-2xl border border-line bg-panel p-3 transition hover:border-accent"
+              >
+                <Avatar uid={l.owner} name={l.ownerName ?? "عضو"} size={34} />
+                <div className="min-w-0 flex-1">
+                  <b className="block truncate text-[13.5px]" dir="auto">{l.title}</b>
+                  <span className="text-[11px] text-faint">{faNum(l.items.length)} عنوان · از {l.ownerName ?? "عضو"}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* حالت خالی */}
+      {empty && booted && (
+        <div className="mt-8 rounded-2xl border border-dashed border-line px-5 py-14 text-center">
+          <div className="text-4xl">🔍</div>
+          <h3 className="mt-3 font-extrabold">چیزی پیدا نشد</h3>
+          <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">
+            املای دیگری را امتحان کن یا فقط بخشی از نام را بنویس — مثلاً «alien» به‌جای نام کامل.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { faNum } from "@/lib/constants";
+import { updateProfileRole } from "@/lib/db";
 import {
   activityFa,
   deleteUser,
@@ -9,9 +10,16 @@ import {
   loadActivity,
   loadUsers,
   logActivity,
+  setUserRole,
   userStats,
   type AppUser,
 } from "@/lib/storage";
+
+const ROLE_FA: Record<AppUser["role"], string> = {
+  user: "کاربر عادی",
+  moderator: "ناظر محتوا",
+  admin: "ادمین",
+};
 
 /* مدیریت کاربران — جدول کامل با آمار و حذف کاربر */
 export default function AdminUsers({ me, onOpenProfile }: { me: AppUser; onOpenProfile: (uid: string) => void }) {
@@ -37,6 +45,26 @@ export default function AdminUsers({ me, onOpenProfile }: { me: AppUser; onOpenP
     setTick((t) => t + 1);
   };
 
+  /* v6.2 — تغییر نقش کاربر (کاربر/ناظر محتوا/ادمین) با محافظ‌های ایمنی */
+  const handleRole = (u: AppUser, role: AppUser["role"]) => {
+    if (u.id === me.id || u.role === role) return;
+    if (u.role === "admin" && role !== "admin" && loadUsers().filter((x) => x.role === "admin").length <= 1) {
+      alert("آخرین ادمین سایت نمی‌تواند تنزل کند — اول یک ادمین دیگر تعیین کن.");
+      return;
+    }
+    if (!confirm(`نقش «${u.name}» به «${ROLE_FA[role]}» تغییر کند؟`)) return;
+    void (async () => {
+      if (!(await updateProfileRole(u.id, role))) {
+        alert("ثبت نقش در دیتابیس ناموفق بود — مهاجرت v6.1 (پارتی نقش‌ها) اجرا شده است؟");
+        return;
+      }
+      setUserRole(u.id, role);
+      logActivity("role-change", me.id, me.name, `${u.name} → ${ROLE_FA[role]}`);
+      setUsers(loadUsers());
+      setTick((t) => t + 1);
+    })();
+  };
+
   const fmtTime = (ts: number) => {
     try {
       return new Date(ts).toLocaleString("fa-IR");
@@ -55,11 +83,12 @@ export default function AdminUsers({ me, onOpenProfile }: { me: AppUser; onOpenP
       </p>
 
       <div className="mt-4 overflow-x-auto rounded-2xl border border-line" style={{ WebkitOverflowScrolling: "touch" }}>
-        <table className="w-full min-w-[780px] border-collapse text-[13px]">
+        <table className="w-full min-w-[860px] border-collapse text-[13px]">
           <thead>
             <tr className="bg-card text-mute">
               <th className="px-3.5 py-3 text-right font-bold">کاربر</th>
               <th className="px-3.5 py-3 text-right font-bold">نوع اکانت</th>
+              <th className="px-3.5 py-3 text-center font-bold">نقش</th>
               <th className="px-3.5 py-3 text-center font-bold">عنوان‌ها</th>
               <th className="px-3.5 py-3 text-center font-bold">نظرها</th>
               <th className="px-3.5 py-3 text-center font-bold">لایک</th>
@@ -81,10 +110,30 @@ export default function AdminUsers({ me, onOpenProfile }: { me: AppUser; onOpenP
                     {u.role === "admin" && (
                       <span className="rounded-full bg-[#c34dff1f] px-2 py-0.5 text-[10px] font-bold text-[#ff8a63]">مدیر</span>
                     )}
+                    {u.role === "moderator" && (
+                      <span className="rounded-full bg-[#34d3991f] px-2 py-0.5 text-[10px] font-bold text-success">ناظر</span>
+                    )}
                   </span>
                 </td>
                 <td className="px-3.5 py-3 text-mute">
                   {u.provider === "google" ? <span dir="ltr">{u.email ?? "google"}</span> : "ایمیل/رمز"}
+                </td>
+                {/* نقش — خودِ ادمین تغییرپذیر نیست؛ آخرین ادمین هم در handleRole محافظت می‌شود */}
+                <td className="px-3.5 py-3 text-center">
+                  {u.id === me.id ? (
+                    <span className="text-faint">—</span>
+                  ) : (
+                    <select
+                      value={u.role}
+                      onChange={(e) => handleRole(u, e.target.value as AppUser["role"])}
+                      className="cursor-pointer rounded-lg border border-line bg-card px-2 py-1.5 text-[12px] text-mute"
+                      aria-label={`نقش ${u.name}`}
+                    >
+                      <option value="user">کاربر</option>
+                      <option value="moderator">ناظر محتوا</option>
+                      <option value="admin">ادمین</option>
+                    </select>
+                  )}
                 </td>
                 <td className="px-3.5 py-3 text-center">{faNum(st.total)}</td>
                 <td className="px-3.5 py-3 text-center">{faNum(st.noted)}</td>

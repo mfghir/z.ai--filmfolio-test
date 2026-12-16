@@ -19,14 +19,14 @@ import { getTheme, setTheme, type Theme } from "@/lib/theme";
    هدر sticky است و در همهٔ صفحات عمومی ثابت می‌ماند */
 export default function SiteHeader({
   me,
-  page = "home", // home | users | discover | lists | movie — سه تای آخر صفحات واقعی URLدار (v6.1)
+  page = "home", // home | users | discover | lists | search | movie — آخرین‌ها صفحات واقعی URLدار
   onLogin,
   onDash,
   onLogout,
   onSite,
 }: {
   me: AppUser | null;
-  page?: "home" | "users" | "discover" | "lists" | "movie";
+  page?: "home" | "users" | "discover" | "lists" | "search" | "movie";
   onLogin: () => void;
   onDash: () => void;
   onLogout: () => void;
@@ -96,8 +96,36 @@ export default function SiteHeader({
           </nav>
         </div>
 
+        {/* جست‌وجوی سراسری — URL مستقل /search (v6.2) */}
+        <form
+          className="hidden min-w-0 flex-1 justify-center md:flex"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const input = e.currentTarget.elements.namedItem("q") as HTMLInputElement | null;
+            const q = input?.value.trim();
+            if (q) window.location.href = `/search?q=${encodeURIComponent(q)}`;
+          }}
+        >
+          <input
+            name="q"
+            dir="auto"
+            placeholder="فیلم، عضو یا لیست…"
+            aria-label="جست‌وجوی سراسری"
+            className="w-full max-w-[230px] rounded-xl border border-line bg-card px-3 py-2 text-[12.5px] text-ink placeholder:text-faint focus:border-accent focus:outline-none"
+          />
+        </form>
+
         {/* چپ: تُگل تم (همیشه) + ورود/ثبت‌نام برای مهمان — فقط عکس پروفایل برای عضو */}
         <div className="flex shrink-0 items-center gap-2">
+          {/* جست‌وجو در موبایل — آیکن ساده */}
+          <a
+            href="/search"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line bg-card text-[15px] transition hover:border-accent md:hidden"
+            aria-label="جست‌وجوی سراسری"
+            title="جست‌وجو 🔎"
+          >
+            <span aria-hidden>🔎</span>
+          </a>
           <button
             onClick={toggleTheme}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line bg-card text-[15px] transition hover:border-accent"

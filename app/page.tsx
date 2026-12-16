@@ -45,6 +45,11 @@ type View =
 
 const APP_KINDS = ["dash", "my-list", "lists", "follows", "notifications", "comments", "password", "settings"];
 const ADMIN_KINDS = ["site", "site-users", "site-reports", "site-activity"];
+/* v6.2 — بخش‌های مدیریتی که «ناظر محتوا» (moderator) هم به آن‌ها دسترسی دارد */
+const MOD_KINDS = ["site-reports"];
+/* صفحهٔ اول پنل بر اساس نقش — ادمین: نمای کلی، ناظر: گزارش‌ها، کاربر: داشبورد */
+const panelHome = (u: AppUser): "site" | "site-reports" | "dash" =>
+  u.role === "admin" ? "site" : u.role === "moderator" ? "site-reports" : "dash";
 
 /* مسیریابی هش: #/ (خانه) · #/auth · #/u/<id> · #/dash · #/my-list · #/lists · #/follows ·
    #/password · #/settings · #/site · #/site-users · #/site-reports · #/site-activity · #/admin-login */
@@ -106,7 +111,7 @@ export default function FilmFolio() {
       const h = parseHash();
       const me = dbState().me;
       let v: View = h;
-      if (me && h.kind === "auth") v = { kind: me.role === "admin" ? "site" : "dash" }; // لاگین است → پنل خودش
+      if (me && h.kind === "auth") v = { kind: panelHome(me) }; // لاگین است → پنل خودش
       setView(v);
       setBooted(true);
 
@@ -126,7 +131,7 @@ export default function FilmFolio() {
             const alreadyIn = prev && prev.id === next.id;
             const atAuth = window.location.hash.startsWith("#/auth");
             if (alreadyIn && !atAuth) return;
-            navigate(next.role === "admin" ? { kind: "site" } : { kind: "dash" });
+            navigate({ kind: panelHome(next) });
           })();
         }
         if (ev === "SIGNED_OUT" && alive) {
@@ -161,7 +166,7 @@ export default function FilmFolio() {
     const me = dbState().me;
     if (!me) return;
     setSession(me);
-    navigate(me.role === "admin" ? { kind: "site" } : { kind: "dash" });
+    navigate({ kind: panelHome(me) });
   }, [navigate]);
 
   const openProfile = (uid: string) => navigate({ kind: "profile", uid });
@@ -178,20 +183,22 @@ export default function FilmFolio() {
   if (view.kind === "auth") return <AuthScreen onAuth={handleAuth} />;
 
   if (view.kind === "admin-login") {
-    if (session?.role === "admin") return <AdminShell me={session} kind="site" onLogout={handleLogout} nav={nav} openProfile={openProfile} goHome={goHome} />;
+    if (session?.role === "admin" || session?.role === "moderator") return <AdminShell me={session} kind={panelHome(session)} onLogout={handleLogout} nav={nav} openProfile={openProfile} goHome={goHome} />;
     return <AdminLogin onHome={goHome} onUserLogin={goAuth} />;
   }
 
   if (view.kind === "profile") {
     const target = loadUsers().find((u) => u.id === view.uid);
     if (target) {
-      /* v6.1 — پروفایل عمومی با دو تب: دیاری (همان Watchlist) + لیست‌های عمومی */
+      /* v6.1/6.2 — پروفایل عمومی: هدر اختصاصی + دو تب (دیاری/لیست‌های عمومی) */
       return (
         <ProfilePublicTabs
           key={target.id}
           target={target}
+          viewer={session}
           watchlist={
             <Watchlist
+              hideHeader
               user={target}
               isOwn={target.id === session?.id}
               viewer={session}
@@ -209,7 +216,9 @@ export default function FilmFolio() {
 
   /* ---------- صفحات ادمین (ساید‌بار کامل: بخش کاربر + بخش ادمین) ---------- */
   if (ADMIN_KINDS.includes(view.kind)) {
-    if (session?.role === "admin") {
+    /* v6.2 — ناظر محتوا فقط بخش گزارش‌ها را می‌بیند؛ بقیهٔ بخش‌های مدیریت مخصوص ادمین است */
+    const modAllowed = session?.role === "moderator" && MOD_KINDS.includes(view.kind);
+    if (session?.role === "admin" || modAllowed) {
       return <AdminShell me={session} kind={view.kind} onLogout={handleLogout} nav={nav} openProfile={openProfile} goHome={goHome} />;
     }
     // کاربر عادی → حساب خودش؛ مهمان → راهنمای ادمین
@@ -230,7 +239,7 @@ export default function FilmFolio() {
         me={session}
         onOpen={openProfile}
         onLogin={goAuth}
-        onDash={() => nav(session?.role === "admin" ? "#/site" : "#/dash")}
+        onDash={() => nav(session ? `#/${panelHome(session)}` : "#/dash")}
         onLogout={handleLogout}
         onSite={nav}
       />
@@ -315,7 +324,7 @@ function LandingView({
       onOpen={onOpen}
       onLogin={onLogin}
       onLogout={onLogout}
-      onDash={() => nav(me?.role === "admin" ? "#/site" : "#/dash")}
+      onDash={() => nav(me ? `#/${panelHome(me)}` : "#/dash")}
       onUsers={() => nav("#/users")}
       onAdminLogin={() => nav("#/admin-login")}
       onSite={nav}

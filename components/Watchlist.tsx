@@ -82,6 +82,7 @@ export default function Watchlist({
   onLogout,
   onLogin,
   embedded = false, // داخل چیدمان ساید‌بار → هدر برند/دکمه‌ها مخفی می‌شود
+  hideHeader = false, // v6.2 — هدر اختصاصی پروفایل بالای تب‌ها رندر می‌شود → هدر داخلی خاموش
   viewer = null, // بینندهٔ فعلی (null = مهمان) — برای دکمهٔ فالو
   onNavHash, // ناوبری با هش — برای نوبار مشترک صفحات عمومی
 }: {
@@ -91,6 +92,7 @@ export default function Watchlist({
   onLogout: () => void;
   onLogin: () => void;
   embedded?: boolean;
+  hideHeader?: boolean; // v6.2 — هدر پروفایل بالای تب‌ها رندر می‌شود → هدر داخلی خاموش
   viewer?: AppUser | null;
   onNavHash?: (hash: string) => void;
 }) {
@@ -410,7 +412,7 @@ export default function Watchlist({
         />
       )}
 
-      {!embedded && (
+      {!embedded && !hideHeader && (
         <>
           {/* کارت پروفایل کاربر — عکس و نام + آمار کلیدی */}
           <div className="mt-6 flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-panel p-4 min-[480px]:p-5">

@@ -109,7 +109,7 @@ export default function AppLayout({
             {me.name}
           </b>
           <span className="text-[11px] text-faint">
-            {me.role === "admin" ? "ادمین سایت" : me.provider === "google" ? "اکانت گوگل" : "اکانت ایمیل/رمز"}
+            {me.role === "admin" ? "ادمین سایت" : me.role === "moderator" ? "ناظر محتوا" : me.provider === "google" ? "اکانت گوگل" : "اکانت ایمیل/رمز"}
             {" · "}
             {faNum(followersOf(me.id).length)} فالوکننده
           </span>
@@ -148,10 +148,11 @@ export default function AppLayout({
           </button>
         ))}
       </nav>
-      {me.role === "admin" && (
+      {(me.role === "admin" || me.role === "moderator") && (
         <nav className="mt-4 flex flex-col gap-1 border-t border-line pt-3">
           <div className="px-3 pb-1 text-[10.5px] font-bold text-faint">پنل مدیریت</div>
-          {ADMIN.map((it) => (
+          {/* ناظر محتوا فقط بخش گزارش‌ها را می‌بیند (v6.2) */}
+          {(me.role === "moderator" ? ADMIN.filter((it) => it.key === "site-reports") : ADMIN).map((it) => (
             <button key={it.key} onClick={() => go(target(it))} className={menuCls(it.key)}>
               <span aria-hidden>{it.icon}</span> {it.label}
             </button>
@@ -233,6 +234,11 @@ export default function AppLayout({
               {me.role === "admin" && (
                 <DropdownMenuItem onSelect={() => go("#/site")}>
                   <span aria-hidden>🔒</span> پنل مدیریت
+                </DropdownMenuItem>
+              )}
+              {me.role === "moderator" && (
+                <DropdownMenuItem onSelect={() => go("#/site-reports")}>
+                  <span aria-hidden>🚩</span> گزارش‌ها
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />

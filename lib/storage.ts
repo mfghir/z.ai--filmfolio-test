@@ -38,7 +38,7 @@ export type AppUser = {
   name: string;
   provider: "local" | "google";
   email?: string | null;
-  role: "user" | "admin";
+  role: "user" | "moderator" | "admin";
   createdAt: number;
 };
 
@@ -111,7 +111,7 @@ const toAppUser = (p: ProfileRow): AppUser => ({
   name: p.username,
   provider: p.provider === "google" ? "google" : "local",
   email: p.email,
-  role: p.role === "admin" ? "admin" : "user",
+  role: p.role === "admin" ? "admin" : p.role === "moderator" ? "moderator" : "user",
   createdAt: Date.parse(p.created_at),
 });
 
@@ -188,6 +188,12 @@ export function saveUsers(users: AppUser[]): boolean {
   return true;
 }
 
+/* v6.2 — تغییر نقش در کِش محلی، بعد از موفقیت updateProfileRole در db.ts */
+export function setUserRole(uid: string, role: AppUser["role"]): void {
+  Mem.users = Mem.users.map((u) => (u.id === uid ? { ...u, role } : u));
+  notify();
+}
+
 /* ---------- بازخورد بینندگان (لایک/دیس‌لایک/کامنت روی فیلم‌های دیگران) ---------- */
 
 export type FeedbackEntry = {
@@ -231,6 +237,7 @@ export const activityFa: Record<string, string> = {
   "reset-password": "درخواست بازیابی رمز عبور",
   "password-change": "تغییر رمز عبور",
   "name-change": "تغییر نام",
+  "role-change": "تغییر نقش",
   "account-deleted": "حذف اکانت توسط کاربر",
   avatar: "تغییر تصویر پروفایل",
   follow: "فالو کردن",

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { SITE_URL } from "@/lib/siteUrl";
 import "./globals.css";
 
 /* وزیرمتن به‌صورت لوکال — بدون وابستگی به گوگل‌فونتس، آفلاین هم کار می‌کند */
@@ -15,9 +16,15 @@ const vazirmatn = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL), // v6.2 — مبنای OG tags و sitemap
   title: "FilmFolio | پروندهٔ فیلم‌هایی که دیدم",
   description:
     "FilmFolio — فهرست شخصی فیلم‌ها، سریال‌ها و انیمه‌هایی که دیدی، با نظرت: ثبت‌نام و پروفایل شخصی، لیست کاربران و اشتراک‌گذاری نظرات.",
+  openGraph: {
+    siteName: "FilmFolio",
+    type: "website",
+    locale: "fa_IR",
+  },
 };
 
 export const viewport = {

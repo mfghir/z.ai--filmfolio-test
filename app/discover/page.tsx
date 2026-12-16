@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "کشف عنوان‌ها | FilmFolio",
   description:
     "کاتالوگ کامل فیلم‌ها و سریال‌های FilmFolio با امتیاز رسمی IMDb، فیلتر دسته/نوع/ژانر و شمار اعضایی که هر عنوان را دیده‌اند.",
+  openGraph: { title: "کشف عنوان‌ها | FilmFolio", type: "website" },
 };
 
 export default function Page() {

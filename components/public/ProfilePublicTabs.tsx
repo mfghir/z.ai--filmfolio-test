@@ -4,30 +4,49 @@ import { useEffect, useState, type ReactNode } from "react";
 import Avatar from "@/components/Avatar";
 import { faNum } from "@/lib/constants";
 import { fetchListsForOwner } from "@/lib/lists";
-import type { AppUser } from "@/lib/storage";
+import { followersOf, followingOf, followUser, isFollowing, logActivity, unfollowUser, type AppUser } from "@/lib/storage";
 import type { MovieList } from "@/lib/types";
 
 /* ============================================================================
-   تب‌های پروفایل عمومی (v6.1 — §۴٫۳ سند design.me)
-   پروفایل هر عضو حالا دو تب دارد: «دیاری» (همان لیست فیلم/سریال که از قبل بود)
-   و «لیست‌های عمومی» (داده از جدول lists — لیست خصوصی برای دیگران نمی‌آید).
+   هدر اختصاصی پروفایل عمومی + تب‌ها (v6.2 — §۴٫۳ سند design.me)
+   کارت هدر: آواتار بزرگ، نام، آمار فالو، تاریخ عضویت، نشان نقش و دکمهٔ فالو —
+   زیر آن دو تب: «🎞 دیاری» (همان Watchlist با hideHeader) و «🗂 لیست‌های عمومی».
    ============================================================================ */
+
+const faJoinDate = (ts: number) =>
+  new Date(ts).toLocaleDateString("fa-IR", { year: "numeric", month: "long" });
 
 export default function ProfilePublicTabs({
   target,
-  watchlist, // همان Watchlist کامل که از قبل برای پروفایل رندر می‌شد — دست‌نخورده
+  viewer,
+  watchlist, // همان Watchlist کامل — با hideHeader از page.tsx می‌آید
 }: {
   target: AppUser;
+  viewer: AppUser | null;
   watchlist: ReactNode;
 }) {
   const [tab, setTab] = useState<"diary" | "lists">("diary");
   const [lists, setLists] = useState<MovieList[] | null>(null);
+  const [, setFTick] = useState(0); // بعد از فالو/آنفالو دکمه به‌روز شود
 
   /* لیست‌ها با اولین باز شدن تب خوانده می‌شوند (lazy) — RLS عمومی‌ها را برمی‌گرداند */
   useEffect(() => {
     if (tab !== "lists" || lists) return;
     void (async () => setLists(await fetchListsForOwner(target.id)))();
   }, [tab, lists, target.id]);
+
+  const own = viewer?.id === target.id;
+  const toggleFollow = () => {
+    if (!viewer) return;
+    if (isFollowing(viewer.id, target.id)) {
+      unfollowUser(viewer.id, target.id);
+      logActivity("unfollow", viewer.id, viewer.name, target.name);
+    } else {
+      followUser(viewer.id, target.id);
+      logActivity("follow", viewer.id, viewer.name, target.name);
+    }
+    setFTick((t) => t + 1);
+  };
 
   const tabCls = (on: boolean) =>
     `rounded-xl px-4 py-2 text-[13px] font-bold transition ${
@@ -36,9 +55,62 @@ export default function ProfilePublicTabs({
 
   return (
     <div>
-      <div className="mx-auto mb-4 flex max-w-3xl flex-wrap gap-2">
+      {/* کارت هدر پروفایل — v6.2 */}
+      <div className="mt-6 flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-panel p-4 min-[480px]:p-5">
+        <Avatar uid={target.id} name={target.name} size={88} />
+        <div className="min-w-0 flex-1">
+          <h1
+            className="flex flex-wrap items-center gap-2 text-[clamp(1.3rem,4.5vw,1.9rem)] font-extrabold leading-relaxed"
+            dir="auto"
+          >
+            {target.name}
+            {own && <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-bold text-accent">شما</span>}
+            {target.role === "admin" && (
+              <span className="rounded-full bg-[#c34dff1f] px-2.5 py-0.5 text-[11px] font-bold text-[#ff8a63]">ادمین سایت</span>
+            )}
+            {target.role === "moderator" && (
+              <span className="rounded-full bg-[#34d3991f] px-2.5 py-0.5 text-[11px] font-bold text-success">ناظر محتوا</span>
+            )}
+          </h1>
+          <div className="mt-2 flex flex-wrap gap-1.5 text-[12px]">
+            <span className="rounded-full bg-card px-3 py-1 text-mute">
+              👥 {faNum(followersOf(target.id).length)} فالوکننده
+            </span>
+            <span className="rounded-full bg-card px-3 py-1 text-mute">
+              👤 {faNum(followingOf(target.id).length)} فالو‌شده
+            </span>
+            <span className="rounded-full bg-card px-3 py-1 text-mute">
+              📅 عضویت از {faJoinDate(target.createdAt)}
+            </span>
+          </div>
+        </div>
+        {/* فالو/آنفالو برای بینندهٔ لاگین‌شده */}
+        {viewer && !own && (
+          <button
+            onClick={toggleFollow}
+            className={`rounded-xl px-4 py-2.5 text-[13px] font-bold transition ${
+              isFollowing(viewer.id, target.id)
+                ? "border border-line bg-card text-mute hover:border-[#f87171] hover:text-danger"
+                : "bg-accent text-accent-ink hover:brightness-110"
+            }`}
+          >
+            {isFollowing(viewer.id, target.id) ? "✓ فالو‌شده — لغو" : "+ فالو"}
+          </button>
+        )}
+        {!viewer && (
+          <a
+            href="/#/auth"
+            className="rounded-xl border border-line bg-card px-4 py-2.5 text-[13px] text-mute transition hover:border-accent hover:text-ink"
+          >
+            ورود برای فالو و رأی
+          </a>
+        )}
+      </div>
+
+      {/* تب‌ها */}
+      <div className="mt-4 flex flex-wrap gap-2">
         <button onClick={() => setTab("diary")} className={tabCls(tab === "diary")} aria-pressed={tab === "diary"}>
-          🎞 دیاری {target.name}
+          🎞 دیاری
         </button>
         <button onClick={() => setTab("lists")} className={tabCls(tab === "lists")} aria-pressed={tab === "lists"}>
           🗂 لیست‌های عمومی
@@ -46,17 +118,18 @@ export default function ProfilePublicTabs({
         </button>
       </div>
 
+      {/* محتوای تب */}
       {tab === "diary" ? (
         watchlist
       ) : lists === null ? (
-        <p className="mx-auto max-w-3xl">
+        <p className="mt-6">
           <span className="flex items-center gap-2 text-[13px] text-mute">
             <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-line border-t-accent" aria-hidden />
             در حال خواندن لیست‌ها…
           </span>
         </p>
       ) : lists.length === 0 ? (
-        <div className="mx-auto max-w-3xl rounded-2xl border border-dashed border-line px-5 py-12 text-center">
+        <div className="mt-6 rounded-2xl border border-dashed border-line px-5 py-12 text-center">
           <div className="text-4xl">🗂</div>
           <h3 className="mt-3 font-extrabold">هنوز لیست عمومی‌ای ندارد</h3>
           <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">
@@ -64,7 +137,7 @@ export default function ProfilePublicTabs({
           </p>
         </div>
       ) : (
-        <div className="mx-auto grid max-w-3xl grid-cols-1 gap-3 min-[560px]:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 min-[860px]:grid-cols-3">
           {lists.map((l) => (
             <a
               key={l.id}

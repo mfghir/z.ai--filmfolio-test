@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "لیست‌های عمومی اعضا | FilmFolio",
   description:
     "مجموعه‌های موضوعی اعضای FilmFolio — لیست‌های فیلم و سریال که عمومی ساخته شده‌اند، با URL مستقل برای اشتراک‌گذاری.",
+  openGraph: { title: "لیست‌های عمومی اعضا | FilmFolio", type: "website" },
 };
 
 export default function Page() {

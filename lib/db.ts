@@ -24,7 +24,7 @@ export type ProfileRow = {
   id: string;
   username: string;
   email: string | null;
-  role: "user" | "admin";
+  role: "user" | "moderator" | "admin";
   provider: string;
   created_at: string;
 };
@@ -259,6 +259,16 @@ export async function renameProfileRow(uid: string, username: string): Promise<b
   const { error } = await supabase.from("profiles").update({ username }).eq("id", uid);
   if (error) {
     console.warn("rename:", error.message);
+    return false;
+  }
+  return true;
+}
+
+/* v6.2 — تغییر نقش کاربر (کاربر/ناظر محتوا/ادمین)؛ RLS فقط ادمین را اجازه می‌دهد */
+export async function updateProfileRole(uid: string, role: ProfileRow["role"]): Promise<boolean> {
+  const { error } = await supabase.from("profiles").update({ role }).eq("id", uid);
+  if (error) {
+    console.warn("updateRole:", error.message);
     return false;
   }
   return true;

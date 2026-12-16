@@ -263,6 +263,7 @@ export const activityFa: Record<string, string> = {
   "list-edit": "ویرایش لیست",
   "list-delete": "حذف لیست",
   "list-add": "افزودن فیلم به لیست",
+  "list-share": "اشتراک‌گذاری لیست با هم‌سفر",
   import: "ورودی JSON",
   "reset-data": "بازگشت به دادهٔ اولیه",
   "user-deleted": "حذف کاربر توسط ادمین",

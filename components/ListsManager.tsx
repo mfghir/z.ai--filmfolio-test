@@ -2,21 +2,25 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ConfirmModal from "./ConfirmModal";
+import Avatar from "./Avatar";
 import { Dialog, DialogCloseX, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { faNum } from "@/lib/constants";
 import {
+  addCollaborator,
   addListItem,
   createList,
   deleteList,
+  fetchCollaboratorLists,
   fetchListsForOwner,
+  removeCollaborator,
   removeListItem,
   saveItemPositions,
   updateList,
 } from "@/lib/lists";
-import { deriveItems, loadStore, logActivity, type AppUser } from "@/lib/storage";
+import { deriveItems, loadStore, loadUsers, logActivity, type AppUser } from "@/lib/storage";
 import type { ListVisibility, ListItemRow, MovieList } from "@/lib/types";
 import type { Item } from "@/lib/types";
 
@@ -33,11 +37,13 @@ type DlgState = null | { mode: "create" } | { mode: "edit"; list: MovieList };
 
 export default function ListsManager({ me }: { me: AppUser }) {
   const [lists, setLists] = useState<MovieList[] | null>(null); // null = در حال خواندن
+  const [shared, setShared] = useState<MovieList[] | null>(null); // v6.3 — لیست‌هایی که من هم‌سفرم
   const [openId, setOpenId] = useState<string | null>(null);
   const [dlg, setDlg] = useState<DlgState>(null);
   const [confirmDel, setConfirmDel] = useState<MovieList | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickQ, setPickQ] = useState("");
+  const [inviteUid, setInviteUid] = useState(""); // v6.3 — انتخاب عضو برای دعوت به سبد مشترک
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
@@ -46,19 +52,26 @@ export default function ListsManager({ me }: { me: AppUser }) {
   const [fDesc, setFDesc] = useState("");
   const [fVis, setFVis] = useState<ListVisibility>("public");
 
-  const openList = lists?.find((l) => l.id === openId) ?? null;
+  /* لیست باز‌شده ممکن است مال خودم باشد یا از بخش «مشترک با من» — v6.3 */
+  const openList = lists?.find((l) => l.id === openId) ?? shared?.find((l) => l.id === openId) ?? null;
+  const openIsShared = !!openList && !lists?.some((l) => l.id === openList.id);
 
   /* عنوان‌های استور خودم — منبع «افزودن به لیست» (کاتالوگ برای ادمین، افزوده‌ها برای کاربر عادی) */
   const myItems = useMemo(() => deriveItems(loadStore(me.id)) as Item[], [me.id]);
 
   useEffect(() => {
     void (async () => {
-      const l = await fetchListsForOwner(me.id);
-      setLists(l);
+      const [mine, collabs] = await Promise.all([fetchListsForOwner(me.id), fetchCollaboratorLists(me.id)]);
+      setLists(mine);
+      setShared(collabs);
     })();
   }, [me.id]);
 
-  const reload = async () => setLists(await fetchListsForOwner(me.id));
+  const reload = async () => {
+    const [mine, collabs] = await Promise.all([fetchListsForOwner(me.id), fetchCollaboratorLists(me.id)]);
+    setLists(mine);
+    setShared(collabs);
+  };
 
   const openDlg = (mode: "create" | "edit", list?: MovieList) => {
     if (mode === "create") {
@@ -176,6 +189,35 @@ export default function ListsManager({ me }: { me: AppUser }) {
       <span className="rounded-full bg-[#ffc85c1f] px-2.5 py-1 text-[11px] font-bold text-warn">🔒 خصوصی</span>
     );
 
+  /* ---------- v6.3 — سبد تماشای مشترک: دعوت/حذف هم‌سفر (فقط صاحب لیست) ---------- */
+  const invite = async () => {
+    if (!openList || !inviteUid) return;
+    setBusy(true);
+    const ok = await addCollaborator(openList.id, inviteUid);
+    setBusy(false);
+    if (ok) {
+      const name = loadUsers().find((u) => u.id === inviteUid)?.name ?? "عضو";
+      logActivity("list-share", me.id, me.name, `${name} → ${openList.title}`);
+      setInviteUid("");
+      await reload();
+    } else setErr("دعوت ثبت نشد — مهاجرت v6.2 اجرا شده است؟");
+  };
+
+  const uninvite = async (uid: string) => {
+    if (!openList) return;
+    setBusy(true);
+    await removeCollaborator(openList.id, uid);
+    setBusy(false);
+    await reload();
+  };
+
+  /* کاندیدهای دعوت — همهٔ اعضا به‌جز خودم، صاحب لیست و هم‌سفرهای فعلی */
+  const candidates = useMemo(() => {
+    if (!openList) return [];
+    const taken = new Set([openList.owner, ...(openList.collaborators ?? []).map((c) => c.uid)]);
+    return loadUsers().filter((u) => !taken.has(u.id));
+  }, [openList]);
+
   /* ---------- نمای جزئیات یک لیست ---------- */
   if (openList) {
     return (
@@ -199,20 +241,67 @@ export default function ListsManager({ me }: { me: AppUser }) {
                 </p>
               )}
             </div>
-            <div className="flex shrink-0 gap-2">
-              <Button variant="secondary" onClick={() => openDlg("edit", openList)}>
-                ✏️ ویرایش
-              </Button>
-              <Button variant="outline" onClick={() => setConfirmDel(openList)}>
-                🗑 حذف
-              </Button>
-            </div>
+            {!openIsShared && (
+              <div className="flex shrink-0 gap-2">
+                <Button variant="secondary" onClick={() => openDlg("edit", openList)}>
+                  ✏️ ویرایش
+                </Button>
+                <Button variant="outline" onClick={() => setConfirmDel(openList)}>
+                  🗑 حذف
+                </Button>
+              </div>
+            )}
+            {openIsShared && (
+              <span className="shrink-0 rounded-full bg-accent/15 px-3 py-1.5 text-[11.5px] font-bold text-accent">
+                🤝 سبد مشترک از {openList.ownerName ?? "عضو"}
+              </span>
+            )}
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-faint">
             {visChip(openList)}
             <span className="rounded-full bg-card px-2.5 py-1">{faNum(openList.items.length)} عنوان</span>
             <span>آخرین ویرایش: {faDate(openList.updatedAt)}</span>
+            {/* هم‌سفرها — فقط صاحب لیست می‌تواند حذف کند */}
+            {(openList.collaborators ?? []).map((c) => (
+              <span key={c.uid} className="flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-mute">
+                <Avatar uid={c.uid} name={c.name} size={18} />
+                {c.name}
+                {!openIsShared && (
+                  <button
+                    onClick={() => void uninvite(c.uid)}
+                    disabled={busy}
+                    className="text-[11px] text-danger transition hover:opacity-70"
+                    title="حذف هم‌سفر"
+                    aria-label={`حذف ${c.name} از هم‌سفرها`}
+                  >
+                    ✕
+                  </button>
+                )}
+              </span>
+            ))}
           </div>
+          {/* دعوت هم‌سفر — فقط برای صاحب لیست */}
+          {!openIsShared && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+              <span className="text-[12px] text-mute">🤝 دعوت به سبد تماشای مشترک:</span>
+              <Select value={inviteUid || undefined} onValueChange={setInviteUid}>
+                <SelectTrigger className="w-[170px]" aria-label="انتخاب عضو برای دعوت">
+                  <SelectValue placeholder="انتخاب عضو…" />
+                </SelectTrigger>
+                <SelectContent>
+                  {candidates.map((u) => (
+                    <SelectItem key={u.id} value={u.id}>
+                      {u.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button variant="secondary" onClick={() => void invite()} disabled={!inviteUid || busy}>
+                دعوت
+              </Button>
+              <span className="text-[11px] text-faint">هم‌سفرها مثل تو می‌توانند عنوان اضافه/حذف کنند و ترتیب را عوض کنند.</span>
+            </div>
+          )}
         </div>
 
         <div className="mt-4 flex items-center justify-between gap-2">
@@ -421,6 +510,49 @@ export default function ListsManager({ me }: { me: AppUser }) {
             </button>
           ))}
         </div>
+      )}
+
+      {/* ---------- v6.3 — لیست‌های مشترک با من (سبد تماشای مشترک) ---------- */}
+      {shared !== null && shared.length > 0 && (
+        <section className="mt-8">
+          <h2 className="text-[15px] font-extrabold">🤝 لیست‌های مشترک با من</h2>
+          <p className="mt-1 text-[12.5px] leading-6 text-mute">
+            صاحب لیست من را هم‌سفر کرده — مثل لیست خودم می‌توانم عنوان اضافه/حذف کنم و ترتیب را بچینم؛
+            فقط نام و دیده‌شدن لیست دست اوست.
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 min-[860px]:grid-cols-3">
+            {shared.map((l) => (
+              <button
+                key={l.id}
+                onClick={() => setOpenId(l.id)}
+                className="rounded-2xl border border-line bg-panel p-4 text-right transition hover:border-accent"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <b className="min-w-0 truncate text-[14px]" dir="auto">{l.title}</b>
+                  <span className="shrink-0 rounded-full bg-accent/15 px-2.5 py-1 text-[10.5px] font-bold text-accent">
+                    از {l.ownerName ?? "عضو"}
+                  </span>
+                </div>
+                {l.description && (
+                  <p className="mt-1 line-clamp-2 text-[12px] leading-6 text-mute" dir="auto">{l.description}</p>
+                )}
+                <div className="mt-3 flex gap-1.5">
+                  {l.items.slice(0, 6).map((row) =>
+                    row.poster ? (
+                      <img key={row.id} src={row.poster} alt="" referrerPolicy="no-referrer" loading="lazy" className="aspect-2/3 h-[56px] w-[38px] rounded-md border border-line object-cover" />
+                    ) : (
+                      <div key={row.id} className="grid aspect-2/3 h-[56px] w-[38px] place-items-center rounded-md border border-line bg-card text-sm">🎬</div>
+                    )
+                  )}
+                  {l.items.length === 0 && <span className="text-[11.5px] text-faint">خالی</span>}
+                </div>
+                <div className="mt-2.5 text-[11.5px] text-faint">
+                  {faNum(l.items.length)} عنوان · آخرین ویرایش {faDate(l.updatedAt)}
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
       )}
 
       {err && <p className="mt-3 text-[13px] text-danger">{err}</p>}

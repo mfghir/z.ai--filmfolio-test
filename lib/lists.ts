@@ -72,6 +72,34 @@ async function attachItems(lists: MovieList[]) {
   }
 }
 
+/* v6.3 — هم‌سفرهای چند لیست را یک‌جا می‌خواند (نام از profiles) */
+type CollabRow = { list_id: string; uid: string };
+
+async function attachCollaborators(lists: MovieList[]) {
+  const ids = lists.map((l) => l.id);
+  if (!ids.length) return;
+  const { data, error } = await supabase
+    .from("list_collaborators")
+    .select("list_id, uid")
+    .in("list_id", ids);
+  if (error) {
+    console.warn("list_collaborators:", error.message);
+    return; // مهاجرت v6.2 اجرا نشده — بدون هم‌سفر ادامه می‌دهیم
+  }
+  const rows = (data ?? []) as unknown as CollabRow[];
+  if (!rows.length) return;
+  const uids = [...new Set(rows.map((r) => r.uid))];
+  const { data: profiles } = await supabase
+    .from("profiles")
+    .select("id, username")
+    .in("id", uids);
+  const names = new Map((profiles ?? []).map((p) => [p.id as string, p.username as string]));
+  for (const r of rows) {
+    const l = lists.find((x) => x.id === r.list_id);
+    if (l) (l.collaborators ??= []).push({ uid: r.uid, name: names.get(r.uid) ?? "عضو" });
+  }
+}
+
 /* لیست‌های من — تازه به قدیمی بر اساس آخرین ویرایش */
 export async function fetchListsForOwner(owner: string): Promise<MovieList[]> {
   const { data, error } = await supabase
@@ -85,6 +113,7 @@ export async function fetchListsForOwner(owner: string): Promise<MovieList[]> {
   }
   const lists = ((data ?? []) as unknown as ListRow[]).map((r) => toList(r, []));
   await attachItems(lists);
+  await attachCollaborators(lists);
   return lists;
 }
 
@@ -102,6 +131,7 @@ export async function fetchPublicLists(limit = 200): Promise<MovieList[]> {
   }
   const lists = ((data ?? []) as unknown as ListRow[]).map((r) => toList(r, []));
   await attachItems(lists);
+  await attachCollaborators(lists);
   return lists;
 }
 
@@ -114,7 +144,44 @@ export async function fetchListById(id: string): Promise<MovieList | null> {
   }
   const list = toList(data as unknown as ListRow, []);
   await attachItems([list]);
+  await attachCollaborators([list]);
   return list;
+}
+
+/* v6.3 — لیست‌های مشترک با من (هم‌سفرم، صاحبش کسی دیگر است) */
+export async function fetchCollaboratorLists(uid: string): Promise<MovieList[]> {
+  const { data, error } = await supabase
+    .from("list_collaborators")
+    .select("list_id, lists(*)")
+    .eq("uid", uid);
+  if (error) {
+    console.warn("collab-lists:", error.message);
+    return [];
+  }
+  const rows = (data ?? []) as unknown as { list_id: string; lists: ListRow | ListRow[] | null }[];
+  const lists = rows
+    .map((r) => (Array.isArray(r.lists) ? r.lists[0] : r.lists))
+    .filter((l): l is ListRow => !!l)
+    .map((l) => toList(l, []));
+  await attachItems(lists);
+  return lists;
+}
+
+/* v6.3 — دعوت/حذف هم‌سفر (RLS فقط صاحب لیست را اجازه می‌دهد) */
+export async function addCollaborator(listId: string, uid: string): Promise<boolean> {
+  const { error } = await supabase.from("list_collaborators").insert({ list_id: listId, uid });
+  if (error) console.warn("collab-add:", error.message);
+  return !error;
+}
+
+export async function removeCollaborator(listId: string, uid: string): Promise<boolean> {
+  const { error } = await supabase
+    .from("list_collaborators")
+    .delete()
+    .eq("list_id", listId)
+    .eq("uid", uid);
+  if (error) console.warn("collab-remove:", error.message);
+  return !error;
 }
 
 export async function createList(e: {

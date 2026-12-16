@@ -52,6 +52,19 @@ export default function SearchPage() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
+  /* v6.3 — جست‌وجوی زنده: ۲۶۰ms پس از آخرین حرف، نتیجه و URL به‌روز می‌شود
+     (replaceState تا تاریخ‌چه با هر حرف پر نشود؛ دکمهٔ «جست‌وجو» هم فوری اجرا می‌کند) */
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const live = q.trim();
+      if (live !== submitted) {
+        history.replaceState(null, "", live ? `/search?q=${encodeURIComponent(live)}` : "/search");
+        setSubmitted(live);
+      }
+    }, 260);
+    return () => clearTimeout(t);
+  }, [q, submitted]);
+
   const query = submitted.trim().toLowerCase();
 
   /* نتیجه‌ها — محاسبهٔ سبک سمت کلاینت روی کِش */
@@ -81,7 +94,7 @@ export default function SearchPage() {
       <h1 className="text-[clamp(1.3rem,4.5vw,1.8rem)] font-extrabold leading-relaxed">جست‌وجوی سراسری</h1>
       <p className="mt-1.5 max-w-[70ch] text-[13.5px] leading-7 text-mute">
         یک‌جا در کاتالوگ {faNum(catalog().length)} عنوانی، نام اعضا و لیست‌های عمومی بگرد —
-        URL هر جست‌وجو هم مستقل است و قابل اشتراک‌گذاری.
+        نتیجه‌ها لحظه‌ای با تایپ به‌روز می‌شوند و URL هر جست‌وجو مستقل و قابل اشتراک‌گذاری است.
       </p>
 
       {/* جعبهٔ جست‌وجو */}

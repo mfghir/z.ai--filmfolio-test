@@ -73,4 +73,6 @@ export type MovieList = {
   createdAt: string;
   updatedAt: string;
   items: ListItemRow[]; // هنگام خواندن از list_items پر می‌شود (به‌ترتیب position)
+  /* v6.3 — هم‌سفرهای «سبد تماشای مشترک» (جدول list_collaborators)؛ اختیاری */
+  collaborators?: { uid: string; name: string }[];
 };

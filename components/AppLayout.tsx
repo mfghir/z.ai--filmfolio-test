@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { faNum } from "@/lib/constants";
 import { followersOf, followingOf, inboxSeenTs, ownerInbox, unreadInboxCount, type AppUser } from "@/lib/storage";
+import { subscribeMyNotifications } from "@/lib/notifications";
 import { getTheme, setTheme, type Theme } from "@/lib/theme";
 
 /* بخش‌های اصلی سایت — گروه اول سایدبار */
@@ -59,11 +60,27 @@ export default function AppLayout({
   const [drawer, setDrawer] = useState(false); // دراور موبایل
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [theme, setThemeState] = useState<Theme>("dark");
+  /* v6.3 — توست‌های اعلان زنده (Supabase Realtime) */
+  const [toasts, setToasts] = useState<{ key: number; title: string; sub?: string }[]>([]);
 
   /* بعد از mount تم واقعی خوانده شود — با prerender تداخل نداشته باشد */
   useEffect(() => {
     setThemeState(getTheme());
   }, []);
+
+  /* v6.3 — سابسکرایپشن زندهٔ اعلان‌ها: هر INSERT → توست پایین صفحه.
+     اگر Realtime در Supabase فعال نشده باشد، فقط رویدادی نمی‌رسد و چیزی نمی‌شکند. */
+  useEffect(() => {
+    if (!me.id) return;
+    const unsub = subscribeMyNotifications(me.id, (n) => {
+      const p = n.payload ?? {};
+      const who = typeof p.voter_name === "string" ? p.voter_name : "یک عضو";
+      const text = typeof p.text === "string" ? p.text.slice(0, 90) : "";
+      setToasts((t) => [...t.slice(-2), { key: n.id, title: `💬 کامنت جدید از ${who}`, sub: text }]);
+      window.setTimeout(() => setToasts((t) => t.filter((x) => x.key !== n.id)), 6500);
+    });
+    return unsub;
+  }, [me.id]);
 
   const closeAll = () => {
     setDrawer(false);
@@ -286,6 +303,29 @@ export default function AppLayout({
             {panelBody}
           </aside>
         </>
+      )}
+
+      {/* v6.3 — توست‌های اعلان زنده؛ کلیک → صفحهٔ اعلان‌ها */}
+      {toasts.length > 0 && (
+        <div className="pointer-events-none fixed bottom-4 left-1/2 z-[80] flex w-[min(92vw,420px)] -translate-x-1/2 flex-col gap-2">
+          {toasts.map((t) => (
+            <button
+              key={t.key}
+              onClick={() => {
+                setToasts((x) => x.filter((y) => y.key !== t.key));
+                go("#/notifications");
+              }}
+              className="pointer-events-auto rounded-2xl border border-line bg-panel px-4 py-3 text-right shadow-lg transition hover:border-accent"
+            >
+              <b className="block text-[13px]">{t.title}</b>
+              {t.sub && (
+                <span className="mt-0.5 block truncate text-[12px] text-mute" dir="auto">
+                  {t.sub}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
       )}
 
       {/* مودال تأیید خروج */}

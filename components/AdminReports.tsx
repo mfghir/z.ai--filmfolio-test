@@ -67,6 +67,12 @@ export default function AdminReports({ me }: { me: AppUser }) {
     return c;
   }, [rows]);
 
+  /* v6.3 — گزارش‌های ثبت‌شده در ۷ روز گذشته */
+  const weekCount = useMemo(() => {
+    const weekAgo = Date.now() - 7 * 864e5;
+    return (rows ?? []).filter((r) => Date.parse(r.createdAt) >= weekAgo).length;
+  }, [rows]);
+
   const tabCls = (on: boolean) =>
     `rounded-xl px-3.5 py-2 text-[12.5px] font-bold transition ${
       on ? "bg-accent text-accent-ink" : "border border-line bg-panel text-mute hover:text-ink"
@@ -85,8 +91,23 @@ export default function AdminReports({ me }: { me: AppUser }) {
       </div>
       <p className="mt-1.5 text-[13.5px] leading-7 text-mute">
         تخلف‌هایی که اعضا از پنجرهٔ بازخورد فیلم‌ها گزارش کرده‌اند. رسیدگی فقط همین‌جا ممکن است و
-        ثبت آن در سمت سرور محدود به نقش ادمین است — حساب فعلی تو: {me.name}.
+        ثبت آن در سمت سرور محدود به نقش ادمین یا ناظر محتوا است — حساب فعلی تو: {me.name}.
       </p>
+
+      {/* v6.3 — نوار آمار رسیدگی (پنل آمار ناظر محتوا/ادمین) */}
+      {rows !== null && rows.length > 0 && (
+        <div className="mt-4 grid grid-cols-2 gap-2 min-[560px]:grid-cols-4">
+          <StatBox icon="🚩" label="کل گزارش‌ها" value={faNum(counts.all)} />
+          <StatBox
+            icon="⏳"
+            label="در انتظار رسیدگی"
+            value={faNum(counts.open)}
+            tone={counts.open > 0 ? "warn" : undefined}
+          />
+          <StatBox icon="✓" label="رسیدگی‌شده" value={faNum(counts.resolved)} />
+          <StatBox icon="🗓" label="گزارش این هفته" value={faNum(weekCount)} />
+        </div>
+      )}
 
       {/* تب‌های وضعیت */}
       <div className="mt-4 flex flex-wrap gap-2">
@@ -167,6 +188,18 @@ export default function AdminReports({ me }: { me: AppUser }) {
       )}
 
       {err && <p className="mt-3 text-[13px] text-danger">{err}</p>}
+    </div>
+  );
+}
+
+/* v6.3 — جعبهٔ آمار کوچک برای نوار بالای صف گزارش */
+function StatBox({ icon, label, value, tone }: { icon: string; label: string; value: string; tone?: "warn" }) {
+  return (
+    <div className="rounded-2xl border border-line bg-panel px-3.5 py-3">
+      <div className="text-[11px] text-faint">
+        <span aria-hidden>{icon}</span> {label}
+      </div>
+      <b className={`mt-1 block text-[17px] ${tone === "warn" ? "text-warn" : ""}`}>{value}</b>
     </div>
   );
 }

@@ -59,3 +59,33 @@ export async function markNotificationRead(id: number): Promise<boolean> {
   if (error) console.warn("notification-read:", error.message);
   return !error;
 }
+
+/* v6.3 — اعلان زنده: INSERTهای جدول notifications برای همین کاربر لحظه‌ای می‌رسند.
+   نیازمند مهاجرت v6.2 (افزودن جدول به پابلیکیشن supabase_realtime)؛
+   اگر فعال نشده باشد فقط هیچ رویدادی نمی‌رسد — چیزی نمی‌شکند. */
+export function subscribeMyNotifications(
+  uid: string,
+  onInsert: (n: NotificationRow) => void
+): () => void {
+  const channel = supabase
+    .channel("notif-" + uid)
+    .on(
+      "postgres_changes",
+      { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${uid}` },
+      (payload) => {
+        const r = payload.new as Record<string, unknown>;
+        onInsert({
+          id: Number(r.id),
+          userId: r.user_id as string,
+          type: r.type as string,
+          payload: (r.payload as Record<string, unknown> | null) ?? null,
+          read: (r.read as boolean) ?? false,
+          createdAt: r.created_at as string,
+        });
+      }
+    )
+    .subscribe();
+  return () => {
+    void supabase.removeChannel(channel);
+  };
+}

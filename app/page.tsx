@@ -18,6 +18,7 @@ import Settings from "@/components/Settings";
 import UserDash from "@/components/UserDash";
 import UsersPage from "@/components/UsersPage";
 import Watchlist from "@/components/Watchlist";
+import ProfilePublicTabs from "@/components/public/ProfilePublicTabs";
 import { authSignOut, supabase } from "@/lib/db";
 import { bootApp, dbState, loadUsers, logActivity, onData, type AppUser } from "@/lib/storage";
 
@@ -184,16 +185,22 @@ export default function FilmFolio() {
   if (view.kind === "profile") {
     const target = loadUsers().find((u) => u.id === view.uid);
     if (target) {
+      /* v6.1 — پروفایل عمومی با دو تب: دیاری (همان Watchlist) + لیست‌های عمومی */
       return (
-        <Watchlist
+        <ProfilePublicTabs
           key={target.id}
-          user={target}
-          isOwn={target.id === session?.id}
-          viewer={session}
-          onHome={goHome}
-          onLogout={handleLogout}
-          onLogin={goAuth}
-          onNavHash={nav}
+          target={target}
+          watchlist={
+            <Watchlist
+              user={target}
+              isOwn={target.id === session?.id}
+              viewer={session}
+              onHome={goHome}
+              onLogout={handleLogout}
+              onLogin={goAuth}
+              onNavHash={nav}
+            />
+          }
         />
       );
     }

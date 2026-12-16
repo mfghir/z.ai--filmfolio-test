@@ -1,4 +1,4 @@
-# اتصال FilmFolio به Supabase و Vercel — راه‌اندازی نهایی (v6.0-alpha)
+# اتصال FilmFolio به Supabase و Vercel — راه‌اندازی نهایی (v6.1-alpha)
 
 مهاجرت کد انجام شده: اکانت‌ها با **Supabase Auth** (ایمیل/رمز واقعی + گوگل OAuth)، داده‌ها در **Postgres** و آواتارها در جدول `avatars`. امنیت با **RLS** تضمین شده و خروجی استاتیک (`output: "export"`) دست‌نخورده مانده. کلیدهای پروژه در `.env.local` گذاشته شده‌اند (در build تزریق می‌شوند).
 

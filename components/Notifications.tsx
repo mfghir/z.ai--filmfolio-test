@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Avatar from "./Avatar";
 import { faNum } from "@/lib/constants";
+import { fetchMyNotifications, markNotificationRead, type NotificationRow } from "@/lib/notifications";
 import { deriveItems, loadStore, markInboxSeen, ownerInbox, inboxSeenTs, type AppUser } from "@/lib/storage";
 import type { Item } from "@/lib/types";
 
@@ -30,6 +31,24 @@ export default function Notifications({ me }: { me: AppUser }) {
   );
   const titleOf = (id: string) => items.find((it) => it.id === id)?.t ?? "عنوان حذف‌شده";
   const unread = inbox.filter((f) => f.ts > seen).length;
+
+  /* اعلان‌های جدول notifications (v6.1) — کامنت‌های ثبت‌شده از v6.0 به بعد؛
+     صندوق پایین همان تاریخچهٔ کامل با دکمه‌های مدیریت است */
+  const [dbRows, setDbRows] = useState<NotificationRow[] | null>(null);
+  useEffect(() => {
+    void (async () => setDbRows(await fetchMyNotifications(me.id)))();
+  }, [me.id]);
+  const unreadDb = dbRows?.filter((r) => !r.read).length ?? 0;
+  const markDb = async (id: number) => {
+    if (await markNotificationRead(id)) {
+      setDbRows((rows) => rows?.map((r) => (r.id === id ? { ...r, read: true } : r)) ?? null);
+    }
+  };
+  const markAllDb = async () => {
+    if (!dbRows) return;
+    for (const r of dbRows.filter((x) => !x.read)) await markNotificationRead(r.id);
+    setDbRows((rows) => rows?.map((r) => ({ ...r, read: true })) ?? null);
+  };
 
   /* شمار هر دسته — یک ردیف با رأی و کامنت در هر دو دستهٔ خودش می‌آید */
   const countOf = (c: Cat) =>
@@ -85,6 +104,52 @@ export default function Notifications({ me }: { me: AppUser }) {
         این‌جا فقط خبرهاست: هر لایک، دیس‌لایک یا کامنتی که بقیه روی عنوان‌های لیستت ثبت می‌کنند اعلام می‌شود.
         کامنت‌ها تا وقتی در صفحهٔ «کامنت‌ها» تأییدشان کنی زیر فیلم منتشر نمی‌شوند.
       </p>
+
+      {/* اعلان‌های سامانه — از جدول notifications (v6.1) */}
+      {dbRows && dbRows.length > 0 && (
+        <div className="mt-4 rounded-2xl border border-line bg-panel p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <b className="text-[13px]">
+              🔔 اعلان‌های سامانه
+              {unreadDb > 0 && (
+                <span className="ms-2 rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-accent-ink">
+                  {faNum(unreadDb)} جدید
+                </span>
+              )}
+            </b>
+            {unreadDb > 0 && (
+              <button onClick={() => void markAllDb()} className="text-[12px] text-mute transition hover:text-ink">
+                ✓ همه خوانده شد
+              </button>
+            )}
+          </div>
+          <div className="mt-2 flex flex-col gap-1.5">
+            {dbRows.slice(0, 12).map((r) => {
+              const p = (r.payload ?? {}) as { voter_name?: string; movie_id?: string; text?: string };
+              return (
+                <div
+                  key={r.id}
+                  className={`rounded-xl border px-3 py-2 text-[12.5px] leading-6 ${
+                    r.read ? "border-line bg-card text-mute" : "border-accent/50 bg-accent/5 text-ink"
+                  }`}
+                >
+                  <b dir="auto">{p.voter_name ?? "یک عضو"}</b> روی «<b>{titleOf(p.movie_id ?? "")}</b>» کامنت گذاشت 💬
+                  {p.text && <span className="text-faint" dir="auto"> — «{p.text}»</span>}
+                  {!r.read && (
+                    <button
+                      onClick={() => void markDb(r.id)}
+                      className="ms-2 text-[11.5px] text-faint transition hover:text-ink"
+                      title="علامت‌گذاری خوانده‌شده"
+                    >
+                      ✓ خواندم
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* دسته‌بندی و فیلتر */}
       <div className="mt-4 flex flex-wrap items-center gap-2">

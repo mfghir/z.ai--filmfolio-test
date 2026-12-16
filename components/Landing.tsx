@@ -73,6 +73,15 @@ export default function Landing({
               </Button>
             </div>
           )}
+          {/* صفحات عمومی با URL مستقل (v6.1) — برای مهمان و عضو */}
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5">
+            <Button variant="outline" asChild>
+              <a href="/discover">🔎 کشف عنوان‌ها</a>
+            </Button>
+            <Button variant="outline" asChild>
+              <a href="/lists">🗂 لیست‌های اعضا</a>
+            </Button>
+          </div>
           {/* آمارهای کیس‌استادی */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-[11.5px] text-faint">
             <span className="rounded-full border border-line bg-panel px-3 py-1.5">

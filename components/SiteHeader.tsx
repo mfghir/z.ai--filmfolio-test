@@ -19,14 +19,14 @@ import { getTheme, setTheme, type Theme } from "@/lib/theme";
    هدر sticky است و در همهٔ صفحات عمومی ثابت می‌ماند */
 export default function SiteHeader({
   me,
-  page = "home", // home | users — کدام لینک‌ها نشان داده شوند
+  page = "home", // home | users | discover | lists | movie — سه تای آخر صفحات واقعی URLدار (v6.1)
   onLogin,
   onDash,
   onLogout,
   onSite,
 }: {
   me: AppUser | null;
-  page?: "home" | "users";
+  page?: "home" | "users" | "discover" | "lists" | "movie";
   onLogin: () => void;
   onDash: () => void;
   onLogout: () => void;
@@ -45,6 +45,9 @@ export default function SiteHeader({
 
   const linkCls =
     "hidden cursor-pointer rounded-xl px-3 py-2 text-[13px] text-mute transition hover:bg-card hover:text-ink sm:block";
+  /* لینک‌های واقعی URLدار — حالت فعال با پس‌زمینهٔ کارت (v6.1) */
+  const realOn =
+    "hidden cursor-pointer rounded-xl bg-card px-3 py-2 text-[13px] font-bold text-accent sm:block";
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-panel/95 backdrop-blur">
@@ -67,7 +70,7 @@ export default function SiteHeader({
                   تماس با ما
                 </a>
               </>
-            ) : (
+            ) : page === "users" ? (
               <>
                 <button onClick={() => onSite("#/users")} className="hidden cursor-pointer rounded-xl bg-card px-3 py-2 text-[13px] font-bold text-accent sm:block">
                   لیست کاربران
@@ -75,6 +78,19 @@ export default function SiteHeader({
                 <button onClick={() => onSite("#/")} className={linkCls}>
                   صفحهٔ اصلی
                 </button>
+              </>
+            ) : (
+              /* صفحات واقعی /discover · /lists · /movie/[id] (v6.1) */
+              <>
+                <a href="/discover" className={page === "discover" ? realOn : linkCls}>
+                  کشف عنوان‌ها
+                </a>
+                <a href="/lists" className={page === "lists" ? realOn : linkCls}>
+                  لیست‌های اعضا
+                </a>
+                <a href="/#/users" className={linkCls}>
+                  لیست کاربران
+                </a>
               </>
             )}
           </nav>

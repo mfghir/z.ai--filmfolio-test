@@ -102,11 +102,33 @@ export type PartyMovie = {
   year: number | null;
 };
 
+/* v6.8 — ترجمهٔ خطای Supabase به راهنمای فارسیِ دقیق و قابل‌اجرا */
+export function describePartyError(code: string, msg: string): string {
+  const m = msg || "";
+  if (code === "42P01" || code === "PGRST205" || /does not exist/i.test(m))
+    return "جدول‌های «تماشای گروهی» هنوز در Supabase ساخته نشده‌اند — فایل supabase-migration-party.sql را در SQL Editor اجرا کن (یک‌بار کافی است؛ اجرای دوباره بی‌خطر است).";
+  if (code === "42501" || /row-level security/i.test(m))
+    return "سیاست‌های RLS اجازهٔ ساخت اتاق را نمی‌دهند — مهاجرت ناقص اجرا شده؛ همان فایل supabase-migration-party.sql را دوباره اجرا کن (idempotent است).";
+  if (/failed to fetch|fetch failed|network/i.test(m))
+    return "ارتباط با Supabase برقرار نشد — اینترنت را چک کن؛ اگر مدتی وارد نشده بودی، پروژهٔ Supabase ممکن است pause شده باشد (از پنل، Resume کن).";
+  if (/JWT|expired|invalid claim/i.test(m))
+    return "نشست ورود منقضی شده — خارج شو و دوباره وارد شو.";
+  return `خطای Supabase: ${code ? code + " · " : ""}${m || "نامشخص"}`;
+}
+
+/* v6.8 — چک سلامت جدول‌های اتاق؛ رشتهٔ خالی یعنی همه‌چیز آماده است */
+export async function partyHealthCheck(): Promise<string> {
+  const { error } = await supabase.from("watch_rooms").select("id").limit(1);
+  return error ? describePartyError(error.code ?? "", error.message) : "";
+}
+
+export type CreateRoomResult = { room: PartyRoom | null; hint: string };
+
 /* ساخت اتاق جدید — تلاش تا ۳ بار برای تداخل کد یکتا */
 export async function createPartyRoom(
   host: { uid: string; name: string },
   movie: PartyMovie
-): Promise<PartyRoom | null> {
+): Promise<CreateRoomResult> {
   for (let attempt = 0; attempt < 3; attempt++) {
     const code = newCode();
     const { data, error } = await supabase
@@ -122,14 +144,14 @@ export async function createPartyRoom(
       })
       .select("*")
       .single();
-    if (!error && data) return toRoom(data as unknown as RoomRow);
+    if (!error && data) return { room: toRoom(data as unknown as RoomRow), hint: "" };
     if (error && !/duplicate|unique/i.test(error.message)) {
       console.warn("party-create:", error.message);
-      return null; // خطای غیر از تداخل کد — احتمالاً مهاجرت اجرا نشده
+      return { room: null, hint: describePartyError(error.code ?? "", error.message) };
     }
   }
   console.warn("party-create: code collision ×3");
-  return null;
+  return { room: null, hint: "ساختن کد یکتا بعد از ۳ تلاش ممکن نشد — یک‌بار دیگر امتحان کن." };
 }
 
 export async function fetchRoomByCode(code: string): Promise<PartyRoom | null> {

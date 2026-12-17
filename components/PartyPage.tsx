@@ -16,6 +16,7 @@ import {
   fetchRoomMessages,
   fetchRoomReactions,
   inviteToRoom,
+  partyHealthCheck,
   reopenRoom,
   sendPartyMessage,
   subscribeParty,
@@ -89,6 +90,8 @@ export default function PartyPage({ me }: { me: AppUser }) {
   const [schedOpen, setSchedOpen] = useState(false);
   const [schedTime, setSchedTime] = useState("");
   const [myRooms, setMyRooms] = useState<PartyRoom[]>([]);
+  /* v6.8 — چک سلامت جدول‌ها: اگر مهاجرت اجرا نشده باشد، راهنما روی لندینگ می‌آید */
+  const [setupHint, setSetupHint] = useState("");
   const chatRef = useRef<HTMLDivElement | null>(null);
 
   const memberNames = useMemo(() => [me.name, ...members.map((m) => m.name)], [me.name, members]);
@@ -125,6 +128,11 @@ export default function PartyPage({ me }: { me: AppUser }) {
     if (!me.id) return;
     void (async () => setMyRooms(await fetchMyRooms(me.id)))();
   }, [me.id]);
+
+  /* v6.8 — چک سلامت جدول‌های اتاق (یک‌بار در ورود به لندینگ) */
+  useEffect(() => {
+    void (async () => setSetupHint(await partyHealthCheck()))();
+  }, []);
 
   /* سابسکرایپشن زندهٔ اتاق جاری */
   useEffect(() => {
@@ -182,20 +190,20 @@ export default function PartyPage({ me }: { me: AppUser }) {
 
   const createWith = async (it: Item) => {
     setBusy(true);
-    const r = await createPartyRoom({ uid: me.id, name: me.name }, {
+    const res = await createPartyRoom({ uid: me.id, name: me.name }, {
       id: it.id,
       title: it.t,
       poster: it.poster ?? null,
       year: it.year ?? null,
     });
     setBusy(false);
-    if (!r) {
-      setErr("ساخت اتاق ممکن نشد — مهاجرت v6.3 در Supabase اجرا شده است؟");
+    if (!res.room) {
+      setErr(`ساخت اتاق ممکن نشد — ${res.hint}`);
       return;
     }
-    logActivity("party-create", me.id, me.name, `${it.t} · ${r.code}`);
-    setRoom(r);
-    goCode(r.code);
+    logActivity("party-create", me.id, me.name, `${it.t} · ${res.room.code}`);
+    setRoom(res.room);
+    goCode(res.room.code);
   };
 
   const join = async () => {
@@ -406,6 +414,18 @@ export default function PartyPage({ me }: { me: AppUser }) {
           <p className="mt-4 rounded-xl border border-danger/25 bg-danger/5 px-4 py-3 text-[13px] text-danger">
             اتاقی با این کد پیدا نشد — کد را چک کن یا اتاق جدید بساز.
           </p>
+        )}
+
+        {/* v6.8 — پنل راه‌اندازی: جدول‌های اتاق در Supabase نیست */}
+        {setupHint && (
+          <div className="mt-4 rounded-2xl border border-warn/25 bg-warn/5 p-4">
+            <b className="text-[13.5px]">⚙️ یک‌بار راه‌اندازی لازم است</b>
+            <p className="mt-1.5 text-[12.5px] leading-6 text-mute">{setupHint}</p>
+            <p className="mt-1.5 text-[11.5px] leading-6 text-faint">
+              مسیر: پنل Supabase → SQL Editor → New query → محتوای فایل{" "}
+              <b dir="ltr">supabase-migration-party.sql</b> را paste کن → Run. بعد همین صفحه را رفرش کن.
+            </p>
+          </div>
         )}
 
         <div className="mt-5 grid grid-cols-1 gap-3 min-[620px]:grid-cols-2">

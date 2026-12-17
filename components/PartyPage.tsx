@@ -11,10 +11,12 @@ import { renderWithMentions } from "@/lib/mentions";
 import {
   closePartyRoom,
   createPartyRoom,
+  fetchMyRooms,
   fetchRoomByCode,
   fetchRoomMessages,
   fetchRoomReactions,
   inviteToRoom,
+  reopenRoom,
   sendPartyMessage,
   subscribeParty,
   toggleReaction,
@@ -47,6 +49,8 @@ const goCode = (code: string) => {
 
 const faTime = (iso: string) =>
   new Date(iso).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+const faDay = (iso: string) =>
+  new Date(iso).toLocaleDateString("fa-IR", { month: "short", day: "numeric" });
 
 /* v6.5 — ایموجی‌های ری‌اکشن چت */
 const EMOJIS = ["👍", "😂", "❤️", "😮"] as const;
@@ -81,6 +85,10 @@ export default function PartyPage({ me }: { me: AppUser }) {
   const [reacts, setReacts] = useState<Record<number, Record<string, string[]>>>({});
   const [invOpen, setInvOpen] = useState(false);
   const [invited, setInvited] = useState<Set<string>>(new Set());
+  /* v6.6 — زمان‌بندی شروع و آرشیو اتاق‌ها */
+  const [schedOpen, setSchedOpen] = useState(false);
+  const [schedTime, setSchedTime] = useState("");
+  const [myRooms, setMyRooms] = useState<PartyRoom[]>([]);
   const chatRef = useRef<HTMLDivElement | null>(null);
 
   const memberNames = useMemo(() => [me.name, ...members.map((m) => m.name)], [me.name, members]);
@@ -111,6 +119,12 @@ export default function PartyPage({ me }: { me: AppUser }) {
     const t = window.setInterval(() => setNowTs(Date.now()), 500);
     return () => window.clearInterval(t);
   }, []);
+
+  /* v6.6 — آرشیو اتاق‌های میزبانی‌شدهٔ من برای لندینگ */
+  useEffect(() => {
+    if (!me.id) return;
+    void (async () => setMyRooms(await fetchMyRooms(me.id)))();
+  }, [me.id]);
 
   /* سابسکرایپشن زندهٔ اتاق جاری */
   useEffect(() => {
@@ -254,16 +268,23 @@ export default function PartyPage({ me }: { me: AppUser }) {
     }
   };
 
-  /* ---------- v6.5 — تایمر همگام تماشا: شمارش ۳-۲-۱ + مکث/پایان (میزبان) ---------- */
+  /* ---------- v6.5/6.6 — تایمر همگام: idle / scheduled / running / paused ---------- */
+  const startMs = room && room !== "notfound" && room.watchStartedAt ? Date.parse(room.watchStartedAt) : 0;
+  const untilStart =
+    room && room !== "notfound" && room.watchState === "scheduled" && startMs
+      ? Math.max(0, Math.ceil((startMs - nowTs) / 1000))
+      : 0;
   const watchElapsed = (() => {
     if (!room || room === "notfound") return 0;
-    if (room.watchState === "running" && room.watchStartedAt)
-      return room.watchElapsedSec + Math.max(0, Math.floor((nowTs - Date.parse(room.watchStartedAt)) / 1000));
+    const t = startMs ? Math.floor((nowTs - startMs) / 1000) : 0;
+    if (room.watchState === "running") return room.watchElapsedSec + Math.max(0, t);
+    /* زمان‌بندی‌شده: تا رسیدن ساعت شمارش معکوس، بعد از آن همان ۳-۲-۱ و شمارش */
+    if (room.watchState === "scheduled") return Math.max(0, t);
     if (room.watchState === "paused") return room.watchElapsedSec;
     return 0;
   })();
   const countdown =
-    room && room !== "notfound" && room.watchState === "running"
+    room && room !== "notfound" && (room.watchState === "running" || (room.watchState === "scheduled" && !untilStart))
       ? watchElapsed < 3
         ? faNum(Math.ceil(3 - watchElapsed))
         : watchElapsed < 4
@@ -303,6 +324,45 @@ export default function PartyPage({ me }: { me: AppUser }) {
       setRoom({ ...room, watchState: nextState, watchStartedAt: nextStarted, watchElapsedSec: nextElapsed });
       logActivity(action === "start" || action === "resume" ? "party-watch-start" : "party-watch-stop", me.id, me.name, room.code);
     } else setErr("تغییر تایمر ممکن نشد — فقط میزبان اجازه دارد");
+  };
+
+  /* ---------- v6.6 — زمان‌بندی شروع: رأس ساعت مشخص ---------- */
+  const scheduleStart = async (target: Date) => {
+    if (!room || room === "notfound") return;
+    setBusy(true);
+    const iso = target.toISOString();
+    const ok = await updateWatchState(room.id, "scheduled", { startedAt: iso, elapsedSec: 0 });
+    setBusy(false);
+    if (ok) {
+      setRoom({ ...room, watchState: "scheduled", watchStartedAt: iso, watchElapsedSec: 0 });
+      logActivity("party-watch-schedule", me.id, me.name, room.code);
+    } else setErr("زمان‌بندی ممکن نشد — فقط میزبان اجازه دارد");
+  };
+
+  const applySchedTime = () => {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(schedTime.trim());
+    if (!m) {
+      setErr("ساعت را به شکل HH:MM بنویس");
+      return;
+    }
+    const d = new Date();
+    d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+    if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1); // ساعت گذشته → فردا
+    setErr("");
+    setSchedOpen(false);
+    void scheduleStart(d);
+  };
+
+  /* ---------- v6.6 — آرشیو: بازکردن دوبارهٔ اتاق قبلی ---------- */
+  const reopen = async (r: PartyRoom) => {
+    setBusy(true);
+    const ok = await reopenRoom(r.id);
+    setBusy(false);
+    if (ok) {
+      logActivity("party-reopen", me.id, me.name, r.code);
+      setMyRooms((list) => list.map((x) => (x.id === r.id ? { ...x, open: true } : x)));
+      goCode(r.code);
+    } else setErr("بازکردن اتاق ممکن نشد");
   };
 
   /* ---------- v6.5 — دعوت فالوها و ری‌اکشن پیام‌ها ---------- */
@@ -386,6 +446,35 @@ export default function PartyPage({ me }: { me: AppUser }) {
         </div>
 
         {err && <p className="mt-3 text-[13px] text-danger">{err}</p>}
+
+        {/* v6.6 — آرشیو اتاق‌های قبلی من */}
+        {myRooms.length > 0 && (
+          <div className="mt-4 rounded-2xl border border-line bg-panel p-4">
+            <div className="flex items-center justify-between gap-2">
+              <b className="text-[13px]">🗂 اتاق‌های قبلی من</b>
+              <span className="text-[11px] text-faint">{faNum(myRooms.length)} اتاق اخیر</span>
+            </div>
+            <div className="mt-2 flex flex-col gap-1.5">
+              {myRooms.map((r) => (
+                <div key={r.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-card px-3 py-2">
+                  <b className="min-w-0 flex-1 truncate text-[12.5px]" dir="auto">{r.movieTitle || "بدون فیلم"}</b>
+                  <span className="text-[11px] text-faint">{faDay(r.createdAt)}</span>
+                  {r.open ? (
+                    <>
+                      <span className="rounded-full bg-[#34d3991f] px-2 py-0.5 text-[10.5px] font-bold text-success">باز</span>
+                      <Button variant="secondary" onClick={() => goCode(r.code)}>ورود</Button>
+                    </>
+                  ) : (
+                    <>
+                      <span className="rounded-full bg-card px-2 py-0.5 text-[10.5px] font-bold text-faint">بسته</span>
+                      <Button variant="secondary" onClick={() => void reopen(r)}>بازکردن دوباره</Button>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* پیکر فیلم برای ساخت اتاق */}
         {pickOpen && (
@@ -504,19 +593,39 @@ export default function PartyPage({ me }: { me: AppUser }) {
           </div>
         </div>
 
-        {/* v6.5 — تایمر همگام تماشا */}
-        <div className={`mt-3 rounded-2xl border px-4 py-3.5 ${room.watchState === "running" ? "border-accent/50 bg-accent/5" : "border-line bg-card"}`}>
+        {/* v6.5/6.6 — تایمر همگام تماشا */}
+        <div className={`mt-3 rounded-2xl border px-4 py-3.5 ${
+          room.watchState === "running" || (room.watchState === "scheduled" && !untilStart)
+            ? "border-accent/50 bg-accent/5"
+            : room.watchState === "scheduled"
+              ? "border-[#ffc85c40] bg-[#ffc85c0d]"
+              : "border-line bg-card"
+        }`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-[11px] font-bold text-faint">تایمر همگام تماشا</div>
-              <b className="text-[22px] leading-8" dir="ltr">
-                {room.watchState === "idle" && watchElapsed === 0 ? "--:--" : mmss(watchElapsed)}
-              </b>
-              {room.watchState === "paused" && <span className="ms-2 text-[11.5px] font-bold text-warn">⏸ مکث</span>}
+              {room.watchState === "scheduled" && untilStart > 0 ? (
+                <>
+                  <b className="text-[22px] leading-8" dir="ltr">{mmss(untilStart)}</b>
+                  <span className="ms-2 text-[11.5px] font-bold text-warn">
+                    ⏰ تا شروعِ رأس {faTime(room.watchStartedAt ?? "")}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <b className="text-[22px] leading-8" dir="ltr">
+                    {room.watchState === "idle" && watchElapsed === 0 ? "--:--" : mmss(watchElapsed)}
+                  </b>
+                  {room.watchState === "paused" && <span className="ms-2 text-[11.5px] font-bold text-warn">⏸ مکث</span>}
+                  {room.watchState === "scheduled" && (
+                    <span className="ms-2 text-[11.5px] font-bold text-warn">⏰ زمان‌بندی‌شده</span>
+                  )}
+                </>
+              )}
             </div>
             {isHost && room.open && (
-              <div className="flex gap-2">
-                {room.watchState === "running" ? (
+              <div className="flex flex-wrap gap-2">
+                {room.watchState === "running" || (room.watchState === "scheduled" && !untilStart) ? (
                   <>
                     <Button variant="secondary" onClick={() => void watchCtrl("pause")} disabled={busy}>
                       ⏸ مکث
@@ -525,10 +634,22 @@ export default function PartyPage({ me }: { me: AppUser }) {
                       ⏹ پایان
                     </Button>
                   </>
+                ) : room.watchState === "scheduled" ? (
+                  <>
+                    <Button onClick={() => void watchCtrl("start")} disabled={busy}>⚡ شروع فوری</Button>
+                    <Button variant="outline" onClick={() => void watchCtrl("stop")} disabled={busy}>✕ لغو زمان‌بندی</Button>
+                  </>
                 ) : (
-                  <Button onClick={() => void watchCtrl(room.watchState === "paused" ? "resume" : "start")} disabled={busy}>
-                    {room.watchState === "paused" ? "▶ ادامه" : "▶ شروع (۳-۲-۱)"}
-                  </Button>
+                  <>
+                    <Button onClick={() => void watchCtrl(room.watchState === "paused" ? "resume" : "start")} disabled={busy}>
+                      {room.watchState === "paused" ? "▶ ادامه" : "▶ شروع (۳-۲-۱)"}
+                    </Button>
+                    {room.watchState !== "paused" && (
+                      <Button variant="secondary" onClick={() => { setSchedTime(""); setSchedOpen(true); }} disabled={busy}>
+                        ⏰ زمان‌بندی
+                      </Button>
+                    )}
+                  </>
                 )}
               </div>
             )}
@@ -537,6 +658,11 @@ export default function PartyPage({ me }: { me: AppUser }) {
             <div className="mt-2 rounded-xl bg-accent/10 py-3 text-center text-[clamp(1.6rem,6vw,2.4rem)] font-extrabold text-accent">
               {countdown}
             </div>
+          )}
+          {!isHost && room.watchState === "scheduled" && untilStart > 0 && (
+            <p className="mt-1.5 text-[11.5px] text-faint">
+              شروع رأس ساعت {faTime(room.watchStartedAt ?? "")} — سرِ ساعت برگرد 🍿
+            </p>
           )}
           {!isHost && room.watchState === "running" && !countdown && (
             <p className="mt-1.5 text-[11.5px] text-faint">همه با هم می‌بینند — پخش را با میزبان هماهنگ کن 🍿</p>
@@ -705,6 +831,46 @@ export default function PartyPage({ me }: { me: AppUser }) {
             )}
             <p className="mt-3 text-[11.5px] leading-6 text-faint">
               دعوت‌ها به‌صورت اعلان می‌روند؛ پیوستن با کد <b dir="ltr">{room.code}</b> است.
+            </p>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* v6.6 — دیالوگ زمان‌بندی شروع */}
+      {schedOpen && (
+        <Dialog open onOpenChange={(o) => { if (!o) setSchedOpen(false); }}>
+          <DialogContent className="w-[min(94vw,420px)]">
+            <div className="flex items-center justify-between gap-3">
+              <DialogTitle>شروع رأس ساعت مشخص</DialogTitle>
+              <DialogCloseX onClose={() => setSchedOpen(false)} />
+            </div>
+            <p className="mt-2 text-[12.5px] leading-6 text-mute">
+              چند دقیقه دیگر شروع شود؟ همهٔ اعضا شمارش معکوس را می‌بینند و سرِ ساعت «۳-۲-۱» می‌آید.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {[5, 15, 30, 60].map((m) => (
+                <button
+                  key={m}
+                  onClick={() => { setSchedOpen(false); void scheduleStart(new Date(Date.now() + m * 60000)); }}
+                  className="rounded-xl border border-line bg-card px-3.5 py-2 text-[12.5px] font-bold text-mute transition hover:border-accent hover:text-ink"
+                >
+                  ＋{faNum(m)} دقیقه
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 flex items-center gap-2">
+              <Input
+                dir="ltr"
+                value={schedTime}
+                onChange={(e) => setSchedTime(e.target.value)}
+                placeholder="ساعت دلخواه — مثلاً 21:30"
+                aria-label="ساعت دلخواه شروع"
+                className="text-center"
+              />
+              <Button onClick={applySchedTime} disabled={busy}>زمان‌بندی</Button>
+            </div>
+            <p className="mt-2.5 text-[11.5px] leading-6 text-faint">
+              اگر ساعت گذشته باشد، شروع به فردا موکول می‌شود.
             </p>
           </DialogContent>
         </Dialog>

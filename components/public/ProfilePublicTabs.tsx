@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Avatar from "@/components/Avatar";
 import { faNum } from "@/lib/constants";
+import { fetchUserOpenRoom, type PartyRoom } from "@/lib/party";
 import { fetchListsForOwner } from "@/lib/lists";
 import { followersOf, followingOf, followUser, isFollowing, logActivity, unfollowUser, type AppUser } from "@/lib/storage";
 import type { MovieList } from "@/lib/types";
@@ -34,6 +35,20 @@ export default function ProfilePublicTabs({
     if (tab !== "lists" || lists) return;
     void (async () => setLists(await fetchListsForOwner(target.id)))();
   }, [tab, lists, target.id]);
+
+  /* v6.6 — بنر «هم‌تماشایی در جریان»: اتاق بازِ میزبانی‌شدهٔ این کاربر */
+  const [openRoom, setOpenRoom] = useState<PartyRoom | null>(null);
+  useEffect(() => {
+    if (!viewer) return;
+    let dead = false;
+    void (async () => {
+      const r = await fetchUserOpenRoom(target.id);
+      if (!dead) setOpenRoom(r);
+    })();
+    return () => {
+      dead = true;
+    };
+  }, [viewer, target.id]);
 
   const own = viewer?.id === target.id;
   const toggleFollow = () => {
@@ -106,6 +121,36 @@ export default function ProfilePublicTabs({
           </a>
         )}
       </div>
+
+      {/* v6.6 — بنر «هم‌تماشایی در جریان» */}
+      {viewer && openRoom && (
+        <div className={`mt-3 flex flex-wrap items-center gap-2.5 rounded-2xl border px-4 py-3 ${
+          openRoom.watchState === "running" ? "border-accent/50 bg-accent/5" : "border-line bg-panel"
+        }`}>
+          <span className="text-[18px]" aria-hidden>🎬</span>
+          <div className="min-w-0 flex-1">
+            <b className="block text-[13px]">
+              {openRoom.watchState === "running"
+                ? "هم‌تماشایی در جریان است"
+                : openRoom.watchState === "scheduled"
+                  ? "هم‌تماشایی زمان‌بندی‌شده دارد"
+                  : "اتاق تماشای باز دارد"}
+            </b>
+            <span className="block truncate text-[11.5px] leading-6 text-mute" dir="auto">
+              «{openRoom.movieTitle || "فیلم هنوز انتخاب نشده"}» · میزبان: {target.name} · کد{" "}
+              <b dir="ltr">{openRoom.code}</b>
+            </span>
+          </div>
+          <button
+            onClick={() => {
+              window.location.hash = `#/party?c=${encodeURIComponent(openRoom.code)}`;
+            }}
+            className="rounded-xl bg-accent px-3.5 py-2 text-[12.5px] font-bold text-accent-ink transition hover:brightness-110"
+          >
+            پیوستن به اتاق
+          </button>
+        </div>
+      )}
 
       {/* تب‌ها */}
       <div className="mt-4 flex flex-wrap gap-2">

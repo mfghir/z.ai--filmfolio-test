@@ -21,8 +21,8 @@ export type PartyRoom = {
   movieYear: number | null;
   open: boolean;
   createdAt: string;
-  /* v6.5 — تایمر همگام تماشا */
-  watchState: "idle" | "running" | "paused";
+  /* v6.5 — تایمر همگام تماشا (v6.6: + scheduled) */
+  watchState: WatchState;
   watchStartedAt: string | null;
   watchElapsedSec: number;
 };
@@ -74,7 +74,10 @@ const toRoom = (r: RoomRow): PartyRoom => ({
   movieYear: r.movie_year,
   open: r.open,
   createdAt: r.created_at,
-  watchState: r.watch_state === "running" || r.watch_state === "paused" ? r.watch_state : "idle",
+  watchState:
+    r.watch_state === "running" || r.watch_state === "paused" || r.watch_state === "scheduled"
+      ? r.watch_state
+      : "idle",
   watchStartedAt: r.watch_started_at ?? null,
   watchElapsedSec: r.watch_elapsed_sec ?? 0,
 });
@@ -197,7 +200,7 @@ export async function closePartyRoom(roomId: string): Promise<boolean> {
    v6.5 — تایمر همگام تماشا، ری‌اکشن پیام‌ها و دعوت فالوها (§فاز ۶)
    ============================================================================ */
 
-export type WatchState = "idle" | "running" | "paused";
+export type WatchState = "idle" | "running" | "paused" | "scheduled";
 export type ReactionTuple = { messageId: number; emoji: string; uid: string };
 
 /* تغییر وضعیت تایمر — فقط میزبان (RLS)؛ UPDATE اتاق زنده به همهٔ اعضا می‌رسد */
@@ -276,6 +279,50 @@ export async function inviteToRoom(
   });
 }
 
+/* ============================================================================
+   v6.6 — زمان‌بندی شروع، بنر «هم‌تماشایی در جریان» و آرشیو اتاق‌ها (§فاز ۷)
+   هیچ مهاجرت جدیدی لازم نیست — همه‌چیز روی جدول‌های v6.3/v6.4 کار می‌کند.
+   ============================================================================ */
+
+/* اتاق بازِ این کاربر (به‌عنوان میزبان) — برای بنر روی پروفایل عمومی؛ RLS خواندن باز است */
+export async function fetchUserOpenRoom(uid: string): Promise<PartyRoom | null> {
+  const { data, error } = await supabase
+    .from("watch_rooms")
+    .select("*")
+    .eq("host", uid)
+    .eq("open", true)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) {
+    console.warn("party-open-room:", error.message);
+    return null;
+  }
+  return data ? toRoom(data as unknown as RoomRow) : null;
+}
+
+/* آرشیو اتاق‌های میزبانی‌شدهٔ من — ۲۰ تای آخر */
+export async function fetchMyRooms(uid: string): Promise<PartyRoom[]> {
+  const { data, error } = await supabase
+    .from("watch_rooms")
+    .select("*")
+    .eq("host", uid)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (error) {
+    console.warn("party-myrooms:", error.message);
+    return [];
+  }
+  return (data ?? []).map((r) => toRoom(r as unknown as RoomRow));
+}
+
+/* بازکردن دوبارهٔ اتاق بسته‌شده — با همان کد قبلی */
+export async function reopenRoom(roomId: string): Promise<boolean> {
+  const { error } = await supabase.from("watch_rooms").update({ open: true }).eq("id", roomId);
+  if (error) console.warn("party-reopen:", error.message);
+  return !error;
+}
+
 /* سابسکرایپشن زندهٔ اتاق: پیام جدید + تغییر اتاق + حضور اعضا (presence)
    نیازمند مهاجرت v6.3؛ اگر Realtime فعال نباشد فقط چیزی زنده نمی‌رسد. */
 export function subscribeParty(
@@ -311,7 +358,10 @@ export function subscribeParty(
           moviePoster: r.movie_poster as string | null,
           movieYear: r.movie_year as number | null,
           open: r.open as boolean,
-          watchState: r.watch_state === "running" || r.watch_state === "paused" ? (r.watch_state as "running" | "paused") : "idle",
+          watchState:
+            r.watch_state === "running" || r.watch_state === "paused" || r.watch_state === "scheduled"
+              ? (r.watch_state as WatchState)
+              : "idle",
           watchStartedAt: (r.watch_started_at as string | null) ?? null,
           watchElapsedSec: Number(r.watch_elapsed_sec ?? 0),
         });

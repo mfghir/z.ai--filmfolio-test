@@ -270,6 +270,8 @@ export const activityFa: Record<string, string> = {
   "party-invite": "دعوت فالو به اتاق تماشا",
   "party-watch-start": "شروع تایمر تماشا",
   "party-watch-stop": "پایان/مکث تایمر تماشا",
+  "party-watch-schedule": "زمان‌بندی شروع تایمر تماشا",
+  "party-reopen": "بازکردن دوبارهٔ اتاق تماشا",
   "push-enable": "فعال‌کردن اعلان مرورگر",
   import: "ورودی JSON",
   "reset-data": "بازگشت به دادهٔ اولیه",

@@ -25,7 +25,7 @@ export function PaginationPrevious({ className, disabled, ...props }: PageBtnPro
       data-slot="pagination-previous"
       disabled={disabled}
       className={cn(
-        "cursor-pointer rounded-lg border border-line bg-panel px-3 py-1.5 text-[12.5px] text-mute transition hover:border-[#453268] disabled:cursor-default disabled:opacity-40",
+        "cursor-pointer rounded-lg border border-line bg-panel px-3 py-1.5 text-[12.5px] text-mute transition hover:border-faint disabled:cursor-default disabled:opacity-40",
         className
       )}
       {...props}
@@ -40,7 +40,7 @@ export function PaginationNext({ className, disabled, ...props }: PageBtnProps) 
       data-slot="pagination-next"
       disabled={disabled}
       className={cn(
-        "cursor-pointer rounded-lg border border-line bg-panel px-3 py-1.5 text-[12.5px] text-mute transition hover:border-[#453268] disabled:cursor-default disabled:opacity-40",
+        "cursor-pointer rounded-lg border border-line bg-panel px-3 py-1.5 text-[12.5px] text-mute transition hover:border-faint disabled:cursor-default disabled:opacity-40",
         className
       )}
       {...props}
@@ -58,7 +58,7 @@ export function PaginationLink({ className, isActive, children, ...props }: Page
         "min-w-8 cursor-pointer rounded-lg px-2.5 py-1.5 text-[12.5px] transition",
         isActive
           ? "bg-accent font-bold text-accent-ink"
-          : "border border-line bg-panel text-mute hover:border-[#453268]",
+          : "border border-line bg-panel text-mute hover:border-faint",
         className
       )}
       {...props}

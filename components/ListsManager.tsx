@@ -184,9 +184,9 @@ export default function ListsManager({ me }: { me: AppUser }) {
 
   const visChip = (l: MovieList) =>
     l.visibility === "public" ? (
-      <span className="rounded-full bg-[#34d3991f] px-2.5 py-1 text-[11px] font-bold text-success">🌐 عمومی</span>
+      <span className="rounded-full bg-success/12 px-2.5 py-1 text-[11px] font-bold text-success">🌐 عمومی</span>
     ) : (
-      <span className="rounded-full bg-[#ffc85c1f] px-2.5 py-1 text-[11px] font-bold text-warn">🔒 خصوصی</span>
+      <span className="rounded-full bg-warn/12 px-2.5 py-1 text-[11px] font-bold text-warn">🔒 خصوصی</span>
     );
 
   /* ---------- v6.3 — سبد تماشای مشترک: دعوت/حذف هم‌سفر (فقط صاحب لیست) ---------- */
@@ -365,7 +365,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
                     disabled={busy}
                     title="حذف از لیست"
                     aria-label="حذف از لیست"
-                    className="grid size-8 place-items-center rounded-lg border border-line bg-card text-mute transition hover:border-[#f87171] hover:text-danger disabled:opacity-40"
+                    className="grid size-8 place-items-center rounded-lg border border-line bg-card text-mute transition hover:border-danger hover:text-danger disabled:opacity-40"
                   >
                     ✕
                   </button>

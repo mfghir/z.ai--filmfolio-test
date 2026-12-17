@@ -16,6 +16,10 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-success: var(--success);
+  /* v6.7 — متنِ روی دکمه‌های سبز/قرمز و نارنجی نشان ادمین — در هر تم کنتراست درست */
+  --color-success-ink: var(--success-ink);
+  --color-danger-ink: var(--danger-ink);
+  --color-admin: var(--admin);
   --font-sans: var(--font-vazirmatn), "Segoe UI", Tahoma, sans-serif;
 }
 
@@ -42,6 +46,10 @@
   --danger: #f87171;
   --danger-soft: #f8a1a1;
   --success: #34d399;
+  /* v6.7 — متن روی دکمهٔ رنگی + نارنجی نشان ادمین (نسخهٔ تم دارک) */
+  --success-ink: #06342a;
+  --danger-ink: #2b0a0a;
+  --admin: #ff8a63;
   --backdrop: rgba(4, 7, 16, 0.78);
   /* رنگ‌های لوگوی تایپوگرافیک — روی دارک */
   --logo-film: #f5f3fa;
@@ -68,6 +76,10 @@ html[data-theme="light"] {
   --danger: #c0393f;
   --danger-soft: #a83232;
   --success: #0e7a4e;
+  /* v6.7 — روی تم لایت دکمه‌ها تیره‌ترند؛ متنشان سفید می‌شود + نارنجی تیره‌شدهٔ ادمین */
+  --success-ink: #ffffff;
+  --danger-ink: #ffffff;
+  --admin: #b04a12;
   --backdrop: rgba(13, 18, 32, 0.45);
   /* رنگ‌های لوگو — روی لایت */
   --logo-film: #171233;
@@ -110,6 +122,27 @@ dialog::backdrop {
 .thin-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--color-line) transparent;
+}
+
+/* v6.7 — استایل سراسری select: در iOS رنگ بومی و زوم فوکوس درست می‌شود
+   (سافاری وقتی فونت select زیر ۱۶px باشد روی فوکوس، صفحه را زوم می‌کند) */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--color-card);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  font-size: 16px;
+  line-height: 1.5;
+  padding-left: 30px; /* جای فلش — در RTL سمت چپ */
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237c8199' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 10px center;
+}
+select option {
+  background-color: var(--color-card);
+  color: var(--color-ink);
 }
 
 /* چیپ‌های رنگی داده (دسته/نوع/نظر) — رنگ متن از متغیر --c هر چیپ می‌آید؛

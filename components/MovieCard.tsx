@@ -58,7 +58,7 @@ export default function MovieCard({
   return (
     <article
       onClick={() => onOpen(item)}
-      className="group flex cursor-pointer flex-col gap-2 rounded-2xl border border-line bg-card p-3 transition hover:-translate-y-0.5 hover:border-[#8b5cf6]"
+      className="group flex cursor-pointer flex-col gap-2 rounded-2xl border border-line bg-card p-3 transition hover:-translate-y-0.5 hover:border-accent"
       title="دیدن جزئیات"
     >
       <div className="relative">
@@ -135,7 +135,7 @@ export default function MovieCard({
               e.stopPropagation();
               onEdit(item);
             }}
-            className="self-start rounded-full border border-dashed border-[#3a4257] px-3 py-1 text-[12px] text-faint transition hover:border-[#4a5470] hover:text-mute"
+            className="self-start rounded-full border border-dashed border-line px-3 py-1 text-[12px] text-faint transition hover:border-faint hover:text-mute"
           >
             نظرت چیه؟
           </button>
@@ -153,8 +153,8 @@ export default function MovieCard({
             title="لایک + نظرت را بنویس"
             className={`rounded-full border px-2.5 py-1 transition ${
               stats.my === 1
-                ? "border-[#34d399] bg-[#34d3991f] font-bold text-success"
-                : "border-line text-mute hover:border-[#34d399]"
+                ? "border-success bg-success/12 font-bold text-success"
+                : "border-line text-mute hover:border-success"
             }`}
           >
             👍 {faNum(stats.likes)}
@@ -167,8 +167,8 @@ export default function MovieCard({
             title="دیس‌لایک + نظرت را بنویس"
             className={`rounded-full border px-2.5 py-1 transition ${
               stats.my === -1
-                ? "border-[#f87171] bg-[#f871711f] font-bold text-danger-soft"
-                : "border-line text-mute hover:border-[#f87171]"
+                ? "border-danger bg-danger/12 font-bold text-danger-soft"
+                : "border-line text-mute hover:border-danger"
             }`}
           >
             👎 {faNum(stats.dislikes)}
@@ -188,7 +188,7 @@ export default function MovieCard({
               e.stopPropagation();
               onEdit(item);
             }}
-            className="grid size-8 place-items-center rounded-lg border border-line text-mute transition hover:border-[#3a4257] hover:text-ink"
+            className="grid size-8 place-items-center rounded-lg border border-line text-mute transition hover:border-faint hover:text-ink"
             aria-label={`ویرایش ${item.t}`}
             title="ویرایش"
           >
@@ -199,7 +199,7 @@ export default function MovieCard({
               e.stopPropagation();
               onDelete(item);
             }}
-            className="grid size-8 place-items-center rounded-lg border border-line text-mute transition hover:border-[#f87171] hover:text-danger"
+            className="grid size-8 place-items-center rounded-lg border border-line text-mute transition hover:border-danger hover:text-danger"
             aria-label={`حذف ${item.t}`}
             title="حذف"
           >

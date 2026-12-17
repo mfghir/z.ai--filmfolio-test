@@ -941,8 +941,8 @@ export default function AddDialog({
             )}
             {recording && (
               <>
-                <span className="flex items-center gap-2 rounded-xl border border-[#f8717155] bg-[#f8717114] px-3.5 py-2 text-[13px] text-danger-soft">
-                  <span className="size-2.5 animate-pulse rounded-full bg-[#f87171]" />
+                <span className="flex items-center gap-2 rounded-xl border border-danger/33 bg-danger/8 px-3.5 py-2 text-[13px] text-danger-soft">
+                  <span className="size-2.5 animate-pulse rounded-full bg-danger" />
                   در حال ضبط… {fmtTime(recSec)}
                 </span>
                 <Button type="button" variant="secondary" onClick={stopRec}>
@@ -954,7 +954,7 @@ export default function AddDialog({
 
           {/* راهنمای مرورگرهایی که تشخیص گفتار ندارند (مثل فایرفاکس) */}
           {!srSupported && (
-            <p className="mt-2 rounded-xl border border-[#ffc85c44] bg-[#ffc85c0f] px-3.5 py-2.5 text-[12px] leading-6 text-warn">
+            <p className="mt-2 rounded-xl border border-warn/27 bg-warn/6 px-3.5 py-2.5 text-[12px] leading-6 text-warn">
               مرورگر فعلی (مثل فایرفاکس) تبدیل گفتار به متن را پشتیبانی نمی‌کند؛ ضبط کار می‌کند و ویس ثبت
               می‌شود، ولی «متن خودکار» نخواهی داشت. برای تبدیل خودکار ویس به متن، کروم یا ادج را امتحان کن.
             </p>
@@ -962,7 +962,7 @@ export default function AddDialog({
 
           {/* سوال بعد از ضبط: ویس یا متن؟ */}
           {choiceOpen && (
-            <div className="mt-2.5 rounded-xl border border-[#c34dff55] bg-[#c34dff0f] px-3.5 py-3.5">
+            <div className="mt-2.5 rounded-xl border border-accent/33 bg-accent/6 px-3.5 py-3.5">
               <div className="text-[13.5px] font-bold text-accent">
                 نظر ضبط شد — چطور ثبت بشه؟
               </div>
@@ -1027,7 +1027,7 @@ export default function AddDialog({
                     }}
                     aria-label="حذف نظر صوتی"
                     title="حذف نظر صوتی از این عنوان"
-                    className="rounded-lg border border-[#f8717155] bg-[#f8717114] px-3 py-1.5 text-[12px] text-danger-soft transition hover:bg-[#f8717126]"
+                    className="rounded-lg border border-danger/33 bg-danger/8 px-3 py-1.5 text-[12px] text-danger-soft transition hover:bg-danger/15"
                   >
                     🗑 حذف ویس
                   </button>
@@ -1159,7 +1159,7 @@ export default function AddDialog({
                     /* اندازهٔ ثابت و یکنواخت برای همهٔ کاندیداها (حتی اگر ابعاد اصلی تصویرها فرق کند) */
                     style={{ width: 180, height: 270 }}
                     className={`shrink-0 overflow-hidden rounded-lg border-2 transition ${
-                      poster === c.url ? "border-accent" : "border-transparent hover:border-[#8b5cf6]"
+                      poster === c.url ? "border-accent" : "border-transparent hover:border-accent"
                     }`}
                   >
                     <img
@@ -1190,19 +1190,19 @@ export default function AddDialog({
             </div>
           )}
           {!searching && cands.length > 0 && liveCands.length === 0 && (
-            <div className="mt-2.5 rounded-xl border border-dashed border-[#c34dff66] bg-[#c34dff14] px-3.5 py-3 text-[12.5px] leading-6 text-warn">
+            <div className="mt-2.5 rounded-xl border border-dashed border-accent/40 bg-accent/8 px-3.5 py-3 text-[12.5px] leading-6 text-warn">
               نتایجی پیدا شد ولی تصاویرشان بارگذاری نشد (محدودیت موقت سرور تصاویر ویکی‌مدیا).
               چند لحظه بعد دوباره «جستجوی پوستر» را بزن، یا تصویر را خودت آپلود کن.
             </div>
           )}
           {!searching && liveCands.length === 0 && searchMsg === "notfound" && (
-            <div className="mt-2.5 rounded-xl border border-dashed border-[#c34dff66] bg-[#c34dff14] px-3.5 py-3 text-[12.5px] leading-6 text-warn">
+            <div className="mt-2.5 rounded-xl border border-dashed border-accent/40 bg-accent/8 px-3.5 py-3 text-[12.5px] leading-6 text-warn">
               برای «{lastQuery}» پوستری پیدا نشد. خودت یک تصویر مناسب از فیلم پیدا کن
               (مثلاً از جستجوی گوگل)، کپی کن و <b dir="ltr">Ctrl+V</b> بزن — یا با «آپلود تصویر» اضافه‌ش کن.
             </div>
           )}
           {!searching && liveCands.length === 0 && searchMsg === "error" && (
-            <div className="mt-2.5 rounded-xl border border-dashed border-[#f8717166] bg-[#f8717114] px-3.5 py-3 text-[12.5px] leading-6 text-danger-soft">
+            <div className="mt-2.5 rounded-xl border border-dashed border-danger/40 bg-danger/8 px-3.5 py-3 text-[12.5px] leading-6 text-danger-soft">
               جستجوی پوستر ممکن نشد (اتصال اینترنت را بررسی کن). می‌توانی دوباره امتحان کنی،
               یا تصویر را خودت پیدا کنی و با «آپلود تصویر» اضافه‌ش کنی.
             </div>

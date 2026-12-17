@@ -108,10 +108,10 @@ export default function AdminUsers({ me, onOpenProfile }: { me: AppUser; onOpenP
                       <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold text-accent">شما</span>
                     )}
                     {u.role === "admin" && (
-                      <span className="rounded-full bg-[#c34dff1f] px-2 py-0.5 text-[10px] font-bold text-[#ff8a63]">مدیر</span>
+                      <span className="rounded-full bg-accent/12 px-2 py-0.5 text-[10px] font-bold text-admin">مدیر</span>
                     )}
                     {u.role === "moderator" && (
-                      <span className="rounded-full bg-[#34d3991f] px-2 py-0.5 text-[10px] font-bold text-success">ناظر</span>
+                      <span className="rounded-full bg-success/12 px-2 py-0.5 text-[10px] font-bold text-success">ناظر</span>
                     )}
                   </span>
                 </td>
@@ -126,7 +126,7 @@ export default function AdminUsers({ me, onOpenProfile }: { me: AppUser; onOpenP
                     <select
                       value={u.role}
                       onChange={(e) => handleRole(u, e.target.value as AppUser["role"])}
-                      className="cursor-pointer rounded-lg border border-line bg-card px-2 py-1.5 text-[12px] text-mute"
+                      className="cursor-pointer rounded-lg border border-line bg-card ps-2 pe-8 py-1.5 text-[16px] text-mute"
                       aria-label={`نقش ${u.name}`}
                     >
                       <option value="user">کاربر</option>
@@ -153,7 +153,7 @@ export default function AdminUsers({ me, onOpenProfile }: { me: AppUser; onOpenP
                   ) : (
                     <button
                       onClick={() => handleDelete(u)}
-                      className="rounded-lg border border-line px-3 py-1.5 text-[12px] text-danger-soft transition hover:border-[#f87171]"
+                      className="rounded-lg border border-line px-3 py-1.5 text-[12px] text-danger-soft transition hover:border-danger"
                     >
                       حذف کاربر
                     </button>

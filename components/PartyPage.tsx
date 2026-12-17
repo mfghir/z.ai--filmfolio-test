@@ -403,7 +403,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
         </p>
 
         {room === "notfound" && (
-          <p className="mt-4 rounded-xl border border-[#f8717140] bg-[#f871710d] px-4 py-3 text-[13px] text-danger">
+          <p className="mt-4 rounded-xl border border-danger/25 bg-danger/5 px-4 py-3 text-[13px] text-danger">
             اتاقی با این کد پیدا نشد — کد را چک کن یا اتاق جدید بساز.
           </p>
         )}
@@ -461,7 +461,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
                   <span className="text-[11px] text-faint">{faDay(r.createdAt)}</span>
                   {r.open ? (
                     <>
-                      <span className="rounded-full bg-[#34d3991f] px-2 py-0.5 text-[10.5px] font-bold text-success">باز</span>
+                      <span className="rounded-full bg-success/12 px-2 py-0.5 text-[10.5px] font-bold text-success">باز</span>
                       <Button variant="secondary" onClick={() => goCode(r.code)}>ورود</Button>
                     </>
                   ) : (
@@ -535,7 +535,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
           <h1 className="text-[clamp(1.15rem,4vw,1.5rem)] font-extrabold leading-relaxed">
             🎭 اتاق تماشا
             {!room.open && (
-              <span className="ms-2.5 rounded-full bg-[#ffc85c1f] px-2.5 py-1 align-middle text-[11.5px] font-bold text-warn">
+              <span className="ms-2.5 rounded-full bg-warn/12 px-2.5 py-1 align-middle text-[11.5px] font-bold text-warn">
                 بسته شده
               </span>
             )}
@@ -598,7 +598,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
           room.watchState === "running" || (room.watchState === "scheduled" && !untilStart)
             ? "border-accent/50 bg-accent/5"
             : room.watchState === "scheduled"
-              ? "border-[#ffc85c40] bg-[#ffc85c0d]"
+              ? "border-warn/25 bg-warn/5"
               : "border-line bg-card"
         }`}>
           <div className="flex flex-wrap items-center justify-between gap-2">

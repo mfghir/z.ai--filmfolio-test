@@ -212,8 +212,8 @@ export default function DetailDialog({
                   onClick={() => onFeedback?.(item)}
                   className={`cursor-pointer rounded-full border px-3 py-1.5 text-[12.5px] transition ${
                     stats.my === 1
-                      ? "border-[#34d399] bg-[#34d3991f] font-bold text-success"
-                      : "border-line text-mute hover:border-[#34d399]"
+                      ? "border-success bg-success/12 font-bold text-success"
+                      : "border-line text-mute hover:border-success"
                   }`}
                 >
                   👍 {faNum(stats.likes)}
@@ -223,8 +223,8 @@ export default function DetailDialog({
                   onClick={() => onFeedback?.(item)}
                   className={`cursor-pointer rounded-full border px-3 py-1.5 text-[12.5px] transition ${
                     stats.my === -1
-                      ? "border-[#f87171] bg-[#f871711f] font-bold text-danger-soft"
-                      : "border-line text-mute hover:border-[#f87171]"
+                      ? "border-danger bg-danger/12 font-bold text-danger-soft"
+                      : "border-line text-mute hover:border-danger"
                   }`}
                 >
                   👎 {faNum(stats.dislikes)}

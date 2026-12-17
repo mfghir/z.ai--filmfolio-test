@@ -81,10 +81,10 @@ export default function ProfilePublicTabs({
             {target.name}
             {own && <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-[11px] font-bold text-accent">شما</span>}
             {target.role === "admin" && (
-              <span className="rounded-full bg-[#c34dff1f] px-2.5 py-0.5 text-[11px] font-bold text-[#ff8a63]">ادمین سایت</span>
+              <span className="rounded-full bg-accent/12 px-2.5 py-0.5 text-[11px] font-bold text-admin">ادمین سایت</span>
             )}
             {target.role === "moderator" && (
-              <span className="rounded-full bg-[#34d3991f] px-2.5 py-0.5 text-[11px] font-bold text-success">ناظر محتوا</span>
+              <span className="rounded-full bg-success/12 px-2.5 py-0.5 text-[11px] font-bold text-success">ناظر محتوا</span>
             )}
           </h1>
           <div className="mt-2 flex flex-wrap gap-1.5 text-[12px]">
@@ -105,7 +105,7 @@ export default function ProfilePublicTabs({
             onClick={toggleFollow}
             className={`rounded-xl px-4 py-2.5 text-[13px] font-bold transition ${
               isFollowing(viewer.id, target.id)
-                ? "border border-line bg-card text-mute hover:border-[#f87171] hover:text-danger"
+                ? "border border-line bg-card text-mute hover:border-danger hover:text-danger"
                 : "bg-accent text-accent-ink hover:brightness-110"
             }`}
           >

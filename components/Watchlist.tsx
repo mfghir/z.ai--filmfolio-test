@@ -437,7 +437,7 @@ export default function Watchlist({
                 onClick={toggleFollow}
                 className={`rounded-xl px-4 py-2.5 text-[13px] font-bold transition ${
                   isFollowing(viewer.id, user.id)
-                    ? "border border-line bg-card text-mute hover:border-[#f87171] hover:text-danger"
+                    ? "border border-line bg-card text-mute hover:border-danger hover:text-danger"
                     : "bg-accent text-accent-ink hover:brightness-110"
                 }`}
               >
@@ -839,7 +839,7 @@ export default function Watchlist({
                     setPick(visible[Math.floor(Math.random() * visible.length)]);
                     setBurst((b) => b + 1); // بارش تازه
                   }}
-                  className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-[#8b5cf6]"
+                  className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-accent"
                 >
                   🎲 یکی دیگر
                 </button>
@@ -853,7 +853,7 @@ export default function Watchlist({
       )}
 
       <div
-        className={`fixed bottom-5 left-1/2 z-50 max-w-[88vw] -translate-x-1/2 rounded-xl border border-[#8b5cf6] bg-[#1d2432] px-5 py-2.5 text-center text-[13px] transition ${toast ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
+        className={`fixed bottom-5 left-1/2 z-50 max-w-[88vw] -translate-x-1/2 rounded-xl border border-accent bg-card px-5 py-2.5 text-center text-[13px] transition ${toast ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
         role="status"
       >
         {toast}

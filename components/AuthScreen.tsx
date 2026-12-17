@@ -261,12 +261,12 @@ export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
           )}
 
           {err && (
-            <p className="rounded-xl border border-[#f8717155] bg-[#f8717114] px-3.5 py-2.5 text-[12.5px] text-danger-soft">
+            <p className="rounded-xl border border-danger/33 bg-danger/8 px-3.5 py-2.5 text-[12.5px] text-danger-soft">
               {err}
             </p>
           )}
           {ok && (
-            <p className="rounded-xl border border-[#34d39955] bg-[#34d39914] px-3.5 py-2.5 text-[12.5px] leading-6 text-[#5eead4]">
+            <p className="rounded-xl border border-success/33 bg-success/8 px-3.5 py-2.5 text-[12.5px] leading-6 text-success">
               {ok}
             </p>
           )}
@@ -298,7 +298,7 @@ export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
               type="button"
               onClick={googleSubmit}
               disabled={busy}
-              className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-line bg-card px-5 py-3 text-[13.5px] font-bold text-ink transition hover:border-[#8b5cf6] disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-line bg-card px-5 py-3 text-[13.5px] font-bold text-ink transition hover:border-accent disabled:opacity-60"
             >
               {GOOGLE_LOGO}
               ورود با گوگل

@@ -76,7 +76,7 @@ function DialogCloseX({ onClose }: { onClose: () => void }) {
       onClick={onClose}
       aria-label="بستن"
       title="بستن (Esc)"
-      className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border border-line text-mute transition hover:border-[#453268] hover:text-ink"
+      className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border border-line text-mute transition hover:border-faint hover:text-ink"
     >
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
         <path d="M6 6l12 12M18 6L6 18" />

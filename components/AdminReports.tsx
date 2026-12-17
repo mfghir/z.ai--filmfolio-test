@@ -19,8 +19,8 @@ const TYPE_FA: Record<string, string> = {
 };
 
 const STATUS_FA: Record<ReportStatus, { label: string; cls: string }> = {
-  open: { label: "در انتظار رسیدگی", cls: "bg-[#ffc85c1f] text-warn" },
-  resolved: { label: "رسیدگی شد", cls: "bg-[#34d3991f] text-success" },
+  open: { label: "در انتظار رسیدگی", cls: "bg-warn/12 text-warn" },
+  resolved: { label: "رسیدگی شد", cls: "bg-success/12 text-success" },
   dismissed: { label: "بی‌اساس", cls: "bg-card text-faint" },
 };
 
@@ -202,7 +202,7 @@ export default function AdminReports({ me }: { me: AppUser }) {
                     <button
                       onClick={() => void resolve(r.id, "resolved")}
                       disabled={busyId === r.id}
-                      className="rounded-xl bg-[#34d399] px-3.5 py-2 text-[12.5px] font-bold text-[#06342a] transition hover:brightness-110 disabled:opacity-50"
+                      className="rounded-xl bg-success px-3.5 py-2 text-[12.5px] font-bold text-success-ink transition hover:brightness-110 disabled:opacity-50"
                     >
                       ✓ رسیدگی شد
                     </button>

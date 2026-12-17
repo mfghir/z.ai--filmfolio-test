@@ -29,6 +29,8 @@ export default function NewComments({ me }: { me: AppUser }) {
   const [tab, setTab] = useState<"in" | "out">("in");
   const seen = inboxSeenTs(me.id);
   const [rejecting, setRejecting] = useState<FeedbackEntry | null>(null);
+  /* v6.7 — بعد از تأیید/رد، لیست‌ها بی‌درنگ به‌روز شوند (قبلاً تا رفرش صفحه چیپ کهنه می‌ماند) */
+  const [vtick, setVTick] = useState(0);
 
   /* عنوان‌های لیست خودم — برای تب دریافتی */
   const myTitles = useMemo(() => {
@@ -37,8 +39,8 @@ export default function NewComments({ me }: { me: AppUser }) {
     return m;
   }, [me.id]);
 
-  const received = useMemo(() => commentsReceived(me.id), [me.id]);
-  const sent = useMemo(() => commentsSent(me.id), [me.id]);
+  const received = useMemo(() => commentsReceived(me.id), [me.id, vtick]);
+  const sent = useMemo(() => commentsSent(me.id), [me.id, vtick]);
   const fresh = received.filter((f) => f.ts > seen).length;
 
   const titleOf = (movieUid: string, movieId: string) => {
@@ -54,12 +56,14 @@ export default function NewComments({ me }: { me: AppUser }) {
   const doApprove = (f: FeedbackEntry) => {
     approveComment(f.movieUid, f.movieId, f.voter);
     logActivity("comment-approve", me.id, me.name, `${f.voterName} · ${titleOf(f.movieUid, f.movieId)}`);
+    setVTick((t) => t + 1);
   };
   const doReject = () => {
     if (!rejecting) return;
     rejectComment(rejecting.movieUid, rejecting.movieId, rejecting.voter);
     logActivity("comment-reject", me.id, me.name, `${rejecting.voterName} · ${titleOf(rejecting.movieUid, rejecting.movieId)}`);
     setRejecting(null);
+    setVTick((t) => t + 1);
   };
 
   const tabCls = (on: boolean) =>
@@ -69,7 +73,7 @@ export default function NewComments({ me }: { me: AppUser }) {
 
   const statusChip = (f: FeedbackEntry) =>
     f.approved ? (
-      <span className="rounded-full bg-[#34d3991f] px-2.5 py-1 text-[11px] font-bold text-success">منتشر شده ✓</span>
+      <span className="rounded-full bg-success/12 px-2.5 py-1 text-[11px] font-bold text-success">منتشر شده ✓</span>
     ) : (
       <span className="rounded-full bg-accent/15 px-2.5 py-1 text-[11px] font-bold text-accent">در انتظار تأیید ⏳</span>
     );
@@ -88,7 +92,7 @@ export default function NewComments({ me }: { me: AppUser }) {
         {tab === "in" && fresh > 0 && (
           <button
             onClick={() => markInboxSeen(me.id)}
-            className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-[#8b5cf6] hover:text-ink"
+            className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent hover:text-ink"
           >
             ✓ خواندم
           </button>
@@ -151,13 +155,13 @@ export default function NewComments({ me }: { me: AppUser }) {
                     <div className="flex gap-2">
                       <button
                         onClick={() => doApprove(f)}
-                        className="rounded-xl bg-[#34d399] px-3.5 py-2 text-[12.5px] font-bold text-[#06342a] transition hover:brightness-110"
+                        className="rounded-xl bg-success px-3.5 py-2 text-[12.5px] font-bold text-success-ink transition hover:brightness-110"
                       >
                         ✓ تأیید و انتشار
                       </button>
                       <button
                         onClick={() => setRejecting(f)}
-                        className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-[#f87171] hover:text-danger"
+                        className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-danger hover:text-danger"
                       >
                         ✕ رد
                       </button>

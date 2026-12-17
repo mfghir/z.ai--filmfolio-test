@@ -201,7 +201,7 @@ export default function ListsPublicPage() {
                 <button
                   key={r}
                   onClick={() => doReport(r)}
-                  className="rounded-xl border border-line bg-card px-3 py-1.5 text-[12px] transition hover:border-[#f87171] hover:text-danger"
+                  className="rounded-xl border border-line bg-card px-3 py-1.5 text-[12px] transition hover:border-danger hover:text-danger"
                 >
                   {r}
                 </button>

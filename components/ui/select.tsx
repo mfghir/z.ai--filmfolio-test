@@ -116,7 +116,7 @@ export function SelectTrigger({
       aria-expanded={sel.open}
       className={cn(
         "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-line bg-panel px-3 py-2.5 text-[13.5px] text-ink outline-none transition",
-        "hover:border-[#453268] focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
+        "hover:border-faint focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
         sel.open && "border-accent",
         className
       )}

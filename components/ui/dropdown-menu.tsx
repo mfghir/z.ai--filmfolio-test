@@ -42,7 +42,7 @@ function DropdownMenuItem({
       className={cn(
         "flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2.5 text-right text-[13.5px] outline-none transition data-[highlighted]:bg-card",
         variant === "danger"
-          ? "text-mute data-[highlighted]:text-[#f87171]"
+          ? "text-mute data-[highlighted]:text-danger"
           : "text-mute data-[highlighted]:text-ink",
         className
       )}

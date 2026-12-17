@@ -73,7 +73,7 @@ export default function Notifications({ me }: { me: AppUser }) {
   /* نشان وضعیت کامنت — اعلان فقط خبر می‌دهد؛ دکمه‌ها در صفحهٔ کامنت‌هاست */
   const commentChip = (f: (typeof inbox)[number]) =>
     f.approved ? (
-      <span className="rounded-full bg-[#34d3991f] px-2 py-0.5 text-[11px] font-bold text-success">منتشر شد ✓</span>
+      <span className="rounded-full bg-success/12 px-2 py-0.5 text-[11px] font-bold text-success">منتشر شد ✓</span>
     ) : (
       <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-bold text-accent">در انتظار تأیید ⏳</span>
     );
@@ -97,7 +97,7 @@ export default function Notifications({ me }: { me: AppUser }) {
         {unread > 0 && (
           <button
             onClick={() => markInboxSeen(me.id)}
-            className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-[#8b5cf6] hover:text-ink"
+            className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent hover:text-ink"
           >
             ✓ همه خوانده شد
           </button>

@@ -12,7 +12,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       type={type}
       data-slot="input"
       className={cn(
-        "flex h-11 w-full rounded-xl border border-line bg-card px-3.5 text-[14px] text-ink outline-none transition placeholder:text-faint hover:border-[#453268] focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-11 w-full rounded-xl border border-line bg-card px-3.5 text-[14px] text-ink outline-none transition placeholder:text-faint hover:border-faint focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}
@@ -25,7 +25,7 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
     <textarea
       data-slot="textarea"
       className={cn(
-        "flex min-h-[72px] w-full resize-y rounded-xl border border-line bg-card px-3.5 py-2.5 text-[14px] leading-7 text-ink outline-none transition placeholder:text-faint hover:border-[#453268] focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
+        "flex min-h-[72px] w-full resize-y rounded-xl border border-line bg-card px-3.5 py-2.5 text-[14px] leading-7 text-ink outline-none transition placeholder:text-faint hover:border-faint focus:border-accent disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}

@@ -136,7 +136,7 @@ export default function FeedbackModal({
             variant={vote === 1 ? "secondary" : "outline"}
             onClick={() => setVote(vote === 1 ? 0 : 1)}
             aria-pressed={vote === 1}
-            className={`flex-1 py-3.5 ${vote === 1 ? "border-[#34d399] bg-[#34d3991f] font-bold text-success" : ""}`}
+            className={`flex-1 py-3.5 ${vote === 1 ? "border-success bg-success/12 font-bold text-success" : ""}`}
           >
             👍 لایک <b className="text-[12px]">{faNum(stats.likes)}</b>
           </Button>
@@ -144,7 +144,7 @@ export default function FeedbackModal({
             variant={vote === -1 ? "secondary" : "outline"}
             onClick={() => setVote(vote === -1 ? 0 : -1)}
             aria-pressed={vote === -1}
-            className={`flex-1 py-3.5 ${vote === -1 ? "border-[#f87171] bg-[#f871711f] font-bold text-danger-soft" : ""}`}
+            className={`flex-1 py-3.5 ${vote === -1 ? "border-danger bg-danger/12 font-bold text-danger-soft" : ""}`}
           >
             👎 دیس‌لایک <b className="text-[12px]">{faNum(stats.dislikes)}</b>
           </Button>
@@ -183,7 +183,7 @@ export default function FeedbackModal({
         )}
 
         {saved ? (
-          <div className="mt-4 rounded-xl border border-[#34d39955] bg-[#34d39914] px-4 py-3 text-center text-[13px] font-bold text-success">
+          <div className="mt-4 rounded-xl border border-success/33 bg-success/8 px-4 py-3 text-center text-[13px] font-bold text-success">
             ثبت شد ✔ ممنون از بازخوردت
             {ownerUid !== viewer.id && text.trim() && (
               <p className="mt-1 text-[11.5px] font-medium text-mute">
@@ -215,7 +215,7 @@ export default function FeedbackModal({
                     <button
                       key={r}
                       onClick={() => doReport(r)}
-                      className="rounded-xl border border-line bg-card px-3 py-1.5 text-[12px] transition hover:border-[#f87171] hover:text-danger"
+                      className="rounded-xl border border-line bg-card px-3 py-1.5 text-[12px] transition hover:border-danger hover:text-danger"
                     >
                       {r}
                     </button>

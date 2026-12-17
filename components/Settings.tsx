@@ -181,7 +181,7 @@ export default function Settings({
             {avatar && (
               <button
                 onClick={removeAvatar}
-                className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute transition hover:border-[#f87171] hover:text-danger"
+                className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute transition hover:border-danger hover:text-danger"
               >
                 🗑 حذف تصویر
               </button>
@@ -256,9 +256,9 @@ export default function Settings({
               <span
                 className={`rounded-full px-2.5 py-1 text-[11.5px] font-bold ${
                   pushPerm === "granted"
-                    ? "bg-[#34d3991f] text-success"
+                    ? "bg-success/12 text-success"
                     : pushPerm === "denied"
-                      ? "bg-[#f871711f] text-danger-soft"
+                      ? "bg-danger/12 text-danger-soft"
                       : "bg-card text-mute"
                 }`}
               >
@@ -303,7 +303,7 @@ export default function Settings({
           <button onClick={runExportPdf} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-accent/60 hover:text-ink">
             🖨 خروجی PDF
           </button>
-          <button onClick={resetList} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-[#c34dff] hover:text-[#ff8a63]">
+          <button onClick={resetList} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-accent hover:text-admin">
             ♻ بازیابی لیست به حالت اولیه
           </button>
           <input
@@ -321,7 +321,7 @@ export default function Settings({
       </section>
 
       {/* ناحیهٔ خطر */}
-      <section className="mt-4 rounded-2xl border border-[#f8717140] bg-[#f8717108] p-5">
+      <section className="mt-4 rounded-2xl border border-danger/25 bg-danger/3 p-5">
         <h2 className="text-[14.5px] font-extrabold text-danger-soft">منطقهٔ خطر</h2>
         <p className="mt-1 text-[12px] leading-6 text-faint">
           حذف اکانت یعنی پروفایل، لیست و نظراتت برای همیشه از این مرورگر پاک می‌شود. برای تأیید، نام کاربری‌ات
@@ -334,7 +334,7 @@ export default function Settings({
           </label>
           <button
             onClick={deleteAccount}
-            className="h-fit rounded-xl border border-[#f8717155] px-4 py-3 text-[13px] font-bold text-danger-soft transition hover:bg-[#f8717114]"
+            className="h-fit rounded-xl border border-danger/33 px-4 py-3 text-[13px] font-bold text-danger-soft transition hover:bg-danger/8"
           >
             حذف اکانت من
           </button>

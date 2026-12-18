@@ -25,6 +25,7 @@ export default function Poster({
   origin: string;
 }) {
   const [failed, setFailed] = useState(false);
+  const [useFull, setUseFull] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
   const [g1, g2] = GRADS[origin] ?? GRADS.ko;
 
@@ -52,14 +53,24 @@ export default function Poster({
       </div>
     );
   }
+  /* v6.12 — پوستر دو-اندازه‌ای: thumb ۲۴۰px برای اسلات‌های ≤۲۱۰px + نسخهٔ کامل ۳۸۰px.
+     همهٔ جاهایی که Poster می‌آید (کارت کشف/داشبورد، مودال، صفحهٔ عمومی) زیر ۲۱۰px عرض دارند؛
+     DPR×۱ خودکار thumb می‌گیرد و رتینا نسخهٔ کامل — مثل قبل، بدون افت. */
+  const thumb = src.startsWith("/posters/") ? src.replace("/posters/", "/posters/thumbs/") : null;
   return (
     <img
       ref={imgRef}
       src={src}
+      srcSet={thumb && !useFull ? `${thumb} 240w, ${src} 380w` : undefined}
+      sizes={thumb ? "210px" : undefined}
       alt={`پوستر ${title}`}
       loading="lazy"
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      onError={() => {
+        /* thumb نبود (۴۰۴) → یک‌بار نسخهٔ کامل؛ آن هم نبود → جای‌نگهدار */
+        if (thumb && !useFull) setUseFull(true);
+        else setFailed(true);
+      }}
       className="aspect-2/3 w-full rounded-xl border border-line object-cover"
     />
   );

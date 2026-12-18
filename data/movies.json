@@ -7,7 +7,7 @@
       "type": "Cinema",
       "state": "",
       "year": 2022,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/2d/Alienoid_poster.jpg",
+      "poster": "/posters/ko-000.jpg",
       "imdb": 6.3,
       "imdbVotes": 7998,
       "genre": "g-action"
@@ -19,7 +19,7 @@
       "type": "Cinema",
       "state": "",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/c7/Alienoid_2_film_poster.jpg",
+      "poster": "/posters/ko-001.jpg",
       "imdb": 6.3,
       "imdbVotes": 7998,
       "genre": "g-action"
@@ -31,7 +31,7 @@
       "type": "Cinema",
       "state": "",
       "year": 2021,
-      "poster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Three_Surveillance_cameras.jpg/330px-Three_Surveillance_cameras.jpg",
+      "poster": "/posters/ko-002.jpg",
       "imdb": 4.2,
       "imdbVotes": 48,
       "genre": "g-horror"
@@ -43,7 +43,7 @@
       "type": "Cinema",
       "state": "",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/4/45/Double_Patty_poster.jpg",
+      "poster": "/posters/ko-003.jpg",
       "imdb": 5.5,
       "imdbVotes": 661,
       "genre": "g-drama"
@@ -55,7 +55,7 @@
       "type": "Cinema",
       "state": "",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/13/Drive2011Poster.jpg",
+      "poster": "/posters/ko-004.jpg",
       "imdb": 5.7,
       "imdbVotes": 444,
       "genre": "g-action"
@@ -79,7 +79,7 @@
       "type": "Cinema",
       "state": "",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/13/Exhuma_film_poster.jpg",
+      "poster": "/posters/ko-006.jpg",
       "imdb": 6.9,
       "imdbVotes": 32563,
       "genre": "g-horror"
@@ -92,7 +92,7 @@
       "state": "",
       "year": 2021,
       "poster": null,
-      "imdb": 6.0,
+      "imdb": 6,
       "imdbVotes": 3714,
       "genre": "g-horror"
     },
@@ -127,7 +127,7 @@
       "type": "Cinema",
       "state": "",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/09/Officer_Black_Belt_poster.png",
+      "poster": "/posters/ko-010.jpg",
       "imdb": 6.9,
       "imdbVotes": 11316,
       "genre": "g-action"
@@ -232,7 +232,7 @@
       "type": "Mini series",
       "state": "",
       "year": 2017,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/b/be/A_Love_So_Beautiful_%28TV_series%29.jpg",
+      "poster": "/posters/ko-019.jpg",
       "imdb": 7.9,
       "imdbVotes": 2431,
       "genre": "g-comedy"
@@ -244,8 +244,8 @@
       "type": "Mini series",
       "state": "Good to see",
       "year": 2024,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/cb/A_Shop_for_Killers_logo.svg/330px-A_Shop_for_Killers_logo.svg.png",
-      "imdb": 8.0,
+      "poster": "/posters/ko-020.png",
+      "imdb": 8,
       "imdbVotes": 13314,
       "genre": "g-action"
     },
@@ -289,7 +289,7 @@
       "type": "Mini series",
       "state": "",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/09/Blue_Birthday.jpg",
+      "poster": "/posters/ko-024.jpg",
       "imdb": 7.5,
       "imdbVotes": 773,
       "genre": "g-fantasy"
@@ -322,7 +322,7 @@
       "type": "Mini series",
       "state": "",
       "year": 2020,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/fd/Chip_In_2020.jpg/330px-Chip_In_2020.jpg",
+      "poster": "/posters/ko-027.jpg",
       "imdb": 7.2,
       "imdbVotes": 101,
       "genre": "g-comedy"
@@ -335,7 +335,7 @@
       "state": "",
       "year": 2016,
       "poster": null,
-      "imdb": 6.0,
+      "imdb": 6,
       "imdbVotes": 198,
       "genre": "g-drama"
     },
@@ -347,7 +347,7 @@
       "state": "",
       "year": 2016,
       "poster": null,
-      "imdb": 6.0,
+      "imdb": 6,
       "imdbVotes": 265,
       "genre": "g-romance"
     },
@@ -437,7 +437,7 @@
       "type": "Mini series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/25/Running_Mate_poster.png",
+      "poster": "/posters/ko-037.png",
       "imdb": 6.3,
       "imdbVotes": 137,
       "genre": "g-comedy"
@@ -449,8 +449,8 @@
       "type": "Mini series",
       "state": "Good to see",
       "year": 2026,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/31/If_Wishes_Could_Kill_poster.png",
-      "imdb": 7.0,
+      "poster": "/posters/ko-038.png",
+      "imdb": 7,
       "imdbVotes": 11231,
       "genre": "g-drama"
     },
@@ -462,7 +462,7 @@
       "state": "Normal",
       "year": 2022,
       "poster": null,
-      "imdb": 7.0,
+      "imdb": 7,
       "imdbVotes": 4237,
       "genre": "g-action"
     },
@@ -509,7 +509,7 @@
       "type": "Mini series",
       "state": "",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/4/45/Love_Scene_Number.jpg",
+      "poster": "/posters/ko-043.jpg",
       "imdb": 7.1,
       "imdbVotes": 85,
       "genre": "g-drama"
@@ -531,7 +531,7 @@
       "type": "Mini series",
       "state": "",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/b/b5/Mad_for_Each_Other_poster.jpg",
+      "poster": "/posters/ko-045.jpg",
       "imdb": 7.8,
       "imdbVotes": 3959,
       "genre": "g-comedy"
@@ -663,7 +663,7 @@
       "type": "Mini series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/5/53/Riding_Life_poster.png",
+      "poster": "/posters/ko-056.png",
       "genre": "g-drama"
     },
     {
@@ -733,7 +733,7 @@
       "type": "Mini series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/e/e8/Social_Savvy_Class_101_poster.png",
+      "poster": "/posters/ko-062.jpg",
       "imdb": 6.1,
       "imdbVotes": 89,
       "genre": "g-comedy"
@@ -745,8 +745,8 @@
       "type": "Mini series",
       "state": "Normal",
       "year": 2022,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/4/40/Soundtrack_1_%282022_TV_series%29.jpg",
-      "imdb": 6.0,
+      "poster": "/posters/ko-063.jpg",
+      "imdb": 6,
       "imdbVotes": 33,
       "genre": "g-music"
     },
@@ -758,7 +758,7 @@
       "state": "Normal",
       "year": 2023,
       "poster": null,
-      "imdb": 6.0,
+      "imdb": 6,
       "imdbVotes": 33,
       "genre": "g-music"
     },
@@ -791,7 +791,7 @@
       "type": "Mini series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/3b/The_8_Show_poster.png",
+      "poster": "/posters/ko-067.png",
       "imdb": 7.2,
       "imdbVotes": 23431,
       "genre": "g-comedy"
@@ -803,7 +803,7 @@
       "type": "Mini series",
       "state": "Bad",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/a/a6/The_Bequeathed_poster.jpg",
+      "poster": "/posters/ko-068.jpg",
       "imdb": 6.4,
       "imdbVotes": 2643,
       "genre": "g-crime"
@@ -851,7 +851,7 @@
       "type": "Mini series",
       "state": "",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/9/92/The_School_Nurse_Files.jpg"
+      "poster": "/posters/ko-072.jpg"
     },
     {
       "id": "ko-073",
@@ -885,7 +885,7 @@
       "state": "",
       "year": 2019,
       "poster": null,
-      "imdb": 7.0,
+      "imdb": 7,
       "imdbVotes": 134,
       "genre": "g-drama"
     },
@@ -920,7 +920,7 @@
       "type": "Mini series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/9c/Twelve_%28TV_series%29-_poster.png/330px-Twelve_%28TV_series%29-_poster.png",
+      "poster": "/posters/ko-078.png",
       "imdb": 5.3,
       "imdbVotes": 1181,
       "genre": "g-action"
@@ -932,7 +932,7 @@
       "type": "Mini series",
       "state": "",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/3e/Where_Your_Eyes_Linger.jpg",
+      "poster": "/posters/ko-079.jpg",
       "imdb": 7.6,
       "imdbVotes": 3259,
       "genre": "g-comedy"
@@ -956,7 +956,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/b/ba/18_Again_2020.jpg",
+      "poster": "/posters/ko-081.jpg",
       "imdb": 8.1,
       "imdbVotes": 5353,
       "genre": "g-comedy"
@@ -968,7 +968,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2012,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/06/A_Gentleman%27s_Dignity_drama_poster.jpg",
+      "poster": "/posters/ko-082.jpg",
       "imdb": 7.9,
       "imdbVotes": 1695,
       "genre": "g-comedy"
@@ -980,7 +980,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/2c/A_Good_Day_to_Be_a_Dog.jpg",
+      "poster": "/posters/ko-083.jpg",
       "imdb": 7.2,
       "imdbVotes": 2977,
       "genre": "g-comedy"
@@ -1004,8 +1004,8 @@
       "type": "Series",
       "state": "",
       "year": 2024,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/cb/A_Shop_for_Killers_logo.svg/330px-A_Shop_for_Killers_logo.svg.png",
-      "imdb": 8.0,
+      "poster": "/posters/ko-020.png",
+      "imdb": 8,
       "imdbVotes": 13314,
       "genre": "g-action"
     },
@@ -1017,7 +1017,7 @@
       "state": "Normal",
       "year": 2023,
       "poster": null,
-      "imdb": 8.0,
+      "imdb": 8,
       "imdbVotes": 8720,
       "genre": "g-drama"
     },
@@ -1052,7 +1052,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/9/9a/Made_in_Abyss_volume_1_cover.jpg",
+      "poster": "/posters/ko-089.jpg",
       "imdb": 7.1,
       "imdbVotes": 4864,
       "genre": "g-crime"
@@ -1064,7 +1064,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2016,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/07/Age_of_Youth-JTBC.jpg",
+      "poster": "/posters/ko-090.jpg",
       "imdb": 8.2,
       "imdbVotes": 3437,
       "genre": "g-comedy"
@@ -1076,7 +1076,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2017,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/07/Age_of_Youth-JTBC.jpg",
+      "poster": "/posters/ko-090.jpg",
       "imdb": 8.2,
       "imdbVotes": 3437,
       "genre": "g-comedy"
@@ -1088,7 +1088,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/e5/The_Agency_Poster_2024.jpg/330px-The_Agency_Poster_2024.jpg",
+      "poster": "/posters/ko-092.jpg",
       "imdb": 7.8,
       "imdbVotes": 866,
       "genre": "g-drama"
@@ -1112,7 +1112,7 @@
       "type": "Series",
       "state": "",
       "year": 2009,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/24/All_of_Us_Are_Dead.jpeg",
+      "poster": "/posters/ko-094.jpg",
       "imdb": 7.6,
       "imdbVotes": 97062,
       "genre": "g-action"
@@ -1124,7 +1124,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2022,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/24/All_of_Us_Are_Dead.jpeg",
+      "poster": "/posters/ko-094.jpg",
       "imdb": 7.6,
       "imdbVotes": 97062,
       "genre": "g-action"
@@ -1136,7 +1136,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/4/41/All_That_We_Loved_poster.png",
+      "poster": "/posters/ko-096.png",
       "imdb": 7.1,
       "imdbVotes": 305,
       "genre": "g-comedy"
@@ -1178,7 +1178,7 @@
       "type": "Series",
       "state": "",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/3a/Arthdalchronicles.jpg",
+      "poster": "/posters/ko-100.jpg",
       "imdb": 8.2,
       "imdbVotes": 7365,
       "genre": "g-action"
@@ -1190,7 +1190,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/3a/Arthdalchronicles.jpg",
+      "poster": "/posters/ko-100.jpg",
       "imdb": 8.2,
       "imdbVotes": 7365,
       "genre": "g-action"
@@ -1232,7 +1232,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/d/d7/Bad_and_Crazy.jpg",
+      "poster": "/posters/ko-105.jpg",
       "imdb": 7.9,
       "imdbVotes": 7488,
       "genre": "g-action"
@@ -1244,7 +1244,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/1b/Happiness_Battle.jpeg"
+      "poster": "/posters/ko-106.jpg"
     },
     {
       "id": "ko-107",
@@ -1253,7 +1253,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/d/de/BeMelodramaticposter.jpg"
+      "poster": "/posters/ko-107.jpg"
     },
     {
       "id": "ko-108",
@@ -1262,7 +1262,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/1a/Behind_Your_Touch.png",
+      "poster": "/posters/ko-108.png",
       "imdb": 7.4,
       "imdbVotes": 4403,
       "genre": "g-comedy"
@@ -1274,7 +1274,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/b/b2/TromaEvil.jpg",
+      "poster": "/posters/ko-109.jpg",
       "imdb": 8.1,
       "imdbVotes": 8362,
       "genre": "g-drama"
@@ -1307,7 +1307,7 @@
       "type": "Series",
       "state": "Bad",
       "year": 2024,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f0/Bitter_Sweet_Hell_poster.png/330px-Bitter_Sweet_Hell_poster.png",
+      "poster": "/posters/ko-112.png",
       "imdb": 6.7,
       "imdbVotes": 219,
       "genre": "g-comedy"
@@ -1319,7 +1319,7 @@
       "type": "Series",
       "state": "Definitely Watch",
       "year": 2017,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/d/d0/Black_%28TV_series%29-poster.jpg",
+      "poster": "/posters/ko-113.jpg",
       "imdb": 7.8,
       "imdbVotes": 5111,
       "genre": "g-crime"
@@ -1356,7 +1356,7 @@
       "state": "Good to see",
       "year": 2024,
       "poster": null,
-      "imdb": 7.0,
+      "imdb": 7,
       "imdbVotes": 1025,
       "genre": "g-scifi"
     },
@@ -1391,7 +1391,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2020,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/d9/Daredevil_Born_Again_logo.jpeg/330px-Daredevil_Born_Again_logo.jpeg",
+      "poster": "/posters/ko-119.jpg",
       "imdb": 6.8,
       "imdbVotes": 555,
       "genre": "g-fantasy"
@@ -1403,8 +1403,8 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/00/Brewing_Love_poster.png",
-      "imdb": 7.0,
+      "poster": "/posters/ko-120.png",
+      "imdb": 7,
       "imdbVotes": 1481,
       "genre": "g-comedy"
     },
@@ -1436,7 +1436,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2022,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/19/A_Business_Proposal.jpg",
+      "poster": "/posters/ko-123.jpg",
       "imdb": 8.1,
       "imdbVotes": 45599,
       "genre": "g-comedy"
@@ -1448,7 +1448,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/8/8e/Call_It_Love_poster.jpg",
+      "poster": "/posters/ko-124.jpg",
       "imdb": 7.7,
       "imdbVotes": 2329,
       "genre": "g-drama"
@@ -1460,7 +1460,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2026,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/1d/Can_This_Love_Be_Translated%3F_Poster.png",
+      "poster": "/posters/ko-125.jpg",
       "imdb": 7.8,
       "imdbVotes": 11399,
       "genre": "g-comedy"
@@ -1472,7 +1472,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/4/44/Diva_of_the_Deserted_Island.jpg",
+      "poster": "/posters/ko-126.jpg",
       "imdb": 7.8,
       "imdbVotes": 5438,
       "genre": "g-comedy"
@@ -1484,7 +1484,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/The_Celebrity_Traitors_logo.webp/500px-The_Celebrity_Traitors_logo.webp?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "poster": "/posters/ko-127.webp",
       "imdb": 7.4,
       "imdbVotes": 8401,
       "genre": "g-drama"
@@ -1496,7 +1496,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/25/If_You_Cheat_You_Die.jpg",
+      "poster": "/posters/ko-128.jpg",
       "imdb": 7.2,
       "imdbVotes": 476,
       "genre": "g-comedy"
@@ -1520,7 +1520,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2018,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/eb/Children_of_Nobody-Main_poster.jpg/330px-Children_of_Nobody-Main_poster.jpg",
+      "poster": "/posters/ko-130.jpg",
       "imdb": 7.8,
       "imdbVotes": 421,
       "genre": "g-crime"
@@ -1542,7 +1542,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2019,
-      "poster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Catcf-logo.png/500px-Catcf-logo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "poster": "/posters/ko-132.png",
       "imdb": 7.5,
       "imdbVotes": 2076,
       "genre": "g-drama"
@@ -1554,7 +1554,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2017,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/b/bb/The_Circle_US_Hulu.png/330px-The_Circle_US_Hulu.png",
+      "poster": "/posters/ko-133.png",
       "imdb": 7.9,
       "imdbVotes": 628,
       "genre": "g-mystery"
@@ -1626,7 +1626,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f7/Crash_2008_Intertitle.png/330px-Crash_2008_Intertitle.png",
+      "poster": "/posters/ko-139.jpg",
       "imdb": 7.5,
       "imdbVotes": 557,
       "genre": "g-action"
@@ -1683,7 +1683,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/c3/Daily_Dose_of_Sunshine.jpg",
+      "poster": "/posters/ko-144.jpg",
       "imdb": 8.1,
       "imdbVotes": 6657,
       "genre": "g-drama"
@@ -1695,7 +1695,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/9/91/Dark_Hole_%28TV_series%29.jpg",
+      "poster": "/posters/ko-145.jpg",
       "imdb": 6.2,
       "imdbVotes": 828,
       "genre": "g-action"
@@ -1719,7 +1719,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/0d/Dear_Hyeri_poster.png"
+      "poster": "/posters/ko-147.jpg"
     },
     {
       "id": "ko-148",
@@ -1740,7 +1740,7 @@
       "type": "Series",
       "state": "Definitely Watch",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/4/4f/Death_Game_poster.jpg",
+      "poster": "/posters/ko-149.jpg",
       "imdb": 5.8,
       "imdbVotes": 125,
       "genre": "g-action"
@@ -1774,7 +1774,7 @@
       "state": "Good to see",
       "year": 2019,
       "poster": null,
-      "imdb": 8.0,
+      "imdb": 8,
       "imdbVotes": 2328,
       "genre": "g-drama"
     },
@@ -1845,7 +1845,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/d/d3/Doctor_Cha.jpg",
+      "poster": "/posters/ko-158.jpg",
       "imdb": 7.5,
       "imdbVotes": 2966,
       "genre": "g-drama"
@@ -1858,7 +1858,7 @@
       "state": "Good to see",
       "year": 2019,
       "poster": null,
-      "imdb": 8.0,
+      "imdb": 8,
       "imdbVotes": 3225,
       "genre": "g-drama"
     },
@@ -1869,7 +1869,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2022,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/c0/Doctor_Lawyer.jpeg",
+      "poster": "/posters/ko-160.jpg",
       "imdb": 7.3,
       "imdbVotes": 1027,
       "genre": "g-crime"
@@ -1893,7 +1893,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/9/9c/Dog_Knows_Everything-Poster.png",
+      "poster": "/posters/ko-162.png",
       "imdb": 7.8,
       "imdbVotes": 84,
       "genre": "g-comedy"
@@ -1917,7 +1917,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/32/Doom_at_Your_Service.jpg",
+      "poster": "/posters/ko-164.jpg",
       "imdb": 7.8,
       "imdbVotes": 12490,
       "genre": "g-drama"
@@ -1930,7 +1930,7 @@
       "state": "Aweful",
       "year": 2023,
       "poster": null,
-      "imdb": 7.0,
+      "imdb": 7,
       "imdbVotes": 8662,
       "genre": "g-comedy"
     },
@@ -1950,7 +1950,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2011,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/d2/DreamHigh_PromotionalPoster.png/330px-DreamHigh_PromotionalPoster.png",
+      "poster": "/posters/ko-167.jpg",
       "imdb": 7.6,
       "imdbVotes": 4515,
       "genre": "g-comedy"
@@ -1962,7 +1962,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2011,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/b/be/Dreamhigh2_poster.jpg",
+      "poster": "/posters/ko-168.jpg",
       "imdb": 7.6,
       "imdbVotes": 4515,
       "genre": "g-comedy"
@@ -1974,7 +1974,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/7/76/Dreaming_of_a_Freaking_Fairy_Tale_poster.png",
+      "poster": "/posters/ko-169.png",
       "imdb": 6.8,
       "imdbVotes": 1113,
       "genre": "g-comedy"
@@ -1998,7 +1998,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2014,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/b/bf/Official_Poster_-_Emergency_Man_and_Woman.jpg",
+      "poster": "/posters/ko-171.jpg",
       "imdb": 7.4,
       "imdbVotes": 2124,
       "genre": "g-comedy"
@@ -2034,7 +2034,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/e/ee/Face_Me_poster.png",
+      "poster": "/posters/ko-174.png",
       "imdb": 6.7,
       "imdbVotes": 1268,
       "genre": "g-mystery"
@@ -2058,7 +2058,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2017,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/0e/Father_is_Strange_poster.jpg",
+      "poster": "/posters/ko-176.jpg",
       "imdb": 8.1,
       "imdbVotes": 1005,
       "genre": "g-comedy"
@@ -2094,7 +2094,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2011,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/15/Flower_Boy_Ramyun_Shop-poster.jpg",
+      "poster": "/posters/ko-179.jpg",
       "imdb": 6.9,
       "imdbVotes": 907,
       "genre": "g-comedy"
@@ -2118,7 +2118,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/f/f1/Flower_of_Evil_poster.png",
+      "poster": "/posters/ko-181.jpg",
       "imdb": 8.5,
       "imdbVotes": 20415,
       "genre": "g-crime"
@@ -2184,7 +2184,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/4/47/Good_Casting.jpg",
+      "poster": "/posters/ko-187.jpg",
       "imdb": 6.9,
       "imdbVotes": 233,
       "genre": "g-action"
@@ -2196,7 +2196,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/a/ad/Goodbye_Earth.jpg",
+      "poster": "/posters/ko-188.jpg",
       "imdb": 4.4,
       "imdbVotes": 1786,
       "genre": "g-drama"
@@ -2232,7 +2232,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2013,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/7d/Gu_Family_Book-poster.jpg/330px-Gu_Family_Book-poster.jpg",
+      "poster": "/posters/ko-191.jpg",
       "imdb": 7.9,
       "imdbVotes": 2389,
       "genre": "g-action"
@@ -2244,7 +2244,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/00/Gyeongseong_Creature_%28title_card%29.png/330px-Gyeongseong_Creature_%28title_card%29.png",
+      "poster": "/posters/ko-192.jpg",
       "imdb": 7.4,
       "imdbVotes": 17743,
       "genre": "g-action"
@@ -2256,7 +2256,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/00/Gyeongseong_Creature_%28title_card%29.png/330px-Gyeongseong_Creature_%28title_card%29.png",
+      "poster": "/posters/ko-192.jpg",
       "imdb": 7.4,
       "imdbVotes": 17743,
       "genre": "g-action"
@@ -2268,7 +2268,7 @@
       "type": "Series",
       "state": "Definitely Watch",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/13/Happiness_%28South_Korean_TV_series%29.jpg",
+      "poster": "/posters/ko-194.jpg",
       "imdb": 7.7,
       "imdbVotes": 17366,
       "genre": "g-action"
@@ -2289,8 +2289,8 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a5/Heartbeat_title_card.jpg/330px-Heartbeat_title_card.jpg",
-      "imdb": 7.0,
+      "poster": "/posters/ko-196.jpg",
+      "imdb": 7,
       "imdbVotes": 2726,
       "genre": "g-comedy"
     },
@@ -2313,7 +2313,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2024,
-      "poster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Hellbound_%28TV_series%29_title_card.png/330px-Hellbound_%28TV_series%29_title_card.png",
+      "poster": "/posters/ko-198.png",
       "genre": ""
     },
     {
@@ -2359,7 +2359,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/7/74/Hierarchy_poster.png",
+      "poster": "/posters/ko-202.png",
       "imdb": 6.1,
       "imdbVotes": 5620,
       "genre": "g-drama"
@@ -2371,7 +2371,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/7/7c/High_Cookie.jpeg"
+      "poster": "/posters/ko-203.jpg"
     },
     {
       "id": "ko-204",
@@ -2389,7 +2389,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/07/High_School_Return_of_a_Gangster.png",
+      "poster": "/posters/ko-205.png",
       "imdb": 7.7,
       "imdbVotes": 3108,
       "genre": "g-fantasy"
@@ -2401,7 +2401,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2015,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/b/bd/High_Society_2015_TV_poster.jpg/330px-High_Society_2015_TV_poster.jpg",
+      "poster": "/posters/ko-206.jpg",
       "imdb": 6.7,
       "imdbVotes": 896,
       "genre": "g-drama"
@@ -2425,7 +2425,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2026,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/24/Sword_of_Honour_%282001_TV_film%29.jpg",
+      "poster": "/posters/ko-208.jpg",
       "imdb": 7.2,
       "imdbVotes": 318,
       "genre": "g-crime"
@@ -2461,7 +2461,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/c9/Stove_League_main_poster.jpg"
+      "poster": "/posters/ko-211.jpg"
     },
     {
       "id": "ko-212",
@@ -2470,8 +2470,8 @@
       "type": "Series",
       "state": "Normal",
       "year": 2014,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/d/d2/Hotel_King_Official_Poster.png",
-      "imdb": 7.0,
+      "poster": "/posters/ko-212.jpg",
+      "imdb": 7,
       "imdbVotes": 650,
       "genre": "g-drama"
     },
@@ -2516,7 +2516,7 @@
       "state": "Normal",
       "year": 2013,
       "poster": null,
-      "imdb": 8.0,
+      "imdb": 8,
       "imdbVotes": 5745,
       "genre": "g-comedy"
     },
@@ -2527,8 +2527,8 @@
       "type": "Series",
       "state": "Normal",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/5/54/I_Wanna_Hear_Your_Song.jpg",
-      "imdb": 7.0,
+      "poster": "/posters/ko-217.jpg",
+      "imdb": 7,
       "imdbVotes": 317,
       "genre": "g-comedy"
     },
@@ -2551,7 +2551,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/e/ef/Imitation_%28TV_series%29.jpg",
+      "poster": "/posters/ko-219.jpg",
       "imdb": 7.3,
       "imdbVotes": 1311,
       "genre": "g-comedy"
@@ -2563,7 +2563,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/9/93/Inspector_Koo.jpg"
+      "poster": "/posters/ko-220.jpg"
     },
     {
       "id": "ko-221",
@@ -2605,7 +2605,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/9/99/Itaewon_Class.jpg",
+      "poster": "/posters/ko-224.jpg",
       "imdb": 8.1,
       "imdbVotes": 26456,
       "genre": "g-comedy"
@@ -2641,7 +2641,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/c9/Joseon_Lawyer.jpeg",
+      "poster": "/posters/ko-227.jpg",
       "imdb": 7.5,
       "imdbVotes": 619,
       "genre": "g-comedy"
@@ -2689,7 +2689,7 @@
       "type": "Series",
       "state": "",
       "year": 2016,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a2/The_K2_%28%EB%8D%94_%EC%BC%80%EC%9D%B4%ED%88%AC%29.jpg/330px-The_K2_%28%EB%8D%94_%EC%BC%80%EC%9D%B4%ED%88%AC%29.jpg",
+      "poster": "/posters/ko-231.jpg",
       "imdb": 6.3,
       "imdbVotes": 7914,
       "genre": "g-adventure"
@@ -2713,7 +2713,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/4/4c/Kick_Kick_Kick_Kick_poster.png",
+      "poster": "/posters/ko-233.png",
       "imdb": 6.7,
       "imdbVotes": 49,
       "genre": "g-comedy"
@@ -2725,8 +2725,8 @@
       "type": "Series",
       "state": "",
       "year": 2022,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/d/de/Kill_Heel.jpg",
-      "imdb": 6.0,
+      "poster": "/posters/ko-234.jpg",
+      "imdb": 6,
       "imdbVotes": 64,
       "genre": "g-drama"
     },
@@ -2791,7 +2791,7 @@
       "type": "Series",
       "state": "",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/21/Kkondae_Intern.jpg",
+      "poster": "/posters/ko-240.jpg",
       "imdb": 7.2,
       "imdbVotes": 294,
       "genre": "g-comedy"
@@ -2815,7 +2815,7 @@
       "type": "Series",
       "state": "",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/0e/Season_of_Kkokdu.jpg",
+      "poster": "/posters/ko-242.jpg",
       "imdb": 6.4,
       "imdbVotes": 558,
       "genre": "g-action"
@@ -2827,7 +2827,7 @@
       "type": "Series",
       "state": "",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/b/b9/L.U.C.A._The_Beginning.jpg",
+      "poster": "/posters/ko-243.jpg",
       "imdb": 6.4,
       "imdbVotes": 718,
       "genre": "g-action"
@@ -2839,7 +2839,7 @@
       "type": "Series",
       "state": "",
       "year": 2021,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/18/Law_School_%28TV_series%29.jpg/330px-Law_School_%28TV_series%29.jpg",
+      "poster": "/posters/ko-244.jpg",
       "imdb": 7.9,
       "imdbVotes": 4039,
       "genre": "g-crime"
@@ -2863,7 +2863,7 @@
       "type": "Series",
       "state": "",
       "year": 2006,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/23/Life_on_Mars_logo.png",
+      "poster": "/posters/ko-246.png",
       "imdb": 6.1,
       "imdbVotes": 25,
       "genre": "g-comedy"
@@ -2911,7 +2911,7 @@
       "type": "Series",
       "state": "",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/f/f2/Longing_for_You_%28TV_series%29.jpeg",
+      "poster": "/posters/ko-250.jpg",
       "imdb": 4.6,
       "imdbVotes": 9313,
       "genre": "g-crime"
@@ -2923,7 +2923,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/9/9c/Love_Scout_poster.jpg",
+      "poster": "/posters/ko-251.jpg",
       "imdb": 7.7,
       "imdbVotes": 3413,
       "genre": "g-comedy"
@@ -2935,7 +2935,7 @@
       "type": "Series",
       "state": "",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/cc/Love_Song_for_Illusion_poster.jpg",
+      "poster": "/posters/ko-252.jpg",
       "imdb": 7.2,
       "imdbVotes": 674,
       "genre": "g-drama"
@@ -2980,7 +2980,7 @@
       "type": "Series",
       "state": "",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/0d/City_Couple%E2%80%99s_Way_of_Love_My_Lovable_Camera_Thief.jpg",
+      "poster": "/posters/ko-256.jpg",
       "imdb": 7.5,
       "imdbVotes": 6054,
       "genre": "g-drama"
@@ -3004,7 +3004,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/e1/Marry_My_Husband_poster.jpg/330px-Marry_My_Husband_poster.jpg",
+      "poster": "/posters/ko-258.jpg",
       "imdb": 7.8,
       "imdbVotes": 13056,
       "genre": "g-comedy"
@@ -3016,7 +3016,7 @@
       "type": "Series",
       "state": "",
       "year": 2021,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/6/6a/Marry_Me%2C_Marry_You_title_card.jpg/330px-Marry_Me%2C_Marry_You_title_card.jpg",
+      "poster": "/posters/ko-259.jpg",
       "imdb": 6.6,
       "imdbVotes": 267,
       "genre": "g-comedy"
@@ -3040,7 +3040,7 @@
       "type": "Series",
       "state": "",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/3e/Melancholia_TV_series.jpg",
+      "poster": "/posters/ko-261.jpg",
       "imdb": 7.3,
       "imdbVotes": 1124,
       "genre": "g-drama"
@@ -3073,7 +3073,7 @@
       "type": "Series",
       "state": "",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/3f/Memorist_2020.jpg",
+      "poster": "/posters/ko-264.jpg",
       "imdb": 7.5,
       "imdbVotes": 1854,
       "genre": "g-fantasy"
@@ -3103,7 +3103,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/31/Mercy_for_None_poster.png",
+      "poster": "/posters/ko-267.png",
       "imdb": 7.5,
       "imdbVotes": 12330,
       "genre": "g-action"
@@ -3145,7 +3145,7 @@
       "type": "Series",
       "state": "",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/07/Miss_Lee_2019.jpg",
+      "poster": "/posters/ko-271.jpg",
       "genre": ""
     },
     {
@@ -3155,7 +3155,7 @@
       "type": "Series",
       "state": "",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/1b/Missing_Crown_Prince_poster.png",
+      "poster": "/posters/ko-272.png",
       "imdb": 7.2,
       "imdbVotes": 509,
       "genre": "g-comedy"
@@ -3167,7 +3167,7 @@
       "type": "Series",
       "state": "",
       "year": 2017,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/f/f2/MoneyFlower.jpg",
+      "poster": "/posters/ko-273.jpg",
       "imdb": 7.6,
       "imdbVotes": 507,
       "genre": "g-drama"
@@ -3188,7 +3188,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/02/Moon_in_the_Day.jpg",
+      "poster": "/posters/ko-275.jpg",
       "imdb": 7.1,
       "imdbVotes": 1212,
       "genre": "g-fantasy"
@@ -3200,7 +3200,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/a/ab/Moon_River_-_Henry_Mancini_%26_Orchestra.jpg",
+      "poster": "/posters/ko-276.jpg",
       "genre": "g-drama"
     },
     {
@@ -3210,7 +3210,7 @@
       "type": "Series",
       "state": "",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/31/More_Than_Friends.jpg",
+      "poster": "/posters/ko-277.jpg",
       "imdb": 6.6,
       "imdbVotes": 944,
       "genre": "g-drama"
@@ -3234,7 +3234,7 @@
       "type": "Series",
       "state": "",
       "year": 1928,
-      "poster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Mickey_Mouse_Color_Stock_Poster_%28Celebrity_Productions_era%2C_1928%29.jpg/500px-Mickey_Mouse_Color_Stock_Poster_%28Celebrity_Productions_era%2C_1928%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "poster": "/posters/ko-279.jpg",
       "genre": "g-thriller"
     },
     {
@@ -3244,7 +3244,7 @@
       "type": "Series",
       "state": "",
       "year": 2023,
-      "poster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Moving_%28South_Korean_TV_series%29_logo.svg/330px-Moving_%28South_Korean_TV_series%29_logo.svg.png",
+      "poster": "/posters/ko-280.png",
       "imdb": 8.4,
       "imdbVotes": 17751,
       "genre": "g-action"
@@ -3280,7 +3280,7 @@
       "type": "Series",
       "state": "Definitely Watch",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/3a/My_Dearest.png",
+      "poster": "/posters/ko-283.png",
       "imdb": 8.9,
       "imdbVotes": 6119,
       "genre": "g-drama"
@@ -3292,7 +3292,7 @@
       "type": "Series",
       "state": "",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/05/My_Demon.jpg",
+      "poster": "/posters/ko-284.jpg",
       "imdb": 7.7,
       "imdbVotes": 23162,
       "genre": "g-comedy"
@@ -3316,7 +3316,7 @@
       "type": "Series",
       "state": "",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/d/d2/Pure_Boxer_tv_series.jpg",
+      "poster": "/posters/ko-286.jpg",
       "imdb": 7.2,
       "imdbVotes": 316,
       "genre": "g-drama"
@@ -3340,7 +3340,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/b/b3/My_Military_Valentine-_Promotional_poster.jpg",
+      "poster": "/posters/ko-288.jpg",
       "imdb": 5.9,
       "imdbVotes": 177,
       "genre": "g-action"
@@ -3352,7 +3352,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2026,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/d/d4/My_Royal_Nemesis_poster.png",
+      "poster": "/posters/ko-289.png",
       "imdb": 7.5,
       "imdbVotes": 5391,
       "genre": "g-comedy"
@@ -3376,7 +3376,7 @@
       "type": "Series",
       "state": "",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/3e/My_Sweet_Mobster_poster.png",
+      "poster": "/posters/ko-291.png",
       "imdb": 7.6,
       "imdbVotes": 2038,
       "genre": "g-comedy"
@@ -3388,7 +3388,7 @@
       "type": "Series",
       "state": "",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/7/74/My_Unfamiliar_Family.jpg",
+      "poster": "/posters/ko-292.jpg",
       "imdb": 7.6,
       "imdbVotes": 358,
       "genre": "g-drama"
@@ -3400,7 +3400,7 @@
       "type": "Series",
       "state": "",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/1c/Mystic_Pop-up_Bar.jpg",
+      "poster": "/posters/ko-293.jpg",
       "imdb": 7.9,
       "imdbVotes": 3811,
       "genre": "g-comedy"
@@ -3422,7 +3422,7 @@
       "state": "",
       "year": 2021,
       "poster": null,
-      "imdb": 7.0,
+      "imdb": 7,
       "imdbVotes": 14355,
       "genre": "g-drama"
     },
@@ -3433,7 +3433,7 @@
       "type": "Series",
       "state": "Aweful",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/6/6d/Newtopia_%28TV_series%29_promotional_poster.jpeg",
+      "poster": "/posters/ko-296.jpg",
       "imdb": 6.6,
       "imdbVotes": 11668,
       "genre": "g-action"
@@ -3445,7 +3445,7 @@
       "type": "Series",
       "state": "",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/2c/Night_Has_Come_poster.png",
+      "poster": "/posters/ko-297.png",
       "imdb": 7.3,
       "imdbVotes": 4775,
       "genre": "g-drama"
@@ -3469,7 +3469,7 @@
       "type": "Series",
       "state": "",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/9/9c/Not_Others.jpeg",
+      "poster": "/posters/ko-299.jpg",
       "imdb": 7.3,
       "imdbVotes": 556,
       "genre": "g-comedy"
@@ -3493,7 +3493,7 @@
       "type": "Series",
       "state": "",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/e/e8/Oasis_%28South_Korean_TV_series%29_poster.jpg",
+      "poster": "/posters/ko-301.jpg",
       "imdb": 7.1,
       "imdbVotes": 356,
       "genre": "g-drama"
@@ -3506,7 +3506,7 @@
       "state": "",
       "year": 2020,
       "poster": null,
-      "imdb": 7.0,
+      "imdb": 7,
       "imdbVotes": 459,
       "genre": "g-drama"
     },
@@ -3517,7 +3517,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/4/41/Oh_My_Ghost_Clients_poster.png",
+      "poster": "/posters/ko-303.png",
       "imdb": 7.3,
       "imdbVotes": 1334,
       "genre": "g-comedy"
@@ -3538,7 +3538,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/3f/Boyhood_%28TV_series%29_poster.jpg",
+      "poster": "/posters/ko-305.jpg",
       "imdb": 7.9,
       "imdbVotes": 1071,
       "genre": "g-comedy"
@@ -3550,7 +3550,7 @@
       "type": "Series",
       "state": "",
       "year": 2019,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/6/63/One_Spring_Night.jpg/330px-One_Spring_Night.jpg",
+      "poster": "/posters/ko-306.jpg",
       "imdb": 7.8,
       "imdbVotes": 5473,
       "genre": "g-drama"
@@ -3562,7 +3562,7 @@
       "type": "Series",
       "state": "",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/29/Our_Beloved_Summer.jpg",
+      "poster": "/posters/ko-307.jpg",
       "imdb": 8.1,
       "imdbVotes": 15666,
       "genre": "g-drama"
@@ -3628,7 +3628,7 @@
       "type": "Series",
       "state": "",
       "year": 2023,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a4/Perfect_Marriage_Revenge-Poster.jpg/330px-Perfect_Marriage_Revenge-Poster.jpg",
+      "poster": "/posters/ko-313.jpg",
       "imdb": 7.8,
       "imdbVotes": 3420,
       "genre": "g-drama"
@@ -3641,7 +3641,7 @@
       "state": "",
       "year": 2019,
       "poster": null,
-      "imdb": 7.0,
+      "imdb": 7,
       "imdbVotes": 342,
       "genre": "g-comedy"
     },
@@ -3652,7 +3652,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2026,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/ca/Phantom_Lawyer_poster.png",
+      "poster": "/posters/ko-315.png",
       "imdb": 7.6,
       "imdbVotes": 2552,
       "genre": "g-comedy"
@@ -3700,8 +3700,8 @@
       "type": "Series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/6/63/24-Hour_Health_Club_poster.png",
-      "imdb": 7.0,
+      "poster": "/posters/ko-319.png",
+      "imdb": 7,
       "imdbVotes": 860,
       "genre": "g-comedy"
     },
@@ -3769,7 +3769,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/25/Rocketboyshardcover.jpg",
+      "poster": "/posters/ko-325.jpg",
       "imdb": 8.8,
       "imdbVotes": 20941,
       "genre": "g-biography"
@@ -3802,7 +3802,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2022,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/12/Poster_Rose_Mansion.jpeg"
+      "poster": "/posters/ko-328.jpg"
     },
     {
       "id": "ko-329",
@@ -3811,7 +3811,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/1b/Royal_Secret_Agent_poster.jpg",
+      "poster": "/posters/ko-329.jpg",
       "imdb": 7.3,
       "imdbVotes": 533,
       "genre": "g-comedy"
@@ -3847,7 +3847,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2026,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/32/The_Scarecrow_%28TV_series%29_poster.png",
+      "poster": "/posters/ko-332.png",
       "imdb": 8.1,
       "imdbVotes": 1873,
       "genre": "g-crime"
@@ -3880,7 +3880,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2014,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/79/Secret_2013-poster.jpg/330px-Secret_2013-poster.jpg",
+      "poster": "/posters/ko-335.jpg",
       "imdb": 5.4,
       "imdbVotes": 22,
       "genre": "g-drama"
@@ -3892,7 +3892,7 @@
       "type": "Series",
       "state": "",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/d/d4/Inspector_Joy.jpg",
+      "poster": "/posters/ko-336.jpg",
       "imdb": 7.2,
       "imdbVotes": 1325,
       "genre": "g-comedy"
@@ -3916,8 +3916,8 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/cc/Seoul_Busters_poster.png",
-      "imdb": 8.0,
+      "poster": "/posters/ko-338.jpg",
+      "imdb": 8,
       "imdbVotes": 1282,
       "genre": "g-comedy"
     },
@@ -3928,7 +3928,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/a/a8/She_Would_Never_Know.jpg",
+      "poster": "/posters/ko-339.jpg",
       "imdb": 7.4,
       "imdbVotes": 2957,
       "genre": "g-drama"
@@ -3940,7 +3940,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2022,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/d/da/Shooting_Stars.jpg/330px-Shooting_Stars.jpg",
+      "poster": "/posters/ko-340.jpg",
       "imdb": 7.6,
       "imdbVotes": 5713,
       "genre": "g-comedy"
@@ -3953,7 +3953,7 @@
       "state": "Normal",
       "year": 2021,
       "poster": null,
-      "imdb": 7.0,
+      "imdb": 7,
       "imdbVotes": 6398,
       "genre": "g-action"
     },
@@ -3976,8 +3976,8 @@
       "type": "Series",
       "state": "Normal",
       "year": 2018,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/07/Something_in_the_Rain.jpg",
-      "imdb": 8.0,
+      "poster": "/posters/ko-343.jpg",
+      "imdb": 8,
       "imdbVotes": 11827,
       "genre": "g-drama"
     },
@@ -3988,7 +3988,7 @@
       "type": "Series",
       "state": "Definitely Watch",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/7/77/Song_of_the_Bandits.jpg",
+      "poster": "/posters/ko-344.jpg",
       "imdb": 7.2,
       "imdbVotes": 2981,
       "genre": "g-action"
@@ -4000,7 +4000,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/e/e0/Spring_Turns_to_Spring.jpg"
+      "poster": "/posters/ko-345.jpg"
     },
     {
       "id": "ko-346",
@@ -4021,7 +4021,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/38/Squid_Game_season_2_poster.png",
+      "poster": "/posters/ko-347.png",
       "imdb": 7.9,
       "imdbVotes": 785730,
       "genre": "g-action"
@@ -4066,7 +4066,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/c9/Stove_League_main_poster.jpg",
+      "poster": "/posters/ko-211.jpg",
       "imdb": 8.2,
       "imdbVotes": 2591,
       "genre": "g-drama"
@@ -4135,7 +4135,7 @@
       "type": "Series",
       "state": "",
       "year": 2020,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f7/Sweet_Home_-_TV_series_%28title_card%29.png/330px-Sweet_Home_-_TV_series_%28title_card%29.png",
+      "poster": "/posters/ko-357.png",
       "imdb": 7.2,
       "imdbVotes": 44212,
       "genre": "g-drama"
@@ -4147,7 +4147,7 @@
       "type": "Series",
       "state": "",
       "year": 2020,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f7/Sweet_Home_-_TV_series_%28title_card%29.png/330px-Sweet_Home_-_TV_series_%28title_card%29.png",
+      "poster": "/posters/ko-357.png",
       "imdb": 7.2,
       "imdbVotes": 44212,
       "genre": "g-drama"
@@ -4207,7 +4207,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/08/Tastefully_Yours_poster.png",
+      "poster": "/posters/ko-363.png",
       "imdb": 7.3,
       "imdbVotes": 4777,
       "genre": "g-comedy"
@@ -4219,7 +4219,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/33/Taxi_Driver_%281976_film_poster%29.jpg",
+      "poster": "/posters/ko-364.jpg",
       "imdb": 8.1,
       "imdbVotes": 10454,
       "genre": "g-action"
@@ -4231,7 +4231,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/9/98/Tell_Me_That_You_Love_Me_%28TV_series%29.jpg",
+      "poster": "/posters/ko-365.jpg",
       "imdb": 8.1,
       "imdbVotes": 1426,
       "genre": "g-drama"
@@ -4264,7 +4264,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/4/42/The_Auditors.png",
+      "poster": "/posters/ko-368.png",
       "imdb": 7.8,
       "imdbVotes": 843,
       "genre": "g-crime"
@@ -4288,7 +4288,7 @@
       "type": "Series",
       "state": "Bad",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/e/eb/The_Escape_of_the_Seven_Resurrection_poster.png",
+      "poster": "/posters/ko-370.png",
       "imdb": 6.2,
       "imdbVotes": 741,
       "genre": "g-drama"
@@ -4300,7 +4300,7 @@
       "type": "Series",
       "state": "Bad",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/e/eb/The_Escape_of_the_Seven_Resurrection_poster.png",
+      "poster": "/posters/ko-370.png",
       "imdb": 6.2,
       "imdbVotes": 741,
       "genre": "g-drama"
@@ -4312,8 +4312,8 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/b/b8/The_Fiery_Priest_2.png",
-      "imdb": 8.0,
+      "poster": "/posters/ko-372.png",
+      "imdb": 8,
       "imdbVotes": 3075,
       "genre": "g-action"
     },
@@ -4324,8 +4324,8 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/b/b8/The_Fiery_Priest_2.png",
-      "imdb": 8.0,
+      "poster": "/posters/ko-372.png",
+      "imdb": 8,
       "imdbVotes": 3075,
       "genre": "g-action"
     },
@@ -4336,7 +4336,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/e/ed/The_First_Night_With_the_Duke_poster.png",
+      "poster": "/posters/ko-374.png",
       "imdb": 7.2,
       "imdbVotes": 1531,
       "genre": "g-comedy"
@@ -4348,7 +4348,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/5/56/The_Good_Bad_Mother.jpg",
+      "poster": "/posters/ko-375.jpg",
       "imdb": 8.4,
       "imdbVotes": 8035,
       "genre": "g-action"
@@ -4360,7 +4360,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/24/Thegreatshow.jpg",
+      "poster": "/posters/ko-376.jpg",
       "imdb": 6.9,
       "imdbVotes": 200,
       "genre": "g-drama"
@@ -4384,7 +4384,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/c5/The_Judge_Returns_poster.png",
+      "poster": "/posters/ko-378.png",
       "imdb": 7.5,
       "imdbVotes": 943,
       "genre": "g-drama"
@@ -4396,8 +4396,8 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/4/4c/The_Kidnapping_Day.jpg",
-      "imdb": 8.0,
+      "poster": "/posters/ko-379.jpg",
+      "imdb": 8,
       "imdbVotes": 1009,
       "genre": "g-action"
     },
@@ -4408,7 +4408,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/d/d1/The_Killing_Vote.png",
+      "poster": "/posters/ko-380.png",
       "imdb": 7.1,
       "imdbVotes": 2358,
       "genre": "g-drama"
@@ -4433,7 +4433,7 @@
       "state": "Normal",
       "year": 2021,
       "poster": null,
-      "imdb": 8.0,
+      "imdb": 8,
       "imdbVotes": 9213,
       "genre": "g-drama"
     },
@@ -4444,8 +4444,8 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2026,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/09/The_Legend_of_Kitchen_Soldier_poster.png",
-      "imdb": 8.0,
+      "poster": "/posters/ko-383.jpg",
+      "imdb": 8,
       "imdbVotes": 1790,
       "genre": "g-comedy"
     },
@@ -4456,7 +4456,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/4/42/The_Manipulated_poster.png",
+      "poster": "/posters/ko-384.png",
       "imdb": 7.7,
       "imdbVotes": 6060,
       "genre": "g-action"
@@ -4501,7 +4501,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/cd/The_Deal_%28TV_series%29_poster.jpg"
+      "poster": "/posters/ko-388.jpg"
     },
     {
       "id": "ko-389",
@@ -4510,7 +4510,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/1b/The_Queen_Who_Crowns_poster.png",
+      "poster": "/posters/ko-389.png",
       "imdb": 7.6,
       "imdbVotes": 344,
       "genre": "g-drama"
@@ -4531,7 +4531,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/19/The_Secret_Romantic_Guesthouse_poster.jpg",
+      "poster": "/posters/ko-391.jpg",
       "imdb": 7.4,
       "imdbVotes": 657,
       "genre": "g-drama"
@@ -4543,7 +4543,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/7/75/The_Spies_Who_Loved_Me.jpg",
+      "poster": "/posters/ko-392.jpg",
       "imdb": 6.5,
       "imdbVotes": 345,
       "genre": "g-action"
@@ -4555,7 +4555,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/03/The_Story_of_Park%27s_Marriage_Contract.png",
+      "poster": "/posters/ko-393.jpg",
       "imdb": 7.5,
       "imdbVotes": 2392,
       "genre": "g-comedy"
@@ -4579,7 +4579,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/4/4d/The_Tale_of_Nokdu.jpg",
+      "poster": "/posters/ko-395.jpg",
       "imdb": 7.7,
       "imdbVotes": 2814,
       "genre": "g-action"
@@ -4603,8 +4603,8 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/8/85/The_Uncanny_Counter_2.jpg",
-      "imdb": 8.0,
+      "poster": "/posters/ko-397.jpg",
+      "imdb": 8,
       "imdbVotes": 15890,
       "genre": "g-action"
     },
@@ -4615,8 +4615,8 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/8/85/The_Uncanny_Counter_2.jpg",
-      "imdb": 8.0,
+      "poster": "/posters/ko-397.jpg",
+      "imdb": 8,
       "imdbVotes": 15890,
       "genre": "g-action"
     },
@@ -4627,7 +4627,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/6/6c/The_Witch%27s_Diner.jpg",
+      "poster": "/posters/ko-399.jpg",
       "imdb": 7.2,
       "imdbVotes": 1228,
       "genre": "g-comedy"
@@ -4639,7 +4639,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/27/The_Worst_of_Evil.jpg",
+      "poster": "/posters/ko-400.jpg",
       "imdb": 8.3,
       "imdbVotes": 8822,
       "genre": "g-action"
@@ -4651,7 +4651,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2026,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/e/e0/To_My_Beloved_Thief_poster.png",
+      "poster": "/posters/ko-401.png",
       "imdb": 7.7,
       "imdbVotes": 748,
       "genre": "g-comedy"
@@ -4663,7 +4663,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2012,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/e7/Posterttby.jpg/330px-Posterttby.jpg",
+      "poster": "/posters/ko-402.jpg",
       "imdb": 7.2,
       "imdbVotes": 2470,
       "genre": "g-comedy"
@@ -4687,7 +4687,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2020,
-      "poster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg/330px-%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg",
+      "poster": "/posters/ko-404.jpg",
       "imdb": 7.8,
       "imdbVotes": 1540,
       "genre": "g-fantasy"
@@ -4711,7 +4711,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/7/76/True_Beauty_TV_series_poster.jpg",
+      "poster": "/posters/ko-406.jpg",
       "imdb": 7.9,
       "imdbVotes": 27576,
       "genre": "g-comedy"
@@ -4723,7 +4723,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/5/52/Twinkling_Watermelon.jpg",
+      "poster": "/posters/ko-407.jpg",
       "imdb": 8.8,
       "imdbVotes": 17148,
       "genre": "g-comedy"
@@ -4735,7 +4735,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/2d/Typhoon_Family_%282025%29_Poster.jpg",
+      "poster": "/posters/ko-408.jpg",
       "imdb": 7.4,
       "imdbVotes": 2754,
       "genre": "g-drama"
@@ -4747,7 +4747,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/8/8c/Uncle_buck.jpg",
+      "poster": "/posters/ko-409.jpg",
       "genre": "g-drama"
     },
     {
@@ -4757,7 +4757,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/a/a6/Undercover_High_School_poster.png",
+      "poster": "/posters/ko-410.png",
       "imdb": 7.7,
       "imdbVotes": 4969,
       "genre": "g-action"
@@ -4769,8 +4769,8 @@
       "type": "Series",
       "state": "Normal",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/d/d3/Unmasked_%28TV_series%29_poster.png",
-      "imdb": 7.0,
+      "poster": "/posters/ko-411.png",
+      "imdb": 7,
       "imdbVotes": 698,
       "genre": "g-action"
     },
@@ -4793,7 +4793,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2023,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/0d/Vigilante_%28TV_series%29_logo.svg/330px-Vigilante_%28TV_series%29_logo.svg.png",
+      "poster": "/posters/ko-413.png",
       "imdb": 7.7,
       "imdbVotes": 5560,
       "genre": "g-action"
@@ -4829,7 +4829,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2018,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/d/d9/Voice_poster.jpg",
+      "poster": "/posters/ko-416.jpg",
       "imdb": 7.4,
       "imdbVotes": 96,
       "genre": "g-thriller"
@@ -4841,7 +4841,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/d/d9/Voice_poster.jpg",
+      "poster": "/posters/ko-416.jpg",
       "imdb": 7.4,
       "imdbVotes": 96,
       "genre": "g-thriller"
@@ -4853,7 +4853,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2021,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/d/d9/Voice_poster.jpg",
+      "poster": "/posters/ko-416.jpg",
       "genre": "g-mystery"
     },
     {
@@ -4875,7 +4875,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/f/fd/Wedding_Impossible_poster.png",
+      "poster": "/posters/ko-420.png",
       "imdb": 6.9,
       "imdbVotes": 1696,
       "genre": "g-comedy"
@@ -4887,7 +4887,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/a/ae/Welcome_2_Life.jpg",
+      "poster": "/posters/ko-421.jpg",
       "imdb": 7.3,
       "imdbVotes": 314,
       "genre": "g-comedy"
@@ -4900,7 +4900,7 @@
       "state": "Normal",
       "year": 2023,
       "poster": null,
-      "imdb": 8.0,
+      "imdb": 8,
       "imdbVotes": 11314,
       "genre": "g-comedy"
     },
@@ -4911,8 +4911,8 @@
       "type": "Series",
       "state": "Normal",
       "year": 2022,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/00/Welcome_to_Wedding_Hell.jpg",
-      "imdb": 6.0,
+      "poster": "/posters/ko-423.jpg",
+      "imdb": 6,
       "imdbVotes": 371,
       "genre": "g-drama"
     },
@@ -4923,8 +4923,8 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2025,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/e/e8/When_Life_Gives_You_Tangerines_poster.png",
-      "imdb": 9.0,
+      "poster": "/posters/ko-424.png",
+      "imdb": 9,
       "imdbVotes": 44888,
       "genre": "g-drama"
     },
@@ -4935,7 +4935,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/3f/When_My_Love_Blooms_poster.jpg",
+      "poster": "/posters/ko-425.jpg",
       "imdb": 7.4,
       "imdbVotes": 759,
       "genre": "g-drama"
@@ -4971,7 +4971,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/a/a9/When_the_Phone_Rings_poster.png",
+      "poster": "/posters/ko-428.jpg",
       "imdb": 6.1,
       "imdbVotes": 92841,
       "genre": "g-drama"
@@ -4995,7 +4995,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2018,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/e/e5/Where_Stars_Land-poster.jpg",
+      "poster": "/posters/ko-430.jpg",
       "imdb": 7.2,
       "imdbVotes": 1815,
       "genre": "g-drama"
@@ -5019,7 +5019,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/28/Who_Is_She_poster.png",
+      "poster": "/posters/ko-432.png",
       "imdb": 6.2,
       "imdbVotes": 123,
       "genre": "g-comedy"
@@ -5052,7 +5052,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/12/Woman_of_9.9_Billion.jpg",
+      "poster": "/posters/ko-435.jpg",
       "imdb": 6.8,
       "imdbVotes": 127,
       "genre": "g-drama"
@@ -5073,7 +5073,7 @@
       "type": "Series",
       "state": "Good to see",
       "year": 2026,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/b/bd/The_Wonderfools_poster.png"
+      "poster": "/posters/ko-437.png"
     },
     {
       "id": "ko-438",
@@ -5082,7 +5082,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/25/Wonderful_World_%28South_Korean_TV_series%29_poster.png",
+      "poster": "/posters/ko-438.jpg",
       "imdb": 7.7,
       "imdbVotes": 1819,
       "genre": "g-drama"
@@ -5139,7 +5139,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/3b/Your_Honor_%28miniseries%29_Title_Card.png",
+      "poster": "/posters/ko-443.jpg",
       "imdb": 7.1,
       "imdbVotes": 301,
       "genre": "g-crime"
@@ -5196,8 +5196,8 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 1957,
-      "poster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/12_Angry_Men_%281957_film_poster%29.jpg/500px-12_Angry_Men_%281957_film_poster%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
-      "imdb": 9.0,
+      "poster": "/posters/hw-448.jpg",
+      "imdb": 9,
       "imdbVotes": 1015425,
       "genre": "g-crime"
     },
@@ -5244,7 +5244,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2017,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/33/Alien_Covenant_Teaser_Poster.jpg",
+      "poster": "/posters/hw-452.jpg",
       "imdb": 6.4,
       "imdbVotes": 351757,
       "genre": "g-horror"
@@ -5256,7 +5256,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2011,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/a/a0/Poster_of_the_movie_Another_Earth.jpg",
+      "poster": "/posters/hw-453.jpg",
       "imdb": 6.9,
       "imdbVotes": 105423,
       "genre": "g-drama"
@@ -5268,7 +5268,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2017,
-      "poster": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Fatal_Attraction_%282023_TV_series_logo%29.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "poster": "/posters/hw-454.png",
       "imdb": 5.6,
       "imdbVotes": 15925,
       "genre": "g-action"
@@ -5280,7 +5280,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/9/90/Bad_Boys_for_Life_poster.jpg",
+      "poster": "/posters/hw-455.jpg",
       "imdb": 6.5,
       "imdbVotes": 201124,
       "genre": "g-action"
@@ -5292,7 +5292,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2018,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/2f/Ben_is_Back.jpg",
+      "poster": "/posters/hw-456.jpg",
       "imdb": 6.7,
       "imdbVotes": 25962,
       "genre": "g-drama"
@@ -5340,7 +5340,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2016,
-      "poster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Detour_%28poster%29.jpg/500px-Detour_%28poster%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "poster": "/posters/hw-460.jpg",
       "imdb": 6.2,
       "imdbVotes": 6939,
       "genre": "g-action"
@@ -5364,7 +5364,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2014,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/5/56/Earth_to_Echo.jpg",
+      "poster": "/posters/hw-462.jpg",
       "imdb": 5.7,
       "imdbVotes": 20698,
       "genre": "g-adventure"
@@ -5376,7 +5376,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2007,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/1f/EllaEnchantedFilmPoster.jpg",
+      "poster": "/posters/hw-463.jpg",
       "imdb": 7.1,
       "imdbVotes": 228197,
       "genre": "g-adventure"
@@ -5400,7 +5400,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2018,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/34/Resident_Evil_Extinction.jpg",
+      "poster": "/posters/hw-465.jpg",
       "imdb": 5.8,
       "imdbVotes": 63334,
       "genre": "g-action"
@@ -5412,8 +5412,8 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2018,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/cd/Fahrenheit_451.png",
-      "imdb": 5.0,
+      "poster": "/posters/hw-466.jpg",
+      "imdb": 5,
       "imdbVotes": 27010,
       "genre": "g-drama"
     },
@@ -5424,7 +5424,7 @@
       "type": "Cinema",
       "state": "Good to see",
       "year": 2022,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/34/Fantastic_Beasts-_The_Secrets_of_Dumbledore.png",
+      "poster": "/posters/hw-467.png",
       "imdb": 6.2,
       "imdbVotes": 197914,
       "genre": "g-adventure"
@@ -5508,7 +5508,7 @@
       "type": "Cinema",
       "state": "Definitely Watch",
       "year": 2010,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/2e/Inception_%282010%29_theatrical_poster.jpg",
+      "poster": "/posters/hw-474.jpg",
       "imdb": 8.8,
       "imdbVotes": 2897290,
       "genre": "g-adventure"
@@ -5532,7 +5532,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2018,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/28/InstantFamily.png",
+      "poster": "/posters/hw-476.jpg",
       "imdb": 7.3,
       "imdbVotes": 138794,
       "genre": "g-comedy"
@@ -5556,7 +5556,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2018,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/d/d6/Kin_%28Irish_TV_series%29.jpg",
+      "poster": "/posters/hw-478.jpg",
       "imdb": 7.9,
       "imdbVotes": 13,
       "genre": "g-drama"
@@ -5568,7 +5568,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2017,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/34/Kong_Skull_Island_poster.jpg",
+      "poster": "/posters/hw-479.jpg",
       "imdb": 6.7,
       "imdbVotes": 382160,
       "genre": "g-action"
@@ -5638,7 +5638,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2003,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/4/4c/Lost_in_Translation_poster.jpg",
+      "poster": "/posters/hw-485.jpg",
       "imdb": 7.7,
       "imdbVotes": 537930,
       "genre": "g-comedy"
@@ -5698,7 +5698,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2014,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/6/64/Mr_Turner_poster.jpg/330px-Mr_Turner_poster.jpg",
+      "poster": "/posters/hw-490.jpg",
       "imdb": 6.8,
       "imdbVotes": 28990,
       "genre": "g-biography"
@@ -5710,7 +5710,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 1989,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/0a/My_Left_Foot.jpg",
+      "poster": "/posters/hw-491.jpg",
       "imdb": 7.8,
       "imdbVotes": 86582,
       "genre": "g-biography"
@@ -5734,7 +5734,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2018,
-      "poster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/John_William_Waterhouse_-_Ophelia_%281894%29.jpg/330px-John_William_Waterhouse_-_Ophelia_%281894%29.jpg",
+      "poster": "/posters/hw-493.jpg",
       "imdb": 6.5,
       "imdbVotes": 15155,
       "genre": "g-drama"
@@ -5771,7 +5771,7 @@
       "state": "Normal",
       "year": 2016,
       "poster": null,
-      "imdb": 7.0,
+      "imdb": 7,
       "imdbVotes": 509657,
       "genre": "g-drama"
     },
@@ -5782,7 +5782,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2015,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/0b/Pixels_short_film.jpg/330px-Pixels_short_film.jpg",
+      "poster": "/posters/hw-497.jpg",
       "imdb": 5.6,
       "imdbVotes": 185331,
       "genre": "g-action"
@@ -5818,7 +5818,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2018,
-      "poster": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Prospect_Studios_gate.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+      "poster": "/posters/hw-500.jpg",
       "imdb": 6.3,
       "imdbVotes": 41796,
       "genre": "g-adventure"
@@ -5842,7 +5842,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2018,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/09/Rampage_Capital_Punishment%2C_2014_film.jpg",
+      "poster": "/posters/hw-502.jpg",
       "imdb": 6.1,
       "imdbVotes": 206524,
       "genre": "g-action"
@@ -5854,7 +5854,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/06/Rim_of_the_World_%282019%29_poster.jpg",
+      "poster": "/posters/hw-503.jpg",
       "imdb": 5.3,
       "imdbVotes": 28021,
       "genre": "g-action"
@@ -5867,7 +5867,7 @@
       "state": "Normal",
       "year": 2013,
       "poster": null,
-      "imdb": 7.0,
+      "imdb": 7,
       "imdbVotes": 207771,
       "genre": "g-crime"
     },
@@ -5986,7 +5986,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2018,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/00/House_with_a_Clock_in_Its_Walls_book_cover.jpg",
+      "poster": "/posters/hw-514.jpg",
       "imdb": 6.1,
       "imdbVotes": 61319,
       "genre": "g-comedy"
@@ -6022,7 +6022,7 @@
       "type": "Cinema",
       "state": "Good to see",
       "year": 2014,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/cc/Mockingjay.JPG",
+      "poster": "/posters/hw-517.jpg",
       "imdb": 7.2,
       "imdbVotes": 1115419,
       "genre": "g-action"
@@ -6079,7 +6079,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/ca/Meg_2-_The_Trench_film_cover.jpg",
+      "poster": "/posters/hw-522.jpg",
       "imdb": 5.7,
       "imdbVotes": 234493,
       "genre": "g-action"
@@ -6091,7 +6091,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2020,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/35/The_Midnight_Sky_poster.png",
+      "poster": "/posters/hw-523.jpg",
       "imdb": 5.7,
       "imdbVotes": 96049,
       "genre": "g-adventure"
@@ -6103,7 +6103,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2007,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/a/a1/The_Mist_poster.jpg",
+      "poster": "/posters/hw-524.jpg",
       "imdb": 7.1,
       "imdbVotes": 384728,
       "genre": "g-horror"
@@ -6115,7 +6115,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2017,
-      "poster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Mummy-1932-film-poster.jpg/500px-Mummy-1932-film-poster.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "poster": "/posters/hw-525.jpg",
       "imdb": 5.4,
       "imdbVotes": 227289,
       "genre": "g-action"
@@ -6127,7 +6127,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2010,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/b/bc/The_Next_Three_Days_Poster.jpg",
+      "poster": "/posters/hw-526.jpg",
       "imdb": 7.3,
       "imdbVotes": 217852,
       "genre": "g-action"
@@ -6173,7 +6173,7 @@
       "state": "Normal",
       "year": 2014,
       "poster": null,
-      "imdb": 6.0,
+      "imdb": 6,
       "imdbVotes": 73996,
       "genre": "g-drama"
     },
@@ -6217,7 +6217,7 @@
       "type": "Cinema",
       "state": "Good to see",
       "year": 2018,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/9b/Tomb_Raider_Logo_2022.png/330px-Tomb_Raider_Logo_2022.png",
+      "poster": "/posters/hw-534.png",
       "imdb": 6.3,
       "imdbVotes": 246135,
       "genre": "g-action"
@@ -6229,7 +6229,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2010,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/c2/Tron_Legacy_poster.jpg",
+      "poster": "/posters/hw-535.jpg",
       "imdb": 6.8,
       "imdbVotes": 391652,
       "genre": "g-action"
@@ -6241,7 +6241,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2017,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/f/f7/Unicorn_Store_%28Netflix_poster%29.png",
+      "poster": "/posters/hw-536.jpg",
       "imdb": 5.6,
       "imdbVotes": 21741,
       "genre": "g-comedy"
@@ -6265,7 +6265,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2018,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/2/24/UpgradePoster.jpg",
+      "poster": "/posters/hw-538.jpg",
       "imdb": 7.5,
       "imdbVotes": 241354,
       "genre": "g-action"
@@ -6289,7 +6289,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2017,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/0/07/Valerian_and_the_City_of_a_Thousand_Planets.jpg",
+      "poster": "/posters/hw-540.jpg",
       "imdb": 6.4,
       "imdbVotes": 212798,
       "genre": "g-action"
@@ -6301,7 +6301,7 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2018,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/10/Venom_%282018_film%29_poster.png",
+      "poster": "/posters/hw-541.jpg",
       "imdb": 6.6,
       "imdbVotes": 622651,
       "genre": "g-action"
@@ -6325,8 +6325,8 @@
       "type": "Cinema",
       "state": "Normal",
       "year": 2024,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/a/a3/Venom_The_Last_Dance_Poster.jpg",
-      "imdb": 6.0,
+      "poster": "/posters/hw-543.jpg",
+      "imdb": 6,
       "imdbVotes": 168936,
       "genre": "g-action"
     },
@@ -6350,7 +6350,7 @@
       "state": "Normal",
       "year": 2015,
       "poster": null,
-      "imdb": 6.0,
+      "imdb": 6,
       "imdbVotes": 35103,
       "genre": "g-drama"
     },
@@ -6361,7 +6361,7 @@
       "type": "Series",
       "state": "Aweful",
       "year": 2011,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/21/2_Broke_Girls_logo.jpg/330px-2_Broke_Girls_logo.jpg",
+      "poster": "/posters/hw-546.jpg",
       "imdb": 6.7,
       "imdbVotes": 117478,
       "genre": "g-comedy"
@@ -6433,7 +6433,7 @@
       "type": "Cinema",
       "state": "Good to see",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/1/1b/The_Wandering_Earth_film_poster.jpg",
+      "poster": "/posters/cn-552.jpg",
       "imdb": 5.9,
       "imdbVotes": 40335,
       "genre": "g-action"
@@ -6454,7 +6454,7 @@
       "type": "Series",
       "state": "Definitely Watch",
       "year": 2019,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/96/Arsenal_Military_Academy_drama_poster.jpeg/330px-Arsenal_Military_Academy_drama_poster.jpeg",
+      "poster": "/posters/cn-554.jpg",
       "imdb": 8.2,
       "imdbVotes": 1415,
       "genre": "g-action"
@@ -6466,7 +6466,7 @@
       "type": "Series",
       "state": "Definitely Watch",
       "year": 2020,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2b/Go_Ahead_2020.jpg/330px-Go_Ahead_2020.jpg",
+      "poster": "/posters/cn-555.jpg",
       "imdb": 8.5,
       "imdbVotes": 2554,
       "genre": "g-comedy"
@@ -6478,7 +6478,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2019,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/7/73/Heart_of_Stone_2023_poster.jpg",
+      "poster": "/posters/cn-556.jpg",
       "imdb": 7.8,
       "imdbVotes": 344,
       "genre": "g-action"
@@ -6490,7 +6490,7 @@
       "type": "Series",
       "state": "Definitely Watch",
       "year": 2023,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/3/3c/Hidden_Love_2023_TV_series.jpg",
+      "poster": "/posters/cn-557.jpg",
       "imdb": 8.6,
       "imdbVotes": 9990,
       "genre": "g-drama"
@@ -6514,8 +6514,8 @@
       "type": "Series",
       "state": "Normal",
       "year": 2016,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/fa/My_Amazing_Boyfriend.jpg/330px-My_Amazing_Boyfriend.jpg",
-      "imdb": 7.0,
+      "poster": "/posters/cn-559.jpg",
+      "imdb": 7,
       "imdbVotes": 301,
       "genre": "g-comedy"
     },
@@ -6526,8 +6526,8 @@
       "type": "Series",
       "state": "Normal",
       "year": 2016,
-      "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/fa/My_Amazing_Boyfriend.jpg/330px-My_Amazing_Boyfriend.jpg",
-      "imdb": 7.0,
+      "poster": "/posters/cn-559.jpg",
+      "imdb": 7,
       "imdbVotes": 301,
       "genre": "g-comedy"
     },
@@ -6562,7 +6562,7 @@
       "type": "Series",
       "state": "Normal",
       "year": 2022,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/c/c6/Kaiduan.jpeg",
+      "poster": "/posters/cn-563.jpg",
       "imdb": 4.2,
       "imdbVotes": 33,
       "genre": "g-documentary"
@@ -6610,7 +6610,7 @@
       "type": "Anime",
       "state": "Normal",
       "year": 2006,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/6/6f/Death_Note_Vol_1.jpg",
+      "poster": "/posters/jp-567.jpg",
       "imdb": 7.5,
       "imdbVotes": 33807,
       "genre": "g-crime"
@@ -6622,7 +6622,7 @@
       "type": "Anime",
       "state": "Definitely Watch",
       "year": 2014,
-      "poster": "https://upload.wikimedia.org/wikipedia/en/e/e5/Tokyo_Ghoul_volume_1_cover.jpg",
+      "poster": "/posters/jp-568.jpg",
       "imdb": 7.7,
       "imdbVotes": 87355,
       "genre": "g-action"

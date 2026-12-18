@@ -15,6 +15,14 @@ const vazirmatn = localFont({
   display: "swap",
 });
 
+/* v6.9 — مانروپ فقط برای نویسه‌های لاتین (کد دعوت، ایمیل، عناوین انگلیسی و اعداد لاتین)؛
+   فارسی در مانروپ نیست و به وزیرمتن می‌افتد — ترتیب در استک font-sans از globals.css */
+const manrope = localFont({
+  src: [{ path: "./fonts/Manrope-Variable.woff2", weight: "200 800", style: "normal" }],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL), // v6.2 — مبنای OG tags و sitemap
   title: "FilmFolio | پروندهٔ فیلم‌هایی که دیدم",
@@ -36,7 +44,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fa" dir="rtl" className={vazirmatn.variable}>
+    <html lang="fa" dir="rtl" className={`${vazirmatn.variable} ${manrope.variable}`}>
       <body className="antialiased">
         {/* تم ذخیره‌شده قبل از نقاشی صفحه اعمال شود تا فلشِ تم اشتباه نبینیم */}
         <script

@@ -1,27 +1,35 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import AdminActivity from "@/components/AdminActivity";
-import AdminLogin from "@/components/AdminLogin";
-import AdminOverview from "@/components/AdminOverview";
-import AdminReports from "@/components/AdminReports";
-import AdminUsers from "@/components/AdminUsers";
+import dynamic from "next/dynamic";
 import AppLayout from "@/components/AppLayout";
-import AuthScreen from "@/components/AuthScreen";
-import ChangePass from "@/components/ChangePass";
-import Follows from "@/components/Follows";
 import Landing from "@/components/Landing";
-import ListsManager from "@/components/ListsManager";
-import NewComments from "@/components/NewComments";
-import Notifications from "@/components/Notifications";
-import PartyPage from "@/components/PartyPage";
-import Settings from "@/components/Settings";
-import UserDash from "@/components/UserDash";
-import UsersPage from "@/components/UsersPage";
-import Watchlist from "@/components/Watchlist";
-import ProfilePublicTabs from "@/components/public/ProfilePublicTabs";
 import { authSignOut, supabase } from "@/lib/db";
 import { bootApp, dbState, loadUsers, logActivity, onData, type AppUser } from "@/lib/storage";
+
+/* ============================================================================
+   v6.9 — code-splitting (یافتهٔ ممیزی Lighthouse فاز ۱۰): مهمانِ لندینگ فقط
+   پوستهٔ سبک (Landing + AppLayout) را دانلود می‌کند؛ پنل ادمین، تماشای گروهی،
+   کامنت‌ها و پروفایل‌ها فقط در اولین ورود به همان صفحه بارگیری می‌شوند.
+   ssr:false مجاز است چون کل اپ کلاینتی است (مسیریابی هش) و خروجی استاتیک است.
+   ============================================================================ */
+const AdminActivity = dynamic(() => import("@/components/AdminActivity"), { ssr: false, loading: () => <Splash /> });
+const AdminLogin = dynamic(() => import("@/components/AdminLogin"), { ssr: false, loading: () => <Splash /> });
+const AdminOverview = dynamic(() => import("@/components/AdminOverview"), { ssr: false, loading: () => <Splash /> });
+const AdminReports = dynamic(() => import("@/components/AdminReports"), { ssr: false, loading: () => <Splash /> });
+const AdminUsers = dynamic(() => import("@/components/AdminUsers"), { ssr: false, loading: () => <Splash /> });
+const AuthScreen = dynamic(() => import("@/components/AuthScreen"), { ssr: false, loading: () => <Splash /> });
+const ChangePass = dynamic(() => import("@/components/ChangePass"), { ssr: false, loading: () => <Splash /> });
+const Follows = dynamic(() => import("@/components/Follows"), { ssr: false, loading: () => <Splash /> });
+const ListsManager = dynamic(() => import("@/components/ListsManager"), { ssr: false, loading: () => <Splash /> });
+const NewComments = dynamic(() => import("@/components/NewComments"), { ssr: false, loading: () => <Splash /> });
+const Notifications = dynamic(() => import("@/components/Notifications"), { ssr: false, loading: () => <Splash /> });
+const PartyPage = dynamic(() => import("@/components/PartyPage"), { ssr: false, loading: () => <Splash /> });
+const ProfilePublicTabs = dynamic(() => import("@/components/public/ProfilePublicTabs"), { ssr: false, loading: () => <Splash /> });
+const Settings = dynamic(() => import("@/components/Settings"), { ssr: false, loading: () => <Splash /> });
+const UserDash = dynamic(() => import("@/components/UserDash"), { ssr: false, loading: () => <Splash /> });
+const UsersPage = dynamic(() => import("@/components/UsersPage"), { ssr: false, loading: () => <Splash /> });
+const Watchlist = dynamic(() => import("@/components/Watchlist"), { ssr: false, loading: () => <Splash /> });
 
 type View =
   | { kind: "home" } // لندینگ عمومی

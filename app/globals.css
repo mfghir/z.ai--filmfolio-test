@@ -20,7 +20,8 @@
   --color-success-ink: var(--success-ink);
   --color-danger-ink: var(--danger-ink);
   --color-admin: var(--admin);
-  --font-sans: var(--font-vazirmatn), "Segoe UI", Tahoma, sans-serif;
+  /* v6.9 — مانروپ اول استک: لاتین را خودش رندر می‌کند؛ فارسی به وزیرمتن می‌افتد */
+  --font-sans: var(--font-manrope), var(--font-vazirmatn), "Segoe UI", Tahoma, sans-serif;
 }
 
 /* پالت سایت v6 — بر اساس سند design.me:

@@ -588,14 +588,34 @@ export default function AddDialog({
           wikiApi(lang, {
             generator: "search",
             gsrsearch: qWithYear,
-            gsrlimit: "6",
+            gsrlimit: "8",
           })
         );
         push(r);
       }
     })();
 
-    await Promise.allSettled([taskExact, taskSearch]);
+    /* کار ۲٫۵ (v6.13) — پل langlinks برای «نتایج جستجو» (نه فقط مقالهٔ دقیق):
+       اگر عنوان فارسی است، hitهای ویکی فارسی به ویکیِ دسته (انگلیسی/کره‌ای/ژاپنی)
+       ترجمه و پوستر بومی همان‌جا گرفته می‌شود — ضعف اصلی جستجوی فارسی همین بود */
+    const taskBridge = (async () => {
+      for (const lang of langs) {
+        if (lang === lang0) continue;
+        if (Date.now() > deadline) break;
+        const titles = await safe(wikiSearchTitles(lang, qWithYear));
+        for (const tt of (titles ?? []).slice(0, 4)) {
+          if (Date.now() > deadline) break;
+          const ll = await safe(wikiLangTitle(lang, tt, lang0));
+          if (!ll) continue;
+          const r = await safe(wikiApi(lang0, { titles: ll, redirects: "1" }));
+          push(r, true);
+          const rf = await safe(wikiPageFiles(lang0, ll));
+          push(rf);
+        }
+      }
+    })();
+
+    await Promise.allSettled([taskExact, taskSearch, taskBridge]);
 
     /* کار ۳ — فایل‌های مقاله‌های حاصل از جستجو؛ فقط hitهایی که عنوانِ
        جستجو در نامشان هست — تا عکس مقاله‌های بی‌ربط (بازیگرها و…) نیاید */
@@ -1144,7 +1164,8 @@ export default function AddDialog({
               <div className="mb-1.5 text-[12px] text-mute">
                 پوسترهای پیدا شده — یکی را انتخاب کن:
               </div>
-              <div className="thin-scroll flex gap-2.5 overflow-x-auto pb-1.5">
+              {/* v6.13 — چیدمان شبکه‌ای پاسخ‌گو به‌جای ردیف افقی: همهٔ پوسترها دیده می‌شوند */}
+              <div className="grid grid-cols-2 gap-2.5 min-[480px]:grid-cols-3 min-[760px]:grid-cols-4">
                 {liveCands.map((c) => (
                   <button
                     key={c.url}
@@ -1156,9 +1177,7 @@ export default function AddDialog({
                       setUploadNote("");
                       setSearchMsg("idle");
                     }}
-                    /* اندازهٔ ثابت و یکنواخت برای همهٔ کاندیداها (حتی اگر ابعاد اصلی تصویرها فرق کند) */
-                    style={{ width: 180, height: 270 }}
-                    className={`shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                    className={`anim-in aspect-2/3 w-full overflow-hidden rounded-lg border-2 transition ${
                       poster === c.url ? "border-accent" : "border-transparent hover:border-accent"
                     }`}
                   >
@@ -1168,7 +1187,6 @@ export default function AddDialog({
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       className="h-full w-full object-cover"
-                      style={{ objectFit: "cover" }}
                       onError={(e) => {
                         // خطای موقت (مثل ۴۲۹ ویکی‌مدیا) → یک بار دیگر تلاش کن، بعد حذف
                         const img = e.currentTarget;

@@ -77,7 +77,10 @@ export default function SearchPage() {
 
   const members = useMemo(() => {
     if (!query || !booted) return [] as AppUser[];
-    return loadUsers().filter((u) => u.name.toLowerCase().includes(query)).slice(0, 12);
+    /* v6.13 — جستجوی عضو با نام «و» کد پروفایل (مثل GN7GYS) */
+    return loadUsers()
+      .filter((u) => u.name.toLowerCase().includes(query) || u.id.toLowerCase().includes(query))
+      .slice(0, 12);
   }, [query, booted]);
 
   const foundLists = useMemo(() => {
@@ -142,7 +145,7 @@ export default function SearchPage() {
       {movies.length > 0 && (
         <section className="mt-6">
           <h2 className="text-[15px] font-extrabold">🎬 عنوان‌ها</h2>
-          <div className="mt-3 grid grid-cols-2 gap-3 min-[560px]:grid-cols-3 min-[860px]:grid-cols-4 min-[1080px]:grid-cols-6">
+          <div className="anim-grid mt-3 grid grid-cols-2 gap-3 min-[560px]:grid-cols-3 min-[860px]:grid-cols-4 min-[1080px]:grid-cols-6">
             {movies.map((it) => (
               <a
                 key={it.id}
@@ -173,7 +176,7 @@ export default function SearchPage() {
       {members.length > 0 && (
         <section className="mt-8">
           <h2 className="text-[15px] font-extrabold">🧑 اعضا</h2>
-          <div className="mt-3 grid grid-cols-1 gap-2 min-[560px]:grid-cols-2 min-[860px]:grid-cols-3">
+          <div className="anim-grid mt-3 grid grid-cols-1 gap-2 min-[560px]:grid-cols-2 min-[860px]:grid-cols-3">
             {members.map((u) => (
               <a
                 key={u.id}
@@ -181,7 +184,10 @@ export default function SearchPage() {
                 className="flex items-center gap-2.5 rounded-2xl border border-line bg-panel p-3 transition hover:border-accent"
               >
                 <Avatar uid={u.id} name={u.name} size={38} />
-                <b className="min-w-0 flex-1 truncate text-[13.5px]" dir="auto">{u.name}</b>
+                <div className="min-w-0 flex-1">
+                  <b className="block truncate text-[13.5px]" dir="auto">{u.name}</b>
+                  <span className="block text-[10.5px] text-faint" dir="ltr">کد: {u.id}</span>
+                </div>
                 <span className="shrink-0 text-[11.5px] text-faint">دیدن پروفایل ←</span>
               </a>
             ))}
@@ -193,7 +199,7 @@ export default function SearchPage() {
       {foundLists.length > 0 && (
         <section className="mt-8">
           <h2 className="text-[15px] font-extrabold">🗂 لیست‌های عمومی</h2>
-          <div className="mt-3 grid grid-cols-1 gap-2 min-[560px]:grid-cols-2 min-[860px]:grid-cols-3">
+          <div className="anim-grid mt-3 grid grid-cols-1 gap-2 min-[560px]:grid-cols-2 min-[860px]:grid-cols-3">
             {foundLists.map((l) => (
               <a
                 key={l.id}

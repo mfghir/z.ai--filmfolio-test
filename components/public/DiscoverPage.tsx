@@ -139,7 +139,7 @@ export default function DiscoverPage() {
           <p className="mt-2 text-[13px] text-mute">جست‌وجو را کوتاه‌تر کن یا فیلترها را «همه» بگذار.</p>
         </div>
       ) : (
-        <div className="mt-4 grid grid-cols-2 gap-3 min-[560px]:grid-cols-3 min-[860px]:grid-cols-4 min-[1080px]:grid-cols-5">
+        <div className="anim-grid mt-4 grid grid-cols-2 gap-3 min-[560px]:grid-cols-3 min-[860px]:grid-cols-4 min-[1080px]:grid-cols-5">
           {items.map((it) => (
             <a
               key={it.id}

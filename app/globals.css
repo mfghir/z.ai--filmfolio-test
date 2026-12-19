@@ -20,8 +20,9 @@
   --color-success-ink: var(--success-ink);
   --color-danger-ink: var(--danger-ink);
   --color-admin: var(--admin);
-  /* v6.9 — مانروپ اول استک: لاتین را خودش رندر می‌کند؛ فارسی به وزیرمتن می‌افتد */
-  --font-sans: var(--font-manrope), var(--font-vazirmatn), "Segoe UI", Tahoma, sans-serif;
+  /* v6.13 — مانروپ اول استک: لاتین را خودش رندر می‌کند؛ فارسی به وزیرمتن می‌افتد.
+     فونت‌ها سلف-هاست‌اند (public/fonts + @font-face انتهای همین فایل) — بدون جادوی build و بدون CDN */
+  --font-sans: "Manrope", "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
 }
 
 /* پالت سایت v6 — بر اساس سند design.me:
@@ -177,4 +178,79 @@ html[data-theme="light"] .chip-tint {
   position: absolute;
   top: -18px;
   animation: confettiFall var(--dur, 2.6s) cubic-bezier(0.3, 0.4, 0.6, 1) var(--delay, 0s) forwards;
+}
+
+/* ============================================================================
+   v6.13 — فونت سلف-هاست: فایل‌های woff2 در public/fonts هستند و مستقیم سرو
+   می‌شوند (در خروجی استاتیک: out/fonts/) — نه مسیر هش‌دار _next و نه CDN.
+   font-display: swap یعنی تا لود فونت، متن با فونت جایگزین دیده می‌شود نه خالی.
+   ============================================================================ */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/Manrope-Variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* v6.13 — انیمیشن ظریف ورود بخش‌ها و کارت‌ها؛ برای کاربرانی که کم‌تحرکی را
+   ترجیح می‌دهند (prefers-reduced-motion) کلاً خاموش می‌شود */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.anim-in {
+  animation: fadeUp 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.anim-grid > * {
+  animation: fadeUp 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.anim-grid > *:nth-child(2) { animation-delay: 0.04s; }
+.anim-grid > *:nth-child(3) { animation-delay: 0.08s; }
+.anim-grid > *:nth-child(4) { animation-delay: 0.12s; }
+.anim-grid > *:nth-child(5) { animation-delay: 0.16s; }
+.anim-grid > *:nth-child(6) { animation-delay: 0.2s; }
+.anim-grid > *:nth-child(7) { animation-delay: 0.24s; }
+.anim-grid > *:nth-child(8) { animation-delay: 0.28s; }
+.anim-grid > *:nth-child(9) { animation-delay: 0.32s; }
+.anim-grid > *:nth-child(n + 10) { animation-delay: 0.36s; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-in,
+  .anim-grid > * {
+    animation: none;
+  }
 }

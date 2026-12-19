@@ -26,6 +26,7 @@ const NewComments = dynamic(() => import("@/components/NewComments"), { ssr: fal
 const Notifications = dynamic(() => import("@/components/Notifications"), { ssr: false, loading: () => <Splash /> });
 const PartyPage = dynamic(() => import("@/components/PartyPage"), { ssr: false, loading: () => <Splash /> });
 const ProfilePublicTabs = dynamic(() => import("@/components/public/ProfilePublicTabs"), { ssr: false, loading: () => <Splash /> });
+import SiteHeader from "@/components/SiteHeader"; // v6.13 — نوبار یکسان بالای پروفایل عمومی
 const Settings = dynamic(() => import("@/components/Settings"), { ssr: false, loading: () => <Splash /> });
 const UserDash = dynamic(() => import("@/components/UserDash"), { ssr: false, loading: () => <Splash /> });
 const UsersPage = dynamic(() => import("@/components/UsersPage"), { ssr: false, loading: () => <Splash /> });
@@ -201,25 +202,39 @@ export default function FilmFolio() {
   if (view.kind === "profile") {
     const target = loadUsers().find((u) => u.id === view.uid);
     if (target) {
-      /* v6.1/6.2 — پروفایل عمومی: هدر اختصاصی + دو تب (دیاری/لیست‌های عمومی) */
+      /* v6.13 — پروفایل عمومی حالا با نوبار یکسانِ سایت بالا می‌آید و لیست داخلش
+         embedded است؛ دیگر نوبار دوم داخل کادر خط‌چین رندر نمی‌شود (باگ عکس کاربر) */
       return (
-        <ProfilePublicTabs
-          key={target.id}
-          target={target}
-          viewer={session}
-          watchlist={
-            <Watchlist
-              hideHeader
-              user={target}
-              isOwn={target.id === session?.id}
+        <div className="min-h-dvh">
+          <SiteHeader
+            me={session}
+            page="users"
+            onLogin={goAuth}
+            onDash={() => nav("#/dash")}
+            onLogout={handleLogout}
+            onSite={nav}
+          />
+          <main className="mx-auto max-w-5xl px-4 pb-16 min-[480px]:px-6">
+            <ProfilePublicTabs
+              key={target.id}
+              target={target}
               viewer={session}
-              onHome={goHome}
-              onLogout={handleLogout}
-              onLogin={goAuth}
-              onNavHash={nav}
+              watchlist={
+                <Watchlist
+                  embedded
+                  hideHeader
+                  user={target}
+                  isOwn={target.id === session?.id}
+                  viewer={session}
+                  onHome={goHome}
+                  onLogout={handleLogout}
+                  onLogin={goAuth}
+                  onNavHash={nav}
+                />
+              }
             />
-          }
-        />
+          </main>
+        </div>
       );
     }
     return <LandingView me={session} onOpen={openProfile} onLogin={goAuth} onLogout={handleLogout} nav={nav} />;

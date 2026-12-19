@@ -165,7 +165,16 @@ export default function Watchlist({
           (filter.state === "none" ? it.state === "" : it.state === filter.state))
     );
     const q = filter.q.trim().toLowerCase();
-    if (q) list = list.filter((it) => it.t.toLowerCase().includes(q));
+    /* v6.13 — جستجو فقط نام نبود: ژانر، سال، نظر و متن ویس را هم می‌گردد */
+    if (q)
+      list = list.filter(
+        (it) =>
+          it.t.toLowerCase().includes(q) ||
+          (it.note ?? "").toLowerCase().includes(q) ||
+          (it.voiceText ?? "").toLowerCase().includes(q) ||
+          (it.genre ?? "").toLowerCase().includes(q) ||
+          String(it.year ?? "").includes(q)
+      );
     if (filter.sort === "alpha")
       list = [...list].sort((a, b) => a.t.localeCompare(b.t, "en"));
     else if (filter.sort === "year")
@@ -533,6 +542,57 @@ export default function Watchlist({
         </FilterCell>
       </div>
 
+      {/* v6.13 — چیپ فیلترهای فعال: هر فیلتر با × حذف می‌شود؛ «پاک‌کردن همه» یک‌جا تخلیه می‌کند */}
+      {(() => {
+        const chips: { label: string; clear: () => void }[] = [];
+        if (filter.origin !== "all")
+          chips.push({ label: origins.find((o) => o.key === filter.origin)?.fa ?? filter.origin, clear: () => setF({ origin: "all" }) });
+        if (filter.type !== "all")
+          chips.push({ label: types.find((tp) => tp.key === filter.type)?.fa ?? filter.type, clear: () => setF({ type: "all" }) });
+        if (filter.state !== "all")
+          chips.push({
+            label: filter.state === "none" ? "بدون نظر" : stateOptions.find((s) => s.key === filter.state)?.fa ?? filter.state,
+            clear: () => setF({ state: "all" }),
+          });
+        if (filter.genre !== "all")
+          chips.push({
+            label: filter.genre === "none" ? "بدون ژانر" : genres.find((g) => g.key === filter.genre)?.fa ?? filter.genre,
+            clear: () => setF({ genre: "all" }),
+          });
+        if (filter.q.trim())
+          chips.push({ label: `«${filter.q.trim()}»`, clear: () => setF({ q: "" }) });
+        if (!chips.length) return null;
+        return (
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            <span className="text-[11.5px] text-faint">فیلتر فعال:</span>
+            {chips.map((c, i) => (
+              <span
+                key={i}
+                className="flex items-center gap-1.5 rounded-full bg-accent/12 py-1 pl-1.5 pr-3 text-[11.5px] font-bold text-accent"
+              >
+                {c.label}
+                <button
+                  onClick={c.clear}
+                  className="grid size-[18px] cursor-pointer place-items-center rounded-full bg-accent/20 text-[10px] leading-none transition hover:bg-accent/40"
+                  aria-label={`حذف فیلتر ${c.label}`}
+                  title="حذف این فیلتر"
+                >
+                  <span aria-hidden>×</span>
+                </button>
+              </span>
+            ))}
+            {chips.length > 1 && (
+              <button
+                onClick={() => setF({ origin: "all", type: "all", state: "all", genre: "all", q: "" })}
+                className="cursor-pointer rounded-full border border-line px-3 py-1 text-[11.5px] text-mute transition hover:border-danger hover:text-danger"
+              >
+                پاک‌کردن همه
+              </button>
+            )}
+          </div>
+        );
+      })()}
+
       {/* تولبار */}
       <div className="mt-3 flex flex-wrap gap-2.5">
         <div className="relative min-w-0 grow basis-[210px]">
@@ -543,7 +603,7 @@ export default function Watchlist({
           <Input
             value={filter.q}
             onChange={(e) => setF({ q: e.target.value })}
-            placeholder="جستجوی نام…"
+            placeholder="جستجوی عنوان، ژانر، سال یا نظر…"
             className="bg-panel pr-10"
           />
         </div>
@@ -627,7 +687,7 @@ export default function Watchlist({
       </div>
 
       <main className="mt-3">
-        <section className="grid grid-cols-2 gap-3 min-[560px]:grid-cols-3 min-[820px]:grid-cols-4 min-[1024px]:grid-cols-5">
+        <section className="anim-grid grid grid-cols-2 gap-3 min-[560px]:grid-cols-3 min-[820px]:grid-cols-4 min-[1024px]:grid-cols-5">
           {paged.map((it) => (
             <div key={it.id} data-card={it.id} className={flashId === it.id ? "card-flash rounded-2xl" : undefined}>
               <MovieCard

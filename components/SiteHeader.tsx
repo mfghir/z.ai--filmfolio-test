@@ -58,41 +58,24 @@ export default function SiteHeader({
             <Logo height={32} />
           </button>
           <nav className="flex items-center">
-            {page === "home" ? (
-              <>
-                <button onClick={() => onSite("#/users")} className={linkCls}>
-                  لیست کاربران
-                </button>
-                <a href="#درباره" className={linkCls}>
-                  درباره ما
-                </a>
-                <a href="#تماس" className={linkCls}>
-                  تماس با ما
-                </a>
-              </>
-            ) : page === "users" ? (
-              <>
-                <button onClick={() => onSite("#/users")} className="hidden cursor-pointer rounded-xl bg-card px-3 py-2 text-[13px] font-bold text-accent sm:block">
-                  لیست کاربران
-                </button>
-                <button onClick={() => onSite("#/")} className={linkCls}>
-                  صفحهٔ اصلی
-                </button>
-              </>
-            ) : (
-              /* صفحات واقعی /discover · /lists · /movie/[id] (v6.1) */
-              <>
-                <a href="/discover" className={page === "discover" ? realOn : linkCls}>
-                  کشف عنوان‌ها
-                </a>
-                <a href="/lists" className={page === "lists" ? realOn : linkCls}>
-                  لیست‌های اعضا
-                </a>
-                <a href="/#/users" className={linkCls}>
-                  لیست کاربران
-                </a>
-              </>
-            )}
+            {/* v6.13 — نوبار یکسان و ثابت در همهٔ صفحات: همین شش لینک همه‌جا هستند و
+                فقط هایلایتِ لینکِ فعال (bg-card) بین صفحه‌ها جابه‌جا می‌شود */}
+            {[
+              { label: "صفحهٔ اصلی", href: "/", page: "home" },
+              { label: "کشف عنوان‌ها", href: "/discover", page: "discover" },
+              { label: "لیست‌های اعضا", href: "/lists", page: "lists" },
+              { label: "لیست کاربران", href: "/#/users", page: "users" },
+            ].map((l) => (
+              <a key={l.href} href={l.href} className={page === l.page ? realOn : linkCls}>
+                {l.label}
+              </a>
+            ))}
+            <a href="/#درباره" className={linkCls}>
+              درباره ما
+            </a>
+            <a href="/#تماس" className={linkCls}>
+              تماس با ما
+            </a>
           </nav>
         </div>
 
@@ -106,13 +89,24 @@ export default function SiteHeader({
             if (q) window.location.href = `/search?q=${encodeURIComponent(q)}`;
           }}
         >
-          <input
-            name="q"
-            dir="auto"
-            placeholder="فیلم، عضو یا لیست…"
-            aria-label="جست‌وجوی سراسری"
-            className="w-full max-w-[230px] rounded-xl border border-line bg-card px-3 py-2 text-[12.5px] text-ink placeholder:text-faint focus:border-accent focus:outline-none"
-          />
+          {/* v6.13 — دکمهٔ ذره‌بین داخل جعبه: کاربر می‌داند باید کلیک کند (Enter هم کار می‌کند) */}
+          <div className="relative w-full max-w-[240px]">
+            <input
+              name="q"
+              dir="auto"
+              placeholder="فیلم، عضو، کد یا لیست…"
+              aria-label="جست‌وجوی سراسری"
+              className="w-full rounded-xl border border-line bg-card py-2 pl-9 pr-3 text-[12.5px] text-ink placeholder:text-faint focus:border-accent focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="اجرای جست‌وجو"
+              title="جست‌وجو"
+              className="absolute left-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg bg-accent/15 text-[12px] text-accent transition hover:bg-accent/30"
+            >
+              <span aria-hidden>🔎</span>
+            </button>
+          </div>
         </form>
 
         {/* چپ: تُگل تم (همیشه) + ورود/ثبت‌نام برای مهمان — فقط عکس پروفایل برای عضو */}

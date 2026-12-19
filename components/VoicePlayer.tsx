@@ -1,5 +1,7 @@
 "use client";
 
+import { NotePencil } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useEffect, useRef, useState } from "react";
 import { faNum } from "@/lib/constants";
 
@@ -60,7 +62,7 @@ export default function VoicePlayer({
               : "border-line text-mute hover:border-accent"
           }`}
         >
-          📝 {showText ? "بستن متن" : "نمایش متن ویس"}
+          <NotePencil size={15} aria-hidden className="ph" /> {showText ? "بستن متن" : "نمایش متن ویس"}
         </button>
       </div>
 

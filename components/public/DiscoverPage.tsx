@@ -1,5 +1,7 @@
 "use client";
 
+import { Cards, MagnifyingGlass, Users } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useEffect, useMemo, useState } from "react";
 import Poster from "@/components/Poster";
 import { Button } from "@/components/ui/button";
@@ -134,7 +136,7 @@ export default function DiscoverPage() {
       {/* گرید عنوان‌ها */}
       {items.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-line px-5 py-14 text-center">
-          <div className="text-4xl">🔍</div>
+          <div className="text-4xl"><MagnifyingGlass size={40} aria-hidden className="ph" /></div>
           <h3 className="mt-3 font-extrabold">چیزی با این فیلترها پیدا نشد</h3>
           <p className="mt-2 text-[13px] text-mute">جست‌وجو را کوتاه‌تر کن یا فیلترها را «همه» بگذار.</p>
         </div>
@@ -150,7 +152,7 @@ export default function DiscoverPage() {
                 <Poster src={it.poster} title={it.t} origin={it.origin} />
                 {(counts[it.id] ?? 0) > 0 && (
                   <span className="absolute bottom-2 left-2 rounded-full bg-[#0d1220d9] px-2 py-0.5 text-[10.5px] font-bold text-warn backdrop-blur-sm">
-                    👥 {faNum(counts[it.id])} عضو
+                    <Users size={15} aria-hidden className="ph" /> {faNum(counts[it.id])} عضو
                   </span>
                 )}
               </div>
@@ -173,7 +175,7 @@ export default function DiscoverPage() {
 
       <div className="mt-8 text-center">
         <Button variant="outline" asChild>
-          <a href="/lists">🗂 دیدن لیست‌های عمومی اعضا</a>
+          <a href="/lists"><Cards size={15} aria-hidden className="ph" /> دیدن لیست‌های عمومی اعضا</a>
         </Button>
       </div>
     </div>

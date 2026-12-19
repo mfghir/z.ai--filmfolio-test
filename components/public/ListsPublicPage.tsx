@@ -1,5 +1,7 @@
 "use client";
 
+import { Cards, FilmSlate, Flag, Warning } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useCallback, useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
 import ConfirmModal from "@/components/ConfirmModal";
@@ -98,7 +100,7 @@ export default function ListsPublicPage() {
   if (dbErr) {
     return (
       <div className="rounded-2xl border border-line bg-panel px-4 py-4 text-[13px] leading-7 text-mute">
-        ⚠️ اتصال به دیتابیس برقرار نشد — لیست‌های اعضا فعلاً در دسترس نیستند.
+        <Warning size={15} aria-hidden className="ph" /> اتصال به دیتابیس برقرار نشد — لیست‌های اعضا فعلاً در دسترس نیستند.
         <div className="mt-3">
           <Button variant="outline" asChild><a href="/discover">→ کشف عنوان‌ها</a></Button>
         </div>
@@ -111,7 +113,7 @@ export default function ListsPublicPage() {
     if (missing) {
       return (
         <div className="rounded-2xl border border-dashed border-line px-5 py-14 text-center">
-          <div className="text-4xl">🗂</div>
+          <div className="text-4xl"><Cards size={40} aria-hidden className="ph" /></div>
           <h1 className="mt-3 font-extrabold">لیست پیدا نشد</h1>
           <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">
             ممکن است این لیست حذف شده یا خصوصی باشد — لیست خصوصی فقط برای صاحبش دیده می‌شود.
@@ -156,7 +158,7 @@ export default function ListsPublicPage() {
                 {row.poster ? (
                   <img src={row.poster} alt={row.title} referrerPolicy="no-referrer" loading="lazy" className="aspect-2/3 w-full object-cover" />
                 ) : (
-                  <div className="grid aspect-2/3 w-full place-items-center bg-card text-3xl">🎬</div>
+                  <div className="grid aspect-2/3 w-full place-items-center bg-card text-3xl"><FilmSlate size={17} aria-hidden className="ph" /></div>
                 )}
                 <div className="p-2.5">
                   <b className="block truncate text-[12.5px]" dir="auto" title={row.title}>{row.title}</b>
@@ -179,7 +181,7 @@ export default function ListsPublicPage() {
               <p className="text-[12.5px] font-medium text-success">گزارش ثبت شد ✔ ادمین سایت بررسی می‌کند.</p>
             ) : (
               <button onClick={() => setReportFor(list)} className="text-[11.5px] text-faint transition hover:text-danger">
-                🚩 گزارش این لیست
+                <Flag size={15} aria-hidden className="ph" /> گزارش این لیست
               </button>
             )}
           </div>
@@ -232,7 +234,7 @@ export default function ListsPublicPage() {
         </p>
       ) : dir.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-line px-5 py-14 text-center">
-          <div className="text-4xl">🗂</div>
+          <div className="text-4xl"><Cards size={40} aria-hidden className="ph" /></div>
           <h3 className="mt-3 font-extrabold">هنوز لیست عمومی‌ای ساخته نشده</h3>
           <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">
             عضو شو و اولین لیست عمومی سایت را بساز — در پنل «لیست‌های من».
@@ -259,7 +261,7 @@ export default function ListsPublicPage() {
                   row.poster ? (
                     <img key={row.id} src={row.poster} alt="" referrerPolicy="no-referrer" loading="lazy" className="aspect-2/3 h-[56px] w-[38px] rounded-md border border-line object-cover" />
                   ) : (
-                    <div key={row.id} className="grid aspect-2/3 h-[56px] w-[38px] place-items-center rounded-md border border-line bg-card text-sm">🎬</div>
+                    <div key={row.id} className="grid aspect-2/3 h-[56px] w-[38px] place-items-center rounded-md border border-line bg-card text-sm"><FilmSlate size={17} aria-hidden className="ph" /></div>
                   )
                 )}
                 {l.items.length === 0 && <span className="text-[11.5px] text-faint">خالی</span>}

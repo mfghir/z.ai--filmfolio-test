@@ -1,5 +1,7 @@
 "use client";
 
+import { BookOpen, CalendarBlank, ChatCircleText, Microphone, PencilSimple, ThumbsDown, ThumbsUp, Trash } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useEffect, useState, type CSSProperties } from "react";
 import Poster from "./Poster";
 import VoicePlayer from "./VoicePlayer";
@@ -124,7 +126,7 @@ export default function DetailDialog({
                 </span>
               )}
               {item.voice && (
-                <span className="rounded-full border border-accent/60 px-2.5 py-0.5 text-accent">🎙 نظر صوتی</span>
+                <span className="rounded-full border border-accent/60 px-2.5 py-0.5 text-accent"><Microphone size={15} aria-hidden className="ph" /> نظر صوتی</span>
               )}
             </div>
 
@@ -167,7 +169,7 @@ export default function DetailDialog({
                 )}
                 {item.watchedDate && (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-[12.5px] font-medium text-mute">
-                    <span aria-hidden>📅</span>
+                    <span aria-hidden><CalendarBlank size={17} aria-hidden className="ph" /></span>
                     تماشا: {new Date(item.watchedDate).toLocaleDateString("fa-IR")}
                   </span>
                 )}
@@ -177,7 +179,7 @@ export default function DetailDialog({
             {/* خلاصهٔ داستان — اول خلاصهٔ دستی، وگرنه خودکار از ویکی‌پدیا (v5.1) */}
             {item.summary ? (
               <div className="rounded-xl border border-line bg-card px-3.5 py-3">
-                <div className="mb-1 text-[11.5px] font-bold text-faint">📖 خلاصهٔ داستان</div>
+                <div className="mb-1 text-[11.5px] font-bold text-faint"><BookOpen size={15} aria-hidden className="ph" /> خلاصهٔ داستان</div>
                 <p className="whitespace-pre-wrap text-[13px] leading-7 text-ink/90" dir="auto">
                   {item.summary}
                 </p>
@@ -190,7 +192,7 @@ export default function DetailDialog({
             ) : wiki ? (
               <div className="rounded-xl border border-line bg-card px-3.5 py-3">
                 <div className="mb-1 text-[11.5px] font-bold text-faint">
-                  📖 خلاصهٔ داستان <span className="font-normal">{wiki.fa ? "(ویکی‌پدیا — فارسی)" : "(ویکی‌پدیا — انگلیسی)"}</span>
+                  <BookOpen size={15} aria-hidden className="ph" /> خلاصهٔ داستان <span className="font-normal">{wiki.fa ? "(ویکی‌پدیا — فارسی)" : "(ویکی‌پدیا — انگلیسی)"}</span>
                 </div>
                 <p className="whitespace-pre-wrap text-[13px] leading-7 text-ink/90" dir="auto">
                   {wiki.text}
@@ -216,7 +218,7 @@ export default function DetailDialog({
                       : "border-line text-mute hover:border-success"
                   }`}
                 >
-                  👍 {faNum(stats.likes)}
+                  <ThumbsUp size={15} aria-hidden className="ph" /> {faNum(stats.likes)}
                 </button>
                 <button
                   type="button"
@@ -227,7 +229,7 @@ export default function DetailDialog({
                       : "border-line text-mute hover:border-danger"
                   }`}
                 >
-                  👎 {faNum(stats.dislikes)}
+                  <ThumbsDown size={15} aria-hidden className="ph" /> {faNum(stats.dislikes)}
                 </button>
                 <span className="text-[11.5px] text-faint">رأی و نظرت را با هم ثبت کن</span>
               </div>
@@ -262,7 +264,7 @@ export default function DetailDialog({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 text-[11.5px]">
                           <b className="truncate text-ink" dir="auto">{c.voterName}</b>
-                          <span>{c.vote === 1 ? "👍" : c.vote === -1 ? "👎" : ""}</span>
+                          <span>{c.vote === 1 ? <ThumbsUp size={13} aria-hidden className="ph" /> : c.vote === -1 ? <ThumbsDown size={13} aria-hidden className="ph" /> : ""}</span>
                           <span className="text-faint">
                             {new Date(c.ts).toLocaleDateString("fa-IR", { day: "numeric", month: "short" })}
                           </span>
@@ -287,14 +289,14 @@ export default function DetailDialog({
         {!readOnly && (
           <div className="mt-5 grid grid-cols-2 gap-2.5 min-[480px]:flex min-[480px]:justify-end">
             <Button variant="outlineDanger" onClick={() => onDelete(item)}>
-              🗑 حذف
+              <Trash size={15} aria-hidden className="ph" /> حذف
             </Button>
-            <Button onClick={() => onEdit(item)}>✏️ ویرایش</Button>
+            <Button onClick={() => onEdit(item)}><PencilSimple size={15} aria-hidden className="ph" /> ویرایش</Button>
           </div>
         )}
         {canVote && (
           <div className="mt-5 text-center">
-            <Button onClick={() => onFeedback?.(item)}>💬 ثبت رأی و پرسش‌وپاسخ</Button>
+            <Button onClick={() => onFeedback?.(item)}><ChatCircleText size={15} aria-hidden className="ph" /> ثبت رأی و پرسش‌وپاسخ</Button>
           </div>
         )}
       </DialogContent>

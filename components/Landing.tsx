@@ -1,5 +1,7 @@
 "use client";
 
+import { Bell, Cards, ChatCircleText, FilmStrip, Headphones, ImageSquare, MagnifyingGlass, ThumbsUp } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useMemo } from "react";
 import Avatar from "@/components/Avatar";
 import SiteHeader from "@/components/SiteHeader";
@@ -76,10 +78,10 @@ export default function Landing({
           {/* صفحات عمومی با URL مستقل (v6.1) — برای مهمان و عضو */}
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5">
             <Button variant="outline" asChild>
-              <a href="/discover">🔎 کشف عنوان‌ها</a>
+              <a href="/discover"><MagnifyingGlass size={15} aria-hidden className="ph" /> کشف عنوان‌ها</a>
             </Button>
             <Button variant="outline" asChild>
-              <a href="/lists">🗂 لیست‌های اعضا</a>
+              <a href="/lists"><Cards size={15} aria-hidden className="ph" /> لیست‌های اعضا</a>
             </Button>
           </div>
           {/* آمارهای کیس‌استادی */}
@@ -118,12 +120,12 @@ export default function Landing({
 
         {/* قابلیت‌ها */}
         <section className="mt-10 grid grid-cols-2 gap-2.5 text-center text-[12.5px] text-mute min-[640px]:grid-cols-3">
-          <span className="rounded-2xl border border-line bg-panel px-3 py-4">🎞 لیست دیده‌شده‌ها</span>
-          <span className="rounded-2xl border border-line bg-panel px-3 py-4">💬 نظر ۶سطحی + نظر دلخواه</span>
-          <span className="rounded-2xl border border-line bg-panel px-3 py-4">🎧 نظر صوتی با تشخیص متن</span>
-          <span className="rounded-2xl border border-line bg-panel px-3 py-4">👍 لایک و کامنت دوستان</span>
-          <span className="rounded-2xl border border-line bg-panel px-3 py-4">🖼 پوستر خودکار + آپلود</span>
-          <span className="rounded-2xl border border-line bg-panel px-3 py-4">🔔 اعلان بازخوردها</span>
+          <span className="rounded-2xl border border-line bg-panel px-3 py-4"><FilmStrip size={15} aria-hidden className="ph" /> لیست دیده‌شده‌ها</span>
+          <span className="rounded-2xl border border-line bg-panel px-3 py-4"><ChatCircleText size={15} aria-hidden className="ph" /> نظر ۶سطحی + نظر دلخواه</span>
+          <span className="rounded-2xl border border-line bg-panel px-3 py-4"><Headphones size={15} aria-hidden className="ph" /> نظر صوتی با تشخیص متن</span>
+          <span className="rounded-2xl border border-line bg-panel px-3 py-4"><ThumbsUp size={15} aria-hidden className="ph" /> لایک و کامنت دوستان</span>
+          <span className="rounded-2xl border border-line bg-panel px-3 py-4"><ImageSquare size={15} aria-hidden className="ph" /> پوستر خودکار + آپلود</span>
+          <span className="rounded-2xl border border-line bg-panel px-3 py-4"><Bell size={15} aria-hidden className="ph" /> اعلان بازخوردها</span>
         </section>
 
         {/* چطور کار می‌کند — سه گام */}
@@ -188,8 +190,8 @@ export default function Landing({
                     )}
                   </span>
                   <span className="mt-2.5 flex flex-wrap justify-center gap-1.5">
-                    <span className="rounded-full bg-card px-3 py-1 text-[11.5px] text-mute">🎞 {faNum(st.total)} عنوان</span>
-                    <span className="rounded-full bg-card px-3 py-1 text-[11.5px] text-mute">💬 {faNum(st.noted)} نظر</span>
+                    <span className="rounded-full bg-card px-3 py-1 text-[11.5px] text-mute"><FilmStrip size={15} aria-hidden className="ph" /> {faNum(st.total)} عنوان</span>
+                    <span className="rounded-full bg-card px-3 py-1 text-[11.5px] text-mute"><ChatCircleText size={15} aria-hidden className="ph" /> {faNum(st.noted)} نظر</span>
                   </span>
                   <span className="mt-3 text-[12px] text-accent">دیدن لیست ←</span>
                 </button>

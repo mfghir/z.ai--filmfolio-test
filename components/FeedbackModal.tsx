@@ -1,5 +1,7 @@
 "use client";
 
+import { ChatCircleText, Flag, ThumbsDown, ThumbsUp } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useEffect, useMemo, useState } from "react";
 import Avatar from "./Avatar";
 import { Dialog, DialogCloseX, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -138,7 +140,7 @@ export default function FeedbackModal({
             aria-pressed={vote === 1}
             className={`flex-1 py-3.5 ${vote === 1 ? "border-success bg-success/12 font-bold text-success" : ""}`}
           >
-            👍 لایک <b className="text-[12px]">{faNum(stats.likes)}</b>
+            <ThumbsUp size={15} aria-hidden className="ph" /> لایک <b className="text-[12px]">{faNum(stats.likes)}</b>
           </Button>
           <Button
             variant={vote === -1 ? "secondary" : "outline"}
@@ -146,7 +148,7 @@ export default function FeedbackModal({
             aria-pressed={vote === -1}
             className={`flex-1 py-3.5 ${vote === -1 ? "border-danger bg-danger/12 font-bold text-danger-soft" : ""}`}
           >
-            👎 دیس‌لایک <b className="text-[12px]">{faNum(stats.dislikes)}</b>
+            <ThumbsDown size={15} aria-hidden className="ph" /> دیس‌لایک <b className="text-[12px]">{faNum(stats.dislikes)}</b>
           </Button>
         </div>
 
@@ -224,7 +226,7 @@ export default function FeedbackModal({
               </div>
             ) : (
               <button onClick={() => setReportOpen(true)} className="text-[11.5px] text-faint transition hover:text-danger">
-                🚩 گزارش این عنوان
+                <Flag size={15} aria-hidden className="ph" /> گزارش این عنوان
               </button>
             )}
           </div>
@@ -241,7 +243,7 @@ export default function FeedbackModal({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-[12px]">
                       <b className="truncate text-ink" dir="auto">{f.voterName}</b>
-                      <span className="text-[11px]">{f.vote === 1 ? "👍" : f.vote === -1 ? "👎" : "💬"}</span>
+                      <span className="text-[11px]">{f.vote === 1 ? <ThumbsUp size={11} aria-hidden className="ph" /> : f.vote === -1 ? <ThumbsDown size={11} aria-hidden className="ph" /> : <ChatCircleText size={11} aria-hidden className="ph" />}</span>
                     </div>
                     {f.comment && (
                       <p className="mt-0.5 whitespace-pre-wrap text-[12.5px] leading-6 text-mute" dir="auto">

@@ -1,5 +1,7 @@
 "use client";
 
+import { LockSimple } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { logActivity } from "@/lib/storage";
 
 /* صفحهٔ «ورود ادمین» — با دیتابیس واقعی، اکانت ادمین جدا ندارد.
@@ -18,7 +20,7 @@ export default function AdminLogin({
         {/* سربرگ مخصوص پنل */}
         <div className="mb-5 text-center">
           <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl border border-accent/33 bg-accent/8 text-[26px]">
-            🔒
+            <LockSimple size={17} aria-hidden className="ph" />
           </span>
           <h1 className="text-[clamp(1.2rem,4.5vw,1.6rem)] font-extrabold leading-relaxed">
             پنل مدیریت <span dir="ltr">FilmFolio</span>

@@ -1,5 +1,7 @@
 "use client";
 
+import { FilmSlate, Broadcast, Wrench } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import AppLayout from "@/components/AppLayout";
@@ -280,7 +282,7 @@ function Splash() {
   return (
     <div className="grid min-h-dvh place-items-center">
       <div className="text-center">
-        <div className="text-4xl">🎬</div>
+        <div className="text-4xl"><FilmSlate size={17} aria-hidden className="ph" /></div>
         <p className="mt-3 text-[13px] text-mute">در حال اتصال به دیتابیس…</p>
       </div>
     </div>
@@ -292,7 +294,7 @@ function SetupNotice({ offline }: { offline: boolean }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 py-10 min-[480px]:px-6">
       <div className="rounded-2xl border border-line bg-panel p-6 text-center">
-        <div className="text-4xl">{offline ? "📡" : "🛠"}</div>
+        <div className="text-4xl">{offline ? <Broadcast size={40} aria-hidden className="ph" /> : <Wrench size={40} aria-hidden className="ph" />}</div>
         <h1 className="mt-3 text-[clamp(1.15rem,4.5vw,1.5rem)] font-extrabold leading-relaxed">
           {offline ? "اتصال به دیتابیس برقرار نشد" : "دیتابیس هنوز آماده نیست"}
         </h1>

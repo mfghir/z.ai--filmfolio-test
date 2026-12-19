@@ -1,5 +1,7 @@
 "use client";
 
+import { ChatCircleText, Export, X } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useMemo, useState } from "react";
 import Avatar from "./Avatar";
 import ConfirmModal from "./ConfirmModal";
@@ -109,7 +111,7 @@ export default function NewComments({ me }: { me: AppUser }) {
           📥 دریافتی ({faNum(received.length)})
         </button>
         <button onClick={() => setTab("out")} className={tabCls(tab === "out")}>
-          📤 ارسالی ({faNum(sent.length)})
+          <Export size={15} aria-hidden className="ph" /> ارسالی ({faNum(sent.length)})
         </button>
       </div>
 
@@ -118,7 +120,7 @@ export default function NewComments({ me }: { me: AppUser }) {
         <div className="mt-5 flex flex-col gap-2.5">
           {received.length === 0 && (
             <div className="rounded-2xl border border-dashed border-line px-5 py-14 text-center">
-              <div className="text-4xl">💬</div>
+              <div className="text-4xl"><ChatCircleText size={40} aria-hidden className="ph" /></div>
               <h3 className="mt-3 font-extrabold text-ink">هنوز کامنتی دریافت نکردی</h3>
               <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">
                 هر وقت بازدیدکننده‌ای روی عنوان‌های لیستت نظری بنویسد، همین‌جا می‌آید تا تأییدش کنی.
@@ -163,7 +165,7 @@ export default function NewComments({ me }: { me: AppUser }) {
                         onClick={() => setRejecting(f)}
                         className="rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-danger hover:text-danger"
                       >
-                        ✕ رد
+                        <X size={15} aria-hidden className="ph" /> رد
                       </button>
                     </div>
                   )}
@@ -179,7 +181,7 @@ export default function NewComments({ me }: { me: AppUser }) {
         <div className="mt-5 flex flex-col gap-2.5">
           {sent.length === 0 && (
             <div className="rounded-2xl border border-dashed border-line px-5 py-14 text-center">
-              <div className="text-4xl">📤</div>
+              <div className="text-4xl"><Export size={40} aria-hidden className="ph" /></div>
               <h3 className="mt-3 font-extrabold text-ink">هنوز کامنتی برای کسی ننوشته‌ای</h3>
               <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">
                 از پروفایل بقیه یک عنوان را باز کن، رأی بده و نظرت را بنویس — این‌جا وضعیت انتشارش را می‌بینی.

@@ -1,5 +1,7 @@
 "use client";
 
+import { Bell, Cards, ChartBar, ChatCircleText, Eye, FilmStrip, Flag, Gear, Globe, House, Key, LockSimple, MegaphoneSimple, Moon, Scroll, SignOut, Sun, UsersThree, Ticket, UserCircle, Users, X } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
 import ConfirmModal from "@/components/ConfirmModal";
@@ -17,29 +19,29 @@ import { subscribeMyNotifications } from "@/lib/notifications";
 import { getTheme, setTheme, type Theme } from "@/lib/theme";
 
 /* بخش‌های اصلی سایت — گروه اول سایدبار */
-const SECTIONS: { key: string; icon: string; label: string; hash: string }[] = [
-  { key: "dash", icon: "🏠", label: "داشبورد", hash: "#/dash" },
-  { key: "my-list", icon: "🎞", label: "لیست فیلم و سریال من", hash: "#/my-list" },
-  { key: "lists", icon: "🗂", label: "لیست‌های من", hash: "#/lists" }, // v6.0
-  { key: "party", icon: "🎭", label: "تماشای گروهی", hash: "#/party" }, // v6.4
-  { key: "follows", icon: "👥", label: "فالوها", hash: "#/follows" },
-  { key: "notifications", icon: "🔔", label: "اعلان‌ها", hash: "#/notifications" },
-  { key: "comments", icon: "💬", label: "کامنت‌ها", hash: "#/comments" },
+const SECTIONS: { key: string; icon: React.ReactNode; label: string; hash: string }[] = [
+  { key: "dash", icon: <House size={15} aria-hidden className="ph" />, label: "داشبورد", hash: "#/dash" },
+  { key: "my-list", icon: <FilmStrip size={15} aria-hidden className="ph" />, label: "لیست فیلم و سریال من", hash: "#/my-list" },
+  { key: "lists", icon: <Cards size={15} aria-hidden className="ph" />, label: "لیست‌های من", hash: "#/lists" }, // v6.0
+  { key: "party", icon: <UsersThree size={15} aria-hidden className="ph" />, label: "تماشای گروهی", hash: "#/party" }, // v6.4
+  { key: "follows", icon: <Users size={15} aria-hidden className="ph" />, label: "فالوها", hash: "#/follows" },
+  { key: "notifications", icon: <Bell size={15} aria-hidden className="ph" />, label: "اعلان‌ها", hash: "#/notifications" },
+  { key: "comments", icon: <ChatCircleText size={15} aria-hidden className="ph" />, label: "کامنت‌ها", hash: "#/comments" },
 ];
 
 /* حساب من — گروه دوم سایدبار */
-const ACCOUNT: { key: string; icon: string; label: string; hash: string }[] = [
-  { key: "public", icon: "👁", label: "پروفایل عمومی من", hash: "" }, // با آیدی کاربر ساخته می‌شود
-  { key: "password", icon: "🔑", label: "تغییر رمز عبور", hash: "#/password" },
-  { key: "settings", icon: "⚙️", label: "تنظیمات", hash: "#/settings" },
+const ACCOUNT: { key: string; icon: React.ReactNode; label: string; hash: string }[] = [
+  { key: "public", icon: <Eye size={15} aria-hidden className="ph" />, label: "پروفایل عمومی من", hash: "" }, // با آیدی کاربر ساخته می‌شود
+  { key: "password", icon: <Key size={15} aria-hidden className="ph" />, label: "تغییر رمز عبور", hash: "#/password" },
+  { key: "settings", icon: <Gear size={15} aria-hidden className="ph" />, label: "تنظیمات", hash: "#/settings" },
 ];
 
 /* پنل مدیریت — فقط ادمین */
-const ADMIN: { key: string; icon: string; label: string; hash: string }[] = [
-  { key: "site", icon: "📊", label: "نمای کلی سایت", hash: "#/site" },
-  { key: "site-users", icon: "🧑‍💼", label: "مدیریت کاربران", hash: "#/site-users" },
-  { key: "site-reports", icon: "🚩", label: "گزارش‌ها", hash: "#/site-reports" }, // v6.0
-  { key: "site-activity", icon: "📜", label: "فعالیت سایت", hash: "#/site-activity" },
+const ADMIN: { key: string; icon: React.ReactNode; label: string; hash: string }[] = [
+  { key: "site", icon: <ChartBar size={15} aria-hidden className="ph" />, label: "نمای کلی سایت", hash: "#/site" },
+  { key: "site-users", icon: <UserCircle size={15} aria-hidden className="ph" />, label: "مدیریت کاربران", hash: "#/site-users" },
+  { key: "site-reports", icon: <Flag size={15} aria-hidden className="ph" />, label: "گزارش‌ها", hash: "#/site-reports" }, // v6.0
+  { key: "site-activity", icon: <Scroll size={15} aria-hidden className="ph" />, label: "فعالیت سایت", hash: "#/site-activity" },
 ];
 
 /* چیدمان پنل: نوبار بالای سایت (برند + آواتار با ساب‌منوی مختصر)
@@ -84,11 +86,11 @@ export default function AppLayout({
       const text = typeof p.text === "string" ? p.text.slice(0, 90) : "";
       const isMention = n.type === "mention";
       /* v6.5 — سه نوع اعلان: کامنت، منشن و دعوت به اتاق تماشا */
-      let title = `💬 کامنت جدید از ${who}`;
+      let title = `<ChatCircleText size={15} aria-hidden className="ph" /> کامنت جدید از ${who}`;
       let sub = text;
-      if (isMention) title = `📣 ${who} تو را منشن کرد`;
+      if (isMention) title = `<MegaphoneSimple size={15} aria-hidden className="ph" /> ${who} تو را منشن کرد`;
       if (n.type === "party-invite") {
-        title = `🎟 ${who} به اتاق تماشا دعوتت کرد`;
+        title = `<Ticket size={15} aria-hidden className="ph" /> ${who} به اتاق تماشا دعوتت کرد`;
         sub =
           typeof p.movie_title === "string"
             ? `فیلم: ${p.movie_title} — کد اتاق در صفحهٔ اعلان‌ها`
@@ -169,7 +171,7 @@ export default function AppLayout({
       <nav className="flex flex-col gap-1">
         <div className="px-3 pb-1 text-[10.5px] font-bold text-faint">بخش‌های سایت</div>
         <button onClick={() => go("#/")} className={menuCls("home")}>
-          <span aria-hidden>🌐</span> صفحهٔ اصلی سایت
+          <span aria-hidden><Globe size={17} aria-hidden className="ph" /></span> صفحهٔ اصلی سایت
         </button>
         {SECTIONS.map((it) => {
           const badge = badgeOf(it.key);
@@ -218,7 +220,7 @@ export default function AppLayout({
           }}
           className="flex w-full items-center gap-2.5 rounded-xl border border-line bg-panel px-3 py-2.5 text-[13.5px] text-mute transition hover:border-danger hover:text-danger"
         >
-          <span aria-hidden>🚪</span> خروج از حساب
+          <span aria-hidden><SignOut size={17} aria-hidden className="ph" /></span> خروج از حساب
         </button>
       </div>
     </>
@@ -253,7 +255,7 @@ export default function AppLayout({
             aria-label={theme === "dark" ? "تغییر به تم لایت" : "تغییر به تم دارک"}
             title={theme === "dark" ? "تم لایت ☀️" : "تم دارک 🌙"}
           >
-            <span aria-hidden>{theme === "dark" ? "☀️" : "🌙"}</span>
+            <span aria-hidden>{theme === "dark" ? <Sun size={15} className="ph" /> : <Moon size={15} className="ph" />}</span>
           </button>
 
           {/* آواتار + ساب‌منوی مختصر (DropdownMenu شادcn) */}
@@ -274,22 +276,22 @@ export default function AppLayout({
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuItem onSelect={() => go("#/dash")}>
-                <span aria-hidden>🏠</span> داشبورد
+                <span aria-hidden><House size={17} aria-hidden className="ph" /></span> داشبورد
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => go(target(ACCOUNT[0]))}>
-                <span aria-hidden>👁</span> مشاهده پروفایل من
+                <span aria-hidden><Eye size={17} aria-hidden className="ph" /></span> مشاهده پروفایل من
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => go("#/settings")}>
-                <span aria-hidden>⚙️</span> تنظیمات
+                <span aria-hidden><Gear size={17} aria-hidden className="ph" /></span> تنظیمات
               </DropdownMenuItem>
               {me.role === "admin" && (
                 <DropdownMenuItem onSelect={() => go("#/site")}>
-                  <span aria-hidden>🔒</span> پنل مدیریت
+                  <span aria-hidden><LockSimple size={17} aria-hidden className="ph" /></span> پنل مدیریت
                 </DropdownMenuItem>
               )}
               {me.role === "moderator" && (
                 <DropdownMenuItem onSelect={() => go("#/site-reports")}>
-                  <span aria-hidden>🚩</span> گزارش‌ها
+                  <span aria-hidden><Flag size={17} aria-hidden className="ph" /></span> گزارش‌ها
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
@@ -300,7 +302,7 @@ export default function AppLayout({
                   setConfirmLogout(true);
                 }}
               >
-                <span aria-hidden>🚪</span> خروج از حساب
+                <span aria-hidden><SignOut size={17} aria-hidden className="ph" /></span> خروج از حساب
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -331,7 +333,7 @@ export default function AppLayout({
                 className="grid h-8 w-8 place-items-center rounded-lg border border-line text-[14px] text-mute"
                 aria-label="بستن منو"
               >
-                ✕
+                <X size={17} aria-hidden className="ph" />
               </button>
             </div>
             {panelBody}

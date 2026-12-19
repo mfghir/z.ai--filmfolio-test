@@ -1,5 +1,7 @@
 "use client";
 
+import { ChatCircleText, FilmStrip, Headphones, LinkSimple } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useState } from "react";
 import Logo from "@/components/Logo";
 import {
@@ -332,10 +334,10 @@ export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
 
       {/* قابلیت‌ها */}
       <div className="mx-auto mt-8 grid w-full max-w-md grid-cols-2 gap-2 text-center text-[12px] text-mute min-[480px]:grid-cols-4">
-        <span className="rounded-xl border border-line bg-panel px-2 py-3">🎞 لیست دیده‌شده‌ها</span>
-        <span className="rounded-xl border border-line bg-panel px-2 py-3">💬 نظر و لایک</span>
-        <span className="rounded-xl border border-line bg-panel px-2 py-3">🎧 نظر صوتی</span>
-        <span className="rounded-xl border border-line bg-panel px-2 py-3">🔗 اشتراک لیست</span>
+        <span className="rounded-xl border border-line bg-panel px-2 py-3"><FilmStrip size={15} aria-hidden className="ph" /> لیست دیده‌شده‌ها</span>
+        <span className="rounded-xl border border-line bg-panel px-2 py-3"><ChatCircleText size={15} aria-hidden className="ph" /> نظر و لایک</span>
+        <span className="rounded-xl border border-line bg-panel px-2 py-3"><Headphones size={15} aria-hidden className="ph" /> نظر صوتی</span>
+        <span className="rounded-xl border border-line bg-panel px-2 py-3"><LinkSimple size={15} aria-hidden className="ph" /> اشتراک لیست</span>
       </div>
     </div>
   );

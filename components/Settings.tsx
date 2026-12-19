@@ -1,5 +1,7 @@
 "use client";
 
+import { Bell, ImageSquare, Moon, Printer, Sun, Trash } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useEffect, useRef, useState } from "react";
 import Avatar from "@/components/Avatar";
 import ConfirmModal from "@/components/ConfirmModal";
@@ -176,14 +178,14 @@ export default function Settings({
               onClick={() => fileRef.current?.click()}
               className="rounded-xl bg-accent px-4 py-2.5 font-bold text-accent-ink transition hover:brightness-110"
             >
-              🖼 {avatar ? "تغییر تصویر" : "آپلود تصویر"}
+              <ImageSquare size={15} aria-hidden className="ph" /> {avatar ? "تغییر تصویر" : "آپلود تصویر"}
             </button>
             {avatar && (
               <button
                 onClick={removeAvatar}
                 className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute transition hover:border-danger hover:text-danger"
               >
-                🗑 حذف تصویر
+                <Trash size={15} aria-hidden className="ph" /> حذف تصویر
               </button>
             )}
           </div>
@@ -235,7 +237,7 @@ export default function Settings({
                   : "border-line bg-card text-mute hover:text-ink"
               }`}
             >
-              {t === "dark" ? "🌙 تم دارک" : "☀️ تم لایت"}
+              {t === "dark" ? <><Moon size={14} aria-hidden className="ph" /> تم دارک</> : <><Sun size={14} aria-hidden className="ph" /> تم لایت</>}
             </button>
           ))}
         </div>
@@ -243,7 +245,7 @@ export default function Settings({
 
       {/* v6.4 — اعلان‌های مرورگر */}
       <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
-        <h2 className="text-[14.5px] font-extrabold">🔔 اعلان‌های مرورگر</h2>
+        <h2 className="text-[14.5px] font-extrabold"><Bell size={15} aria-hidden className="ph" /> اعلان‌های مرورگر</h2>
         <p className="mt-1 text-[12px] leading-6 text-faint">
           با فعال‌کردن، وقتی کسی روی فیلم‌هایت کامنت می‌گذارد یا تو را منشن می‌کند و تب سایت در پس‌زمینه است،
           اعلان سیستمی مرورگر می‌بینی. تصمیم را مرورگر می‌گیرد و در همین مرورگر ذخیره می‌شود.
@@ -301,7 +303,7 @@ export default function Settings({
             ⬆ ورودی JSON
           </button>
           <button onClick={runExportPdf} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-accent/60 hover:text-ink">
-            🖨 خروجی PDF
+            <Printer size={15} aria-hidden className="ph" /> خروجی PDF
           </button>
           <button onClick={resetList} className="rounded-xl border border-line bg-card px-4 py-2.5 text-mute hover:border-accent hover:text-admin">
             ♻ بازیابی لیست به حالت اولیه

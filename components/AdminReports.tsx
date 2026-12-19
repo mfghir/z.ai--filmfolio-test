@@ -1,5 +1,7 @@
 "use client";
 
+import { CalendarBlank, CheckCircle, Flag, Target, Timer, TrendUp, X } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useEffect, useMemo, useState } from "react";
 import { faNum } from "@/lib/constants";
 import { fetchReports, resolveReportRow, type ReportRow, type ReportStatus } from "@/lib/reports";
@@ -122,24 +124,24 @@ export default function AdminReports({ me }: { me: AppUser }) {
       {/* v6.3 — نوار آمار رسیدگی (پنل آمار ناظر محتوا/ادمین) */}
       {rows !== null && rows.length > 0 && (
         <div className="mt-4 grid grid-cols-2 gap-2 min-[560px]:grid-cols-4">
-          <StatBox icon="🚩" label="کل گزارش‌ها" value={faNum(counts.all)} />
+          <StatBox icon={<Flag size={15} aria-hidden className="ph" />} label="کل گزارش‌ها" value={faNum(counts.all)} />
           <StatBox
             icon="⏳"
             label="در انتظار رسیدگی"
             value={faNum(counts.open)}
             tone={counts.open > 0 ? "warn" : undefined}
           />
-          <StatBox icon="✓" label="رسیدگی‌شده" value={faNum(counts.resolved)} />
-          <StatBox icon="🗓" label="گزارش این هفته" value={faNum(weekCount)} />
+          <StatBox icon={<CheckCircle size={15} aria-hidden className="ph" />} label="رسیدگی‌شده" value={faNum(counts.resolved)} />
+          <StatBox icon={<CalendarBlank size={15} aria-hidden className="ph" />} label="گزارش این هفته" value={faNum(weekCount)} />
         </div>
       )}
 
       {/* v6.4 — آمار پیشرفتهٔ رسیدگی */}
       {rows !== null && rows.length > 0 && (
         <div className="mt-2 grid grid-cols-2 gap-2 min-[560px]:grid-cols-3">
-          <StatBox icon="📈" label="نرخ رسیدگی" value={resolutionRate} />
-          <StatBox icon="⏱" label="میانگین زمان رسیدگی" value={avgResolveTime} />
-          <StatBox icon="🎯" label="بیشترین نوع تخلف" value={topViolation} />
+          <StatBox icon={<TrendUp size={15} aria-hidden className="ph" />} label="نرخ رسیدگی" value={resolutionRate} />
+          <StatBox icon={<Timer size={15} aria-hidden className="ph" />} label="میانگین زمان رسیدگی" value={avgResolveTime} />
+          <StatBox icon={<Target size={15} aria-hidden className="ph" />} label="بیشترین نوع تخلف" value={topViolation} />
         </div>
       )}
 
@@ -155,7 +157,7 @@ export default function AdminReports({ me }: { me: AppUser }) {
           ✓ رسیدگی‌شده ({faNum(counts.resolved)})
         </button>
         <button onClick={() => setFilter("dismissed")} className={tabCls(filter === "dismissed")}>
-          ✕ بی‌اساس ({faNum(counts.dismissed)})
+          <X size={15} aria-hidden className="ph" /> بی‌اساس ({faNum(counts.dismissed)})
         </button>
       </div>
 
@@ -166,7 +168,7 @@ export default function AdminReports({ me }: { me: AppUser }) {
         </p>
       ) : shown.length === 0 ? (
         <div className="mt-5 rounded-2xl border border-dashed border-line px-5 py-14 text-center">
-          <div className="text-4xl">🚩</div>
+          <div className="text-4xl"><Flag size={17} aria-hidden className="ph" /></div>
           <h3 className="mt-3 font-extrabold">گزارشی این‌جا نیست</h3>
           <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">
             وقتی عضوی از پنجرهٔ بازخورد یک فیلم را گزارش کند، همین‌جا برای رسیدگی می‌آید.
@@ -227,7 +229,7 @@ export default function AdminReports({ me }: { me: AppUser }) {
 }
 
 /* v6.3 — جعبهٔ آمار کوچک برای نوار بالای صف گزارش */
-function StatBox({ icon, label, value, tone }: { icon: string; label: string; value: string; tone?: "warn" }) {
+function StatBox({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: string; tone?: "warn" }) {
   return (
     <div className="rounded-2xl border border-line bg-panel px-3.5 py-3">
       <div className="text-[11px] text-faint">

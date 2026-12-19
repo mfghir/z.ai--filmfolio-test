@@ -1,5 +1,7 @@
 "use client";
 
+import { ChatCircleText, FilmSlate, FilmStrip } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useMemo, useState } from "react";
 import Avatar from "@/components/Avatar";
 import SiteHeader from "@/components/SiteHeader";
@@ -74,7 +76,7 @@ export default function UsersPage({
 
         {cards.length === 0 && (
           <div className="mt-10 rounded-2xl border border-dashed border-line px-5 py-14 text-center">
-            <div className="text-4xl">🎬</div>
+            <div className="text-4xl"><FilmSlate size={40} aria-hidden className="ph" /></div>
             <h3 className="mt-3 font-extrabold text-ink">هنوز کاربری عضو نشده</h3>
             <p className="mx-auto mt-2 max-w-[44ch] text-[13px] leading-7 text-mute">
               اولین نفری باش که لیست فیلم‌هایش را می‌سازد!
@@ -107,8 +109,8 @@ export default function UsersPage({
                   )}
                 </span>
                 <span className="mt-2.5 flex flex-wrap justify-center gap-1.5">
-                  <span className="rounded-full bg-card px-3 py-1 text-[11.5px] text-mute">🎞 {faNum(st.total)} عنوان</span>
-                  <span className="rounded-full bg-card px-3 py-1 text-[11.5px] text-mute">💬 {faNum(st.noted)} نظر</span>
+                  <span className="rounded-full bg-card px-3 py-1 text-[11.5px] text-mute"><FilmStrip size={15} aria-hidden className="ph" /> {faNum(st.total)} عنوان</span>
+                  <span className="rounded-full bg-card px-3 py-1 text-[11.5px] text-mute"><ChatCircleText size={15} aria-hidden className="ph" /> {faNum(st.noted)} نظر</span>
                 </span>
                 <span className="mt-3 text-[12px] text-accent">دیدن لیست ←</span>
               </button>

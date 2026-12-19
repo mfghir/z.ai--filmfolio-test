@@ -1,5 +1,7 @@
 "use client";
 
+import { Eye } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useMemo, useState } from "react";
 import { faNum } from "@/lib/constants";
 import { updateProfileRole } from "@/lib/db";
@@ -144,7 +146,7 @@ export default function AdminUsers({ me, onOpenProfile }: { me: AppUser; onOpenP
                 </td>
                 <td className="px-3.5 py-3 text-center">
                   <button onClick={() => onOpenProfile(u.id)} className="rounded-lg border border-line px-3 py-1.5 text-[12px] text-mute transition hover:border-accent/60 hover:text-accent">
-                    👁 دیدن
+                    <Eye size={15} aria-hidden className="ph" /> دیدن
                   </button>
                 </td>
                 <td className="px-3.5 py-3 text-center">

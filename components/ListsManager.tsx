@@ -1,5 +1,7 @@
 "use client";
 
+import { Cards, FilmSlate, Globe, Handshake, LockSimple, PencilSimple, Plus, Trash, X } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useEffect, useMemo, useState } from "react";
 import ConfirmModal from "./ConfirmModal";
 import Avatar from "./Avatar";
@@ -184,9 +186,9 @@ export default function ListsManager({ me }: { me: AppUser }) {
 
   const visChip = (l: MovieList) =>
     l.visibility === "public" ? (
-      <span className="rounded-full bg-success/12 px-2.5 py-1 text-[11px] font-bold text-success">🌐 عمومی</span>
+      <span className="rounded-full bg-success/12 px-2.5 py-1 text-[11px] font-bold text-success"><Globe size={15} aria-hidden className="ph" /> عمومی</span>
     ) : (
-      <span className="rounded-full bg-warn/12 px-2.5 py-1 text-[11px] font-bold text-warn">🔒 خصوصی</span>
+      <span className="rounded-full bg-warn/12 px-2.5 py-1 text-[11px] font-bold text-warn"><LockSimple size={15} aria-hidden className="ph" /> خصوصی</span>
     );
 
   /* ---------- v6.3 — سبد تماشای مشترک: دعوت/حذف هم‌سفر (فقط صاحب لیست) ---------- */
@@ -244,16 +246,16 @@ export default function ListsManager({ me }: { me: AppUser }) {
             {!openIsShared && (
               <div className="flex shrink-0 gap-2">
                 <Button variant="secondary" onClick={() => openDlg("edit", openList)}>
-                  ✏️ ویرایش
+                  <PencilSimple size={15} aria-hidden className="ph" /> ویرایش
                 </Button>
                 <Button variant="outline" onClick={() => setConfirmDel(openList)}>
-                  🗑 حذف
+                  <Trash size={15} aria-hidden className="ph" /> حذف
                 </Button>
               </div>
             )}
             {openIsShared && (
               <span className="shrink-0 rounded-full bg-accent/15 px-3 py-1.5 text-[11.5px] font-bold text-accent">
-                🤝 سبد مشترک از {openList.ownerName ?? "عضو"}
+                <Handshake size={15} aria-hidden className="ph" /> سبد مشترک از {openList.ownerName ?? "عضو"}
               </span>
             )}
           </div>
@@ -274,7 +276,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
                     title="حذف هم‌سفر"
                     aria-label={`حذف ${c.name} از هم‌سفرها`}
                   >
-                    ✕
+                    <X size={17} aria-hidden className="ph" />
                   </button>
                 )}
               </span>
@@ -283,7 +285,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
           {/* دعوت هم‌سفر — فقط برای صاحب لیست */}
           {!openIsShared && (
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
-              <span className="text-[12px] text-mute">🤝 دعوت به سبد تماشای مشترک:</span>
+              <span className="text-[12px] text-mute"><Handshake size={15} aria-hidden className="ph" /> دعوت به سبد تماشای مشترک:</span>
               <Select value={inviteUid || undefined} onValueChange={setInviteUid}>
                 <SelectTrigger className="w-[170px]" aria-label="انتخاب عضو برای دعوت">
                   <SelectValue placeholder="انتخاب عضو…" />
@@ -307,13 +309,13 @@ export default function ListsManager({ me }: { me: AppUser }) {
         <div className="mt-4 flex items-center justify-between gap-2">
           <h2 className="text-[15px] font-extrabold">عنوان‌های لیست</h2>
           <Button onClick={() => { setPickQ(""); setPickerOpen(true); }} disabled={busy}>
-            ＋ افزودن فیلم
+            <Plus size={15} aria-hidden className="ph" /> افزودن فیلم
           </Button>
         </div>
 
         {openList.items.length === 0 ? (
           <div className="mt-3 rounded-2xl border border-dashed border-line px-5 py-12 text-center">
-            <div className="text-4xl">🗂</div>
+            <div className="text-4xl"><Cards size={17} aria-hidden className="ph" /></div>
             <h3 className="mt-3 font-extrabold">این لیست هنوز خالی است</h3>
             <p className="mx-auto mt-2 max-w-[44ch] text-[13px] leading-7 text-mute">
               با «افزودن فیلم» از لیست خودت عنوان انتخاب کن — ترتیبشان را با دکمه‌های بالا/پایین تنظیم کن.
@@ -333,7 +335,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
                     className="aspect-2/3 h-[72px] w-[48px] shrink-0 rounded-lg border border-line object-cover"
                   />
                 ) : (
-                  <div className="grid aspect-2/3 h-[72px] w-[48px] shrink-0 place-items-center rounded-lg border border-line bg-card text-lg">🎬</div>
+                  <div className="grid aspect-2/3 h-[72px] w-[48px] shrink-0 place-items-center rounded-lg border border-line bg-card text-lg"><FilmSlate size={17} aria-hidden className="ph" /></div>
                 )}
                 <div className="min-w-0 flex-1">
                   <b className="block truncate text-[13.5px]" dir="auto">{row.title}</b>
@@ -367,7 +369,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
                     aria-label="حذف از لیست"
                     className="grid size-8 place-items-center rounded-lg border border-line bg-card text-mute transition hover:border-danger hover:text-danger disabled:opacity-40"
                   >
-                    ✕
+                    <X size={17} aria-hidden className="ph" />
                   </button>
                 </div>
               </div>
@@ -435,7 +437,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
                       {it.poster ? (
                         <img src={it.poster} alt="" referrerPolicy="no-referrer" loading="lazy" className="h-[52px] w-[35px] shrink-0 rounded-md object-cover" />
                       ) : (
-                        <div className="grid h-[52px] w-[35px] shrink-0 place-items-center rounded-md border border-line bg-panel">🎬</div>
+                        <div className="grid h-[52px] w-[35px] shrink-0 place-items-center rounded-md border border-line bg-panel"><FilmSlate size={17} aria-hidden className="ph" /></div>
                       )}
                       <span className="min-w-0 flex-1">
                         <b className="block truncate text-[12px]" dir="auto">{it.t}</b>
@@ -457,7 +459,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
     <div className="mx-auto max-w-4xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[clamp(1.25rem,4.5vw,1.7rem)] font-extrabold leading-relaxed">لیست‌های من</h1>
-        <Button onClick={() => openDlg("create")}>＋ لیست جدید</Button>
+        <Button onClick={() => openDlg("create")}><Plus size={15} aria-hidden className="ph" /> لیست جدید</Button>
       </div>
       <p className="mt-1.5 text-[13.5px] leading-7 text-mute">
         مجموعه‌های موضوعی بساز — مثلاً «بهترین پایان‌بندی‌ها» — و هر لیست را عمومی یا خصوصی کن.
@@ -471,12 +473,12 @@ export default function ListsManager({ me }: { me: AppUser }) {
         </p>
       ) : lists.length === 0 ? (
         <div className="mt-5 rounded-2xl border border-dashed border-line px-5 py-14 text-center">
-          <div className="text-4xl">🗂</div>
+          <div className="text-4xl"><Cards size={17} aria-hidden className="ph" /></div>
           <h3 className="mt-3 font-extrabold">هنوز لیستی نساخته‌ای</h3>
           <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">
             اولین لیستت را بساز؛ مثلاً «سریال‌هایی که دو بار دیدم» یا «معرفی به دوستان».
           </p>
-          <Button className="mt-4" onClick={() => openDlg("create")}>＋ ساخت اولین لیست</Button>
+          <Button className="mt-4" onClick={() => openDlg("create")}><Plus size={15} aria-hidden className="ph" /> ساخت اولین لیست</Button>
         </div>
       ) : (
         <div className="mt-5 grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 min-[860px]:grid-cols-3">
@@ -499,7 +501,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
                   row.poster ? (
                     <img key={row.id} src={row.poster} alt="" referrerPolicy="no-referrer" loading="lazy" className="aspect-2/3 h-[56px] w-[38px] rounded-md border border-line object-cover" />
                   ) : (
-                    <div key={row.id} className="grid aspect-2/3 h-[56px] w-[38px] place-items-center rounded-md border border-line bg-card text-sm">🎬</div>
+                    <div key={row.id} className="grid aspect-2/3 h-[56px] w-[38px] place-items-center rounded-md border border-line bg-card text-sm"><FilmSlate size={17} aria-hidden className="ph" /></div>
                   )
                 )}
                 {l.items.length === 0 && <span className="text-[11.5px] text-faint">خالی</span>}
@@ -515,7 +517,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
       {/* ---------- v6.3 — لیست‌های مشترک با من (سبد تماشای مشترک) ---------- */}
       {shared !== null && shared.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-[15px] font-extrabold">🤝 لیست‌های مشترک با من</h2>
+          <h2 className="text-[15px] font-extrabold"><Handshake size={15} aria-hidden className="ph" /> لیست‌های مشترک با من</h2>
           <p className="mt-1 text-[12.5px] leading-6 text-mute">
             صاحب لیست من را هم‌سفر کرده — مثل لیست خودم می‌توانم عنوان اضافه/حذف کنم و ترتیب را بچینم؛
             فقط نام و دیده‌شدن لیست دست اوست.
@@ -541,7 +543,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
                     row.poster ? (
                       <img key={row.id} src={row.poster} alt="" referrerPolicy="no-referrer" loading="lazy" className="aspect-2/3 h-[56px] w-[38px] rounded-md border border-line object-cover" />
                     ) : (
-                      <div key={row.id} className="grid aspect-2/3 h-[56px] w-[38px] place-items-center rounded-md border border-line bg-card text-sm">🎬</div>
+                      <div key={row.id} className="grid aspect-2/3 h-[56px] w-[38px] place-items-center rounded-md border border-line bg-card text-sm"><FilmSlate size={17} aria-hidden className="ph" /></div>
                     )
                   )}
                   {l.items.length === 0 && <span className="text-[11.5px] text-faint">خالی</span>}
@@ -635,8 +637,8 @@ function ListFormDialog({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="public">🌐 عمومی — در پروفایلم دیده می‌شود</SelectItem>
-                  <SelectItem value="private">🔒 خصوصی — فقط خودم می‌بینم</SelectItem>
+                  <SelectItem value="public"><Globe size={15} aria-hidden className="ph" /> عمومی — در پروفایلم دیده می‌شود</SelectItem>
+                  <SelectItem value="private"><LockSimple size={15} aria-hidden className="ph" /> خصوصی — فقط خودم می‌بینم</SelectItem>
                 </SelectContent>
               </Select>
             </div>

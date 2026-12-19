@@ -1,5 +1,7 @@
 "use client";
 
+import { Plus } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
@@ -215,7 +217,7 @@ export function SelectItem({
   );
 }
 
-/* افزودن گزینهٔ جدید از داخل خود منو (v5.0) — Enter یا دکمهٔ ＋؛
+/* افزودن گزینهٔ جدید از داخل خود منو (v5.0) — Enter یا دکمهٔ <Plus size={15} aria-hidden className="ph" />؛
    afterAdd کلید تازه را برمی‌گرداند تا همان انتخاب شود؛ null یعنی نام تکراری است */
 export function SelectAdd({
   onAdd,
@@ -270,7 +272,7 @@ export function SelectAdd({
           title="افزودن و انتخاب"
           className="shrink-0 rounded-lg bg-accent px-3 py-1.5 text-[13px] font-bold text-accent-ink transition hover:brightness-110 disabled:opacity-50"
         >
-          ＋
+          <Plus size={17} aria-hidden className="ph" />
         </button>
       </div>
       {err ? (

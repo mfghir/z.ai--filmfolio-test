@@ -1,5 +1,7 @@
 "use client";
 
+import { BookOpen, Check, FilmSlate, Plus, ThumbsDown, ThumbsUp, Warning } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useEffect, useState, type CSSProperties } from "react";
 import Avatar from "@/components/Avatar";
 import Poster from "@/components/Poster";
@@ -35,7 +37,7 @@ export default function MoviePublicPage({ id }: { id: string }) {
   if (!movie) {
     return (
       <div className="rounded-2xl border border-dashed border-line px-5 py-14 text-center">
-        <div className="text-4xl">🎬</div>
+        <div className="text-4xl"><FilmSlate size={17} aria-hidden className="ph" /></div>
         <h1 className="mt-3 font-extrabold">این عنوان در کاتالوگ رسمی نیست</h1>
         <p className="mt-2 text-[13px] leading-7 text-mute">
           عنوان‌های دستی اعضا فقط داخل پروفایل خودشان دیده می‌شوند؛ این صفحه برای کاتالوگ رسمی سایت است.
@@ -108,10 +110,10 @@ export default function MoviePublicPage({ id }: { id: string }) {
             {agg && (
               <>
                 <span className="rounded-xl border border-line bg-card px-3 py-1.5 text-[12.5px] font-bold text-mute">
-                  👍 {faNum(agg.likes)}
+                  <ThumbsUp size={15} aria-hidden className="ph" /> {faNum(agg.likes)}
                 </span>
                 <span className="rounded-xl border border-line bg-card px-3 py-1.5 text-[12.5px] font-bold text-mute">
-                  👎 {faNum(agg.dislikes)}
+                  <ThumbsDown size={15} aria-hidden className="ph" /> {faNum(agg.dislikes)}
                 </span>
               </>
             )}
@@ -120,7 +122,7 @@ export default function MoviePublicPage({ id }: { id: string }) {
           {/* خلاصهٔ داستان — اگر عضوی خلاصه نوشته باشد */}
           {summary && (
             <div className="mt-4 rounded-xl border border-line bg-card px-3.5 py-3">
-              <div className="mb-1 text-[11.5px] font-bold text-faint">📖 خلاصهٔ داستان</div>
+              <div className="mb-1 text-[11.5px] font-bold text-faint"><BookOpen size={15} aria-hidden className="ph" /> خلاصهٔ داستان</div>
               <p className="whitespace-pre-wrap text-[13px] leading-7 text-mute" dir="auto">{summary}</p>
             </div>
           )}
@@ -135,7 +137,7 @@ export default function MoviePublicPage({ id }: { id: string }) {
             {me && (
               <>
                 <Button asChild>
-                  <a href="/#/my-list">{mine ? "✓ در لیست من هست — دیدن لیست" : "＋ ثبت در لیست من"}</a>
+                  <a href="/#/my-list">{mine ? <><Check size={13} aria-hidden className="ph" /> در لیست من هست — دیدن لیست</> : <><Plus size={13} aria-hidden className="ph" /> ثبت در لیست من</>}</a>
                 </Button>
                 <Button variant="outline" asChild>
                   <a href={`/#/u/${encodeURIComponent(me.id)}`}>پروفایل من</a>
@@ -147,7 +149,7 @@ export default function MoviePublicPage({ id }: { id: string }) {
       </div>
 
       {bootErr && (
-        <p className="mt-5 rounded-2xl border border-line bg-panel px-4 py-3 text-[13px] text-mute">⚠️ {bootErr}</p>
+        <p className="mt-5 rounded-2xl border border-line bg-panel px-4 py-3 text-[13px] text-mute"><Warning size={15} aria-hidden className="ph" /> {bootErr}</p>
       )}
 
       {/* تجمیع اعضا */}

@@ -1,5 +1,7 @@
 "use client";
 
+import { ChatCircleText, DiceFive, FilmSlate, FilmStrip, LinkSimple, Plus, Popcorn, User, Users } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import AddDialog, { type FormResult } from "@/components/AddDialog";
 import DetailDialog from "@/components/DetailDialog";
@@ -434,10 +436,10 @@ export default function Watchlist({
                 )}
               </h1>
               <div className="mt-2 flex flex-wrap gap-1.5 text-[12px]">
-                <span className="rounded-full bg-card px-3 py-1 text-mute">👥 {faNum(followersOf(user.id).length)} فالوکننده</span>
-                <span className="rounded-full bg-card px-3 py-1 text-mute">👤 {faNum(followingOf(user.id).length)} فالو‌شده</span>
-                <span className="rounded-full bg-card px-3 py-1 text-mute">🎞 {faNum(items.length)} عنوان</span>
-                <span className="rounded-full bg-card px-3 py-1 text-mute">💬 {faNum(notedCount)} نظر</span>
+                <span className="rounded-full bg-card px-3 py-1 text-mute"><Users size={15} aria-hidden className="ph" /> {faNum(followersOf(user.id).length)} فالوکننده</span>
+                <span className="rounded-full bg-card px-3 py-1 text-mute"><User size={15} aria-hidden className="ph" /> {faNum(followingOf(user.id).length)} فالو‌شده</span>
+                <span className="rounded-full bg-card px-3 py-1 text-mute"><FilmStrip size={15} aria-hidden className="ph" /> {faNum(items.length)} عنوان</span>
+                <span className="rounded-full bg-card px-3 py-1 text-mute"><ChatCircleText size={15} aria-hidden className="ph" /> {faNum(notedCount)} نظر</span>
               </div>
             </div>
             {/* فالو/آنفالو برای بینندهٔ لاگین‌شده */}
@@ -623,16 +625,16 @@ export default function Watchlist({
             </SelectContent>
           </Select>
         </div>
-        <Button variant="outline" onClick={dice}>🎲 شانسی</Button>
-        <Button variant="outline" onClick={share}>🔗 اشتراک‌گذاری</Button>
-        {isOwn && <Button onClick={openNew}>＋ افزودن</Button>}
+        <Button variant="outline" onClick={dice}><DiceFive size={15} aria-hidden className="ph" /> شانسی</Button>
+        <Button variant="outline" onClick={share}><LinkSimple size={15} aria-hidden className="ph" /> اشتراک‌گذاری</Button>
+        {isOwn && <Button onClick={openNew}><Plus size={15} aria-hidden className="ph" /> افزودن</Button>}
       </div>
 
       {/* تیتر بخش لیست — دستهٔ فعال را بزرگ نشان می‌دهد */}
       <div ref={gridTop} className="mt-6">
         <h2 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[clamp(1.25rem,4.5vw,1.65rem)] font-extrabold leading-relaxed">
           {filter.origin === "all" ? (
-            <span className="text-[1.1em] leading-none">🎬</span>
+            <span className="text-[1.1em] leading-none"><FilmSlate size={17} aria-hidden className="ph" /></span>
           ) : ORIGIN_FLAGS[filter.origin] ? (
             <img
               src={`https://flagcdn.com/w40/${ORIGIN_FLAGS[filter.origin]}.png`}
@@ -708,7 +710,7 @@ export default function Watchlist({
         {!items.length ? (
           /* لیست خالی است (نه نتیجهٔ فیلتر) — حالت ویژهٔ کاربر تازه‌وارد یا پروفایل خالی */
           <div className="rounded-3xl border border-dashed border-line px-5 py-14 text-center">
-            <div className="text-5xl">🎬</div>
+            <div className="text-5xl"><FilmSlate size={48} aria-hidden className="ph" /></div>
             {isOwn ? (
               <>
                 <h3 className="mt-3 text-[clamp(1.15rem,4vw,1.5rem)] font-extrabold text-ink">
@@ -722,7 +724,7 @@ export default function Watchlist({
                   onClick={openNew}
                   className="mt-5 rounded-xl bg-accent px-5 py-3 text-[13.5px] font-bold text-accent-ink transition hover:brightness-110"
                 >
-                  ＋ افزودن اولین عنوان
+                  <Plus size={15} aria-hidden className="ph" /> افزودن اولین عنوان
                 </button>
               </>
             ) : (
@@ -739,7 +741,7 @@ export default function Watchlist({
           </div>
         ) : !visible.length ? (
           <div className="rounded-2xl border border-dashed border-line px-4 py-14 text-center text-mute">
-            <div className="mb-2 text-3xl">🍿</div>
+            <div className="mb-2 text-3xl"><Popcorn size={17} aria-hidden className="ph" /></div>
             چیزی پیدا نشد؛ فیلتر یا عبارت جستجو را عوض کن.
           </div>
         ) : null}
@@ -856,7 +858,7 @@ export default function Watchlist({
               ))}
             </div>
             <div className="relative">
-              <div className="text-4xl">🎲</div>
+              <div className="text-4xl"><DiceFive size={40} aria-hidden className="ph" /></div>
               <div className="mt-1 text-[13px] text-mute">از فهرست فعلی، این یکی را ببین:</div>
               <div className="mx-auto mt-3.5 w-32 min-[480px]:w-36">
                 <Poster src={pick.poster} title={pick.t} origin={pick.origin} />
@@ -901,7 +903,7 @@ export default function Watchlist({
                   }}
                   className="rounded-xl border border-line px-4 py-2.5 text-[13px] hover:border-accent"
                 >
-                  🎲 یکی دیگر
+                  <DiceFive size={15} aria-hidden className="ph" /> یکی دیگر
                 </button>
                 <button onClick={() => setPick(null)} className="rounded-xl bg-accent px-5 py-2.5 text-[13px] font-bold text-accent-ink">
                   باشه

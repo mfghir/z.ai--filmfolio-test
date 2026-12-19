@@ -1,5 +1,7 @@
 "use client";
 
+import { ImageSquare, MagnifyingGlass, Microphone, NotePencil, Plus, Trash, X } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useEffect, useRef, useState } from "react";
 import VoicePlayer from "./VoicePlayer";
 import { Dialog, DialogCloseX, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -8,6 +10,7 @@ import { Input, Textarea } from "@/components/ui/form";
 import { Select, SelectAdd, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Item, Label, Store, StateKey } from "@/lib/types";
 import { allGenres, allOrigins, allStates, allTypes } from "@/lib/storage";
+import { uploadPosterFile } from "@/lib/db";
 
 export type FormResult = Omit<Item, "id">;
 
@@ -678,8 +681,8 @@ export default function AddDialog({
     reader.onload = () => {
       const img = document.createElement("img");
       img.onload = () => {
-        // کوچک‌سازی تا مرز ۴۸۰px تا localStorage را پر نکند
-        const MAX = 480;
+        // کوچک‌سازی تا مرز ۶۴۰px — فایل واقعی در Storage می‌رود، دیگر نگران حجم دادهٔ محلی نیستیم
+        const MAX = 640;
         const scale = Math.min(
           1,
           MAX / Math.max(img.naturalWidth, img.naturalHeight)
@@ -695,12 +698,34 @@ export default function AddDialog({
           return;
         }
         ctx.drawImage(img, 0, 0, w, h);
-        setPoster(cv.toDataURL("image/jpeg", 0.85));
-        setUploadNote(
-          viaPaste ? "تصویر از کلیپ‌بورد پیست شد ✔" : "تصویر آپلود شد ✔"
-        );
-        setSearchMsg("idle");
-        setErr("");
+        /* v6.14 — فایل واقعی در Supabase Storage ذخیره و فقط URL عمومی‌اش در دادهٔ
+           کاربر می‌ماند (دیگر data URL سنگین داخل user_data ذخیره نمی‌شود).
+           مهمانِ لاگین‌نشده یا آپلودِ ناموفق → همان data URL محلی قبلی (fallback). */
+        cv.toBlob(async (blob) => {
+          if (blob) {
+            setUploadNote("در حال ذخیرهٔ آنلاین تصویر…");
+            const url = await uploadPosterFile(blob, "jpg");
+            if (url) {
+              setPoster(url);
+              setUploadNote(
+                viaPaste
+                  ? "تصویر پیست و آنلاین ذخیره شد ✔"
+                  : "تصویر آپلود و آنلاین ذخیره شد ✔"
+              );
+              setSearchMsg("idle");
+              setErr("");
+              return;
+            }
+          }
+          setPoster(cv.toDataURL("image/jpeg", 0.85));
+          setUploadNote(
+            viaPaste
+              ? "تصویر پیست شد ✔ (ذخیرهٔ آنلاین ممکن نشد — محلی)"
+              : "تصویر آپلود شد ✔ (ذخیرهٔ آنلاین ممکن نشد — محلی)"
+          );
+          setSearchMsg("idle");
+          setErr("");
+        }, "image/jpeg", 0.85);
       };
       img.onerror = () => setErr("این فایل به‌عنوان تصویر باز نشد");
       img.src = String(reader.result);
@@ -943,9 +968,9 @@ export default function AddDialog({
           />
         </label>
 
-        {/* گزینه‌های فیلترها: افزودن سریع از داخل هر منو با «＋» */}
+        {/* گزینه‌های فیلترها: افزودن سریع از داخل هر منو با «<Plus size={15} aria-hidden className="ph" />» */}
         <p className="mt-2.5 text-[12px] leading-6 text-faint">
-          🏷️ گزینهٔ تازه را از داخل خود منو با «＋» بساز — بلافاصله ساخته و انتخاب می‌شود.
+          🏷️ گزینهٔ تازه را از داخل خود منو با «<Plus size={15} aria-hidden className="ph" />» بساز — بلافاصله ساخته و انتخاب می‌شود.
         </p>
 
         {/* ---------- نظر صوتی یا متنی ---------- */}
@@ -956,7 +981,7 @@ export default function AddDialog({
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             {!recording && !choiceOpen && (
               <Button type="button" variant="secondary" onClick={startRec}>
-                🎙 ضبط نظر
+                <Microphone size={15} aria-hidden className="ph" /> ضبط نظر
               </Button>
             )}
             {recording && (
@@ -992,7 +1017,7 @@ export default function AddDialog({
                   onClick={chooseVoice}
                   className="rounded-xl bg-accent px-3.5 py-2.5 text-[13px] font-bold text-accent-ink"
                 >
-                  🎙 به‌صورت ویس ثبت بشه
+                  <Microphone size={15} aria-hidden className="ph" /> به‌صورت ویس ثبت بشه
                 </button>
                 <button
                   type="button"
@@ -1005,7 +1030,7 @@ export default function AddDialog({
                   }
                   className="rounded-xl border border-line bg-card px-3.5 py-2.5 text-[13px] hover:border-accent disabled:opacity-50"
                 >
-                  📝 تبدیل به متن و ثبت
+                  <NotePencil size={15} aria-hidden className="ph" /> تبدیل به متن و ثبت
                 </button>
               </div>
               {transcript.trim() && (
@@ -1022,7 +1047,7 @@ export default function AddDialog({
                   onClick={discardRec}
                   className="text-[12px] text-faint hover:text-danger"
                 >
-                  🗑 حذف ضبط
+                  <Trash size={15} aria-hidden className="ph" /> حذف ضبط
                 </button>
                 {!transcript.trim() && (
                   <span className="text-[11.5px] leading-5 text-warn">
@@ -1038,7 +1063,7 @@ export default function AddDialog({
             <div className="mt-2.5">
               {!recording && !choiceOpen && (
                 <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <span className="text-[12px] text-faint">🎙 نظر صوتی ثبت‌شده</span>
+                  <span className="text-[12px] text-faint"><Microphone size={15} aria-hidden className="ph" /> نظر صوتی ثبت‌شده</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -1049,7 +1074,7 @@ export default function AddDialog({
                     title="حذف نظر صوتی از این عنوان"
                     className="rounded-lg border border-danger/33 bg-danger/8 px-3 py-1.5 text-[12px] text-danger-soft transition hover:bg-danger/15"
                   >
-                    🗑 حذف ویس
+                    <Trash size={15} aria-hidden className="ph" /> حذف ویس
                   </button>
                 </div>
               )}
@@ -1101,7 +1126,7 @@ export default function AddDialog({
                     aria-label="حذف پوستر"
                     className="absolute -top-2 -left-2 grid size-6 place-items-center rounded-full border border-line bg-panel text-[11px] leading-none hover:text-danger"
                   >
-                    ✕
+                    <X size={17} aria-hidden className="ph" />
                   </button>
                 </>
               ) : (
@@ -1113,7 +1138,7 @@ export default function AddDialog({
                   title="آپلود تصویر"
                   className="grid aspect-2/3 w-full cursor-pointer place-items-center rounded-xl border border-dashed border-line text-faint hover:border-accent hover:text-mute"
                 >
-                  <span className="text-xl">🖼️</span>
+                  <span className="text-xl"><ImageSquare size={17} aria-hidden className="ph" /></span>
                 </div>
               )}
             </div>
@@ -1125,7 +1150,7 @@ export default function AddDialog({
                   disabled={searching}
                   className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent disabled:opacity-50"
                 >
-                  {searching ? "در حال جستجو…" : "🔍 جستجوی پوستر"}
+                  {searching ? "در حال جستجو…" : <><MagnifyingGlass size={14} aria-hidden className="ph" /> جستجوی پوستر</>}
                 </button>
                 <button
                   type="button"

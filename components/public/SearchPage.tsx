@@ -1,5 +1,7 @@
 "use client";
 
+import { Cards, FilmSlate, MagnifyingGlass, User, Users } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Avatar from "@/components/Avatar";
 import Poster from "@/components/Poster";
@@ -116,7 +118,7 @@ export default function SearchPage() {
           className="max-w-md flex-1"
           aria-label="جست‌وجوی سراسری"
         />
-        <Button type="submit">🔎 جست‌وجو</Button>
+        <Button type="submit"><MagnifyingGlass size={15} aria-hidden className="ph" /> جست‌وجو</Button>
       </form>
 
       {/* پیشنهادها */}
@@ -144,7 +146,7 @@ export default function SearchPage() {
       {/* عنوان‌های کاتالوگ */}
       {movies.length > 0 && (
         <section className="mt-6">
-          <h2 className="text-[15px] font-extrabold">🎬 عنوان‌ها</h2>
+          <h2 className="text-[15px] font-extrabold"><FilmSlate size={15} aria-hidden className="ph" /> عنوان‌ها</h2>
           <div className="anim-grid mt-3 grid grid-cols-2 gap-3 min-[560px]:grid-cols-3 min-[860px]:grid-cols-4 min-[1080px]:grid-cols-6">
             {movies.map((it) => (
               <a
@@ -156,7 +158,7 @@ export default function SearchPage() {
                   <Poster src={it.poster} title={it.t} origin={it.origin} />
                   {(counts[it.id] ?? 0) > 0 && (
                     <span className="absolute bottom-2 left-2 rounded-full bg-[#0d1220d9] px-2 py-0.5 text-[10.5px] font-bold text-warn backdrop-blur-sm">
-                      👥 {faNum(counts[it.id])}
+                      <Users size={15} aria-hidden className="ph" /> {faNum(counts[it.id])}
                     </span>
                   )}
                 </div>
@@ -175,7 +177,7 @@ export default function SearchPage() {
       {/* اعضا */}
       {members.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-[15px] font-extrabold">🧑 اعضا</h2>
+          <h2 className="text-[15px] font-extrabold"><User size={15} aria-hidden className="ph" /> اعضا</h2>
           <div className="anim-grid mt-3 grid grid-cols-1 gap-2 min-[560px]:grid-cols-2 min-[860px]:grid-cols-3">
             {members.map((u) => (
               <a
@@ -198,7 +200,7 @@ export default function SearchPage() {
       {/* لیست‌های عمومی */}
       {foundLists.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-[15px] font-extrabold">🗂 لیست‌های عمومی</h2>
+          <h2 className="text-[15px] font-extrabold"><Cards size={15} aria-hidden className="ph" /> لیست‌های عمومی</h2>
           <div className="anim-grid mt-3 grid grid-cols-1 gap-2 min-[560px]:grid-cols-2 min-[860px]:grid-cols-3">
             {foundLists.map((l) => (
               <a
@@ -220,7 +222,7 @@ export default function SearchPage() {
       {/* حالت خالی */}
       {empty && booted && (
         <div className="mt-8 rounded-2xl border border-dashed border-line px-5 py-14 text-center">
-          <div className="text-4xl">🔍</div>
+          <div className="text-4xl"><MagnifyingGlass size={17} aria-hidden className="ph" /></div>
           <h3 className="mt-3 font-extrabold">چیزی پیدا نشد</h3>
           <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">
             املای دیگری را امتحان کن یا فقط بخشی از نام را بنویس — مثلاً «alien» به‌جای نام کامل.

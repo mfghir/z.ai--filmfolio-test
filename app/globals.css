@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* v6.14 — آیکون‌های فسفر: هم‌ترازی با خط پایهٔ متن فارسی + نکشیدن در فلکس‌ها */
+svg.ph {
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+}
+
 /* رنگ‌ها به‌صورت متغیر CSS — با تغییر data-theme روی html کل سایت عوض می‌شود */
 @theme inline {
   --color-bg: var(--bg);

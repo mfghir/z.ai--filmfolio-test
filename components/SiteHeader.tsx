@@ -1,5 +1,7 @@
 "use client";
 
+import { Eye, Gear, House, LockSimple, MagnifyingGlass, Moon, SignOut, Sun } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
 import Logo from "@/components/Logo";
@@ -104,7 +106,7 @@ export default function SiteHeader({
               title="جست‌وجو"
               className="absolute left-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg bg-accent/15 text-[12px] text-accent transition hover:bg-accent/30"
             >
-              <span aria-hidden>🔎</span>
+              <span aria-hidden><MagnifyingGlass size={17} aria-hidden className="ph" /></span>
             </button>
           </div>
         </form>
@@ -118,7 +120,7 @@ export default function SiteHeader({
             aria-label="جست‌وجوی سراسری"
             title="جست‌وجو 🔎"
           >
-            <span aria-hidden>🔎</span>
+            <span aria-hidden><MagnifyingGlass size={17} aria-hidden className="ph" /></span>
           </a>
           <button
             onClick={toggleTheme}
@@ -126,7 +128,7 @@ export default function SiteHeader({
             aria-label={theme === "dark" ? "تغییر به تم لایت" : "تغییر به تم دارک"}
             title={theme === "dark" ? "تم لایت ☀️" : "تم دارک 🌙"}
           >
-            <span aria-hidden>{theme === "dark" ? "☀️" : "🌙"}</span>
+            <span aria-hidden>{theme === "dark" ? <Sun size={15} className="ph" /> : <Moon size={15} className="ph" />}</span>
           </button>
           {me ? (
             <DropdownMenu>
@@ -141,22 +143,22 @@ export default function SiteHeader({
               </DropdownMenuTrigger>
               <DropdownMenuContent>
                 <DropdownMenuItem onSelect={() => onDash()}>
-                  <span aria-hidden>🏠</span> داشبورد
+                  <span aria-hidden><House size={17} aria-hidden className="ph" /></span> داشبورد
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => onSite(`#/u/${encodeURIComponent(me.id)}`)}>
-                  <span aria-hidden>👁</span> مشاهده پروفایل من
+                  <span aria-hidden><Eye size={17} aria-hidden className="ph" /></span> مشاهده پروفایل من
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => onSite("#/settings")}>
-                  <span aria-hidden>⚙️</span> تنظیمات
+                  <span aria-hidden><Gear size={17} aria-hidden className="ph" /></span> تنظیمات
                 </DropdownMenuItem>
                 {me.role === "admin" && (
                   <DropdownMenuItem onSelect={() => onSite("#/site")}>
-                    <span aria-hidden>🔒</span> پنل مدیریت
+                    <span aria-hidden><LockSimple size={17} aria-hidden className="ph" /></span> پنل مدیریت
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="danger" onSelect={() => onLogout()}>
-                  <span aria-hidden>🚪</span> خروج از حساب
+                  <span aria-hidden><SignOut size={17} aria-hidden className="ph" /></span> خروج از حساب
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

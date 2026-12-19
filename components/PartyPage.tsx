@@ -1,5 +1,7 @@
 "use client";
 
+import { Cards, ChatCircleText, ClipboardText, Couch, FilmSlate, Gear, HandWaving, LockSimple, Play, Plus, Popcorn, UsersThree, Ticket, X } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import Avatar from "./Avatar";
 import ConfirmModal from "./ConfirmModal";
@@ -404,7 +406,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
   if (!room || room === "notfound") {
     return (
       <div className="mx-auto max-w-3xl">
-        <h1 className="text-[clamp(1.25rem,4.5vw,1.7rem)] font-extrabold leading-relaxed">🎭 تماشای گروهی</h1>
+        <h1 className="text-[clamp(1.25rem,4.5vw,1.7rem)] font-extrabold leading-relaxed"><UsersThree size={15} aria-hidden className="ph" /> تماشای گروهی</h1>
         <p className="mt-1.5 max-w-[64ch] text-[13.5px] leading-7 text-mute">
           اتاق بساز، کد ۶ حرفی‌اش را برای دوستانت بفرست، هم‌زمان یک فیلم انتخاب کن و با هم درباره‌اش حرف بزنید —
           چت اتاق و فیلم جاری برای همه لحظه‌ای همگام می‌شود.
@@ -419,7 +421,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
         {/* v6.8 — پنل راه‌اندازی: جدول‌های اتاق در Supabase نیست */}
         {setupHint && (
           <div className="mt-4 rounded-2xl border border-warn/25 bg-warn/5 p-4">
-            <b className="text-[13.5px]">⚙️ یک‌بار راه‌اندازی لازم است</b>
+            <b className="text-[13.5px]"><Gear size={15} aria-hidden className="ph" /> یک‌بار راه‌اندازی لازم است</b>
             <p className="mt-1.5 text-[12.5px] leading-6 text-mute">{setupHint}</p>
             <p className="mt-1.5 text-[11.5px] leading-6 text-faint">
               مسیر: پنل Supabase → SQL Editor → New query → محتوای فایل{" "}
@@ -431,19 +433,19 @@ export default function PartyPage({ me }: { me: AppUser }) {
         <div className="mt-5 grid grid-cols-1 gap-3 min-[620px]:grid-cols-2">
           {/* ساخت اتاق */}
           <div className="rounded-2xl border border-line bg-panel p-5">
-            <h2 className="text-[14.5px] font-extrabold">🛋 میزبان می‌شوم</h2>
+            <h2 className="text-[14.5px] font-extrabold"><Couch size={15} aria-hidden className="ph" /> میزبان می‌شوم</h2>
             <p className="mt-1.5 text-[12.5px] leading-6 text-mute">
               یک عنوان از کاتالوگ انتخاب کن؛ اتاق ساخته می‌شود و کد دعوت می‌گیری.
               فقط تو می‌توانی فیلم جاری را عوض کنی و اتاق را ببندی.
             </p>
             <Button className="mt-3 w-full" onClick={() => { setPickQ(""); setPickOpen(true); }} disabled={busy}>
-              ＋ ساخت اتاق با یک فیلم
+              <Plus size={15} aria-hidden className="ph" /> ساخت اتاق با یک فیلم
             </Button>
           </div>
 
           {/* پیوستن */}
           <div className="rounded-2xl border border-line bg-panel p-5">
-            <h2 className="text-[14.5px] font-extrabold">🎟 با کد می‌پیوندم</h2>
+            <h2 className="text-[14.5px] font-extrabold"><Ticket size={15} aria-hidden className="ph" /> با کد می‌پیوندم</h2>
             <p className="mt-1.5 text-[12.5px] leading-6 text-mute">
               کد ۶ حرفی که میزبان فرستاده را بنویس — مثلاً <b dir="ltr">K7M2XP</b>.
             </p>
@@ -471,7 +473,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
         {myRooms.length > 0 && (
           <div className="mt-4 rounded-2xl border border-line bg-panel p-4">
             <div className="flex items-center justify-between gap-2">
-              <b className="text-[13px]">🗂 اتاق‌های قبلی من</b>
+              <b className="text-[13px]"><Cards size={15} aria-hidden className="ph" /> اتاق‌های قبلی من</b>
               <span className="text-[11px] text-faint">{faNum(myRooms.length)} اتاق اخیر</span>
             </div>
             <div className="mt-2 flex flex-col gap-1.5">
@@ -523,7 +525,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
                     {it.poster ? (
                       <img src={it.poster} alt="" referrerPolicy="no-referrer" loading="lazy" className="h-[52px] w-[35px] shrink-0 rounded-md object-cover" />
                     ) : (
-                      <div className="grid h-[52px] w-[35px] shrink-0 place-items-center rounded-md border border-line bg-panel">🎬</div>
+                      <div className="grid h-[52px] w-[35px] shrink-0 place-items-center rounded-md border border-line bg-panel"><FilmSlate size={17} aria-hidden className="ph" /></div>
                     )}
                     <span className="min-w-0 flex-1">
                       <b className="block truncate text-[12px]" dir="auto">{it.t}</b>
@@ -553,7 +555,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
       <div className="rounded-2xl border border-line bg-panel p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-[clamp(1.15rem,4vw,1.5rem)] font-extrabold leading-relaxed">
-            🎭 اتاق تماشا
+            <UsersThree size={15} aria-hidden className="ph" /> اتاق تماشا
             {!room.open && (
               <span className="ms-2.5 rounded-full bg-warn/12 px-2.5 py-1 align-middle text-[11.5px] font-bold text-warn">
                 بسته شده
@@ -566,14 +568,14 @@ export default function PartyPage({ me }: { me: AppUser }) {
               className="rounded-xl border border-line bg-card px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent hover:text-ink"
               title="دعوت فالوها با اعلان"
             >
-              🎟 دعوت فالوها
+              <Ticket size={15} aria-hidden className="ph" /> دعوت فالوها
             </button>
             <button
               onClick={() => void copyInvite()}
               className="rounded-xl border border-line bg-card px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent hover:text-ink"
               title="کپی لینک دعوت"
             >
-              <b dir="ltr">{room.code}</b> · 📋 {copied ? "کپی شد ✔" : "کپی لینک دعوت"}
+              <b dir="ltr">{room.code}</b> · <ClipboardText size={15} aria-hidden className="ph" /> {copied ? "کپی شد ✔" : "کپی لینک دعوت"}
             </button>
           </div>
         </div>
@@ -592,7 +594,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
               className="aspect-2/3 h-[110px] w-[74px] shrink-0 rounded-xl border border-line object-cover"
             />
           ) : (
-            <div className="grid aspect-2/3 h-[110px] w-[74px] shrink-0 place-items-center rounded-xl border border-line bg-panel text-2xl">🎬</div>
+            <div className="grid aspect-2/3 h-[110px] w-[74px] shrink-0 place-items-center rounded-xl border border-line bg-panel text-2xl"><FilmSlate size={17} aria-hidden className="ph" /></div>
           )}
           <div className="min-w-0 flex-1">
             <div className="text-[11px] font-bold text-faint">در حال تماشای</div>
@@ -606,7 +608,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
               )}
               {isHost && room.open && (
                 <Button variant="outline" onClick={() => setConfirmClose(true)} disabled={busy}>
-                  🔒 بستن اتاق
+                  <LockSimple size={15} aria-hidden className="ph" /> بستن اتاق
                 </Button>
               )}
             </div>
@@ -657,12 +659,12 @@ export default function PartyPage({ me }: { me: AppUser }) {
                 ) : room.watchState === "scheduled" ? (
                   <>
                     <Button onClick={() => void watchCtrl("start")} disabled={busy}>⚡ شروع فوری</Button>
-                    <Button variant="outline" onClick={() => void watchCtrl("stop")} disabled={busy}>✕ لغو زمان‌بندی</Button>
+                    <Button variant="outline" onClick={() => void watchCtrl("stop")} disabled={busy}><X size={15} aria-hidden className="ph" /> لغو زمان‌بندی</Button>
                   </>
                 ) : (
                   <>
                     <Button onClick={() => void watchCtrl(room.watchState === "paused" ? "resume" : "start")} disabled={busy}>
-                      {room.watchState === "paused" ? "▶ ادامه" : "▶ شروع (۳-۲-۱)"}
+                      {room.watchState === "paused" ? <><Play size={14} aria-hidden className="ph" /> ادامه</> : <><Play size={14} aria-hidden className="ph" /> شروع (۳-۲-۱)</>}
                     </Button>
                     {room.watchState !== "paused" && (
                       <Button variant="secondary" onClick={() => { setSchedTime(""); setSchedOpen(true); }} disabled={busy}>
@@ -681,11 +683,11 @@ export default function PartyPage({ me }: { me: AppUser }) {
           )}
           {!isHost && room.watchState === "scheduled" && untilStart > 0 && (
             <p className="mt-1.5 text-[11.5px] text-faint">
-              شروع رأس ساعت {faTime(room.watchStartedAt ?? "")} — سرِ ساعت برگرد 🍿
+              شروع رأس ساعت {faTime(room.watchStartedAt ?? "")} — سرِ ساعت برگرد <Popcorn size={15} aria-hidden className="ph" />
             </p>
           )}
           {!isHost && room.watchState === "running" && !countdown && (
-            <p className="mt-1.5 text-[11.5px] text-faint">همه با هم می‌بینند — پخش را با میزبان هماهنگ کن 🍿</p>
+            <p className="mt-1.5 text-[11.5px] text-faint">همه با هم می‌بینند — پخش را با میزبان هماهنگ کن <Popcorn size={15} aria-hidden className="ph" /></p>
           )}
         </div>
 
@@ -707,13 +709,13 @@ export default function PartyPage({ me }: { me: AppUser }) {
       {/* چت اتاق */}
       <div className="mt-4 rounded-2xl border border-line bg-panel">
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <b className="text-[13.5px]">💬 چت اتاق</b>
+          <b className="text-[13.5px]"><ChatCircleText size={15} aria-hidden className="ph" /> چت اتاق</b>
           <span className="text-[11px] text-faint">{room.open ? "پیام‌ها زنده ارسال می‌شوند" : "اتاق بسته است — فقط تاریخچه"}</span>
         </div>
         <div ref={chatRef} className="thin-scroll flex max-h-[46vh] min-h-[180px] flex-col gap-2 overflow-y-auto px-4 py-3">
           {msgs.length === 0 ? (
             <p className="my-auto text-center text-[12.5px] leading-6 text-mute">
-              هنوز پیامی نیست — سلام کن! 👋
+              هنوز پیامی نیست — سلام کن! <HandWaving size={15} aria-hidden className="ph" />
             </p>
           ) : (
             msgs.map((m) => (
@@ -809,7 +811,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
                   {it.poster ? (
                     <img src={it.poster} alt="" referrerPolicy="no-referrer" loading="lazy" className="h-[52px] w-[35px] shrink-0 rounded-md object-cover" />
                   ) : (
-                    <div className="grid h-[52px] w-[35px] shrink-0 place-items-center rounded-md border border-line bg-panel">🎬</div>
+                    <div className="grid h-[52px] w-[35px] shrink-0 place-items-center rounded-md border border-line bg-panel"><FilmSlate size={17} aria-hidden className="ph" /></div>
                   )}
                   <span className="min-w-0 flex-1">
                     <b className="block truncate text-[12px]" dir="auto">{it.t}</b>
@@ -874,7 +876,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
                   onClick={() => { setSchedOpen(false); void scheduleStart(new Date(Date.now() + m * 60000)); }}
                   className="rounded-xl border border-line bg-card px-3.5 py-2 text-[12.5px] font-bold text-mute transition hover:border-accent hover:text-ink"
                 >
-                  ＋{faNum(m)} دقیقه
+                  <Plus size={15} aria-hidden className="ph" />{faNum(m)} دقیقه
                 </button>
               ))}
             </div>

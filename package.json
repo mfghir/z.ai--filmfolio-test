@@ -1,6 +1,6 @@
 {
   "name": "tamashakhaneh",
-  "version": "6.13.0-alpha",
+  "version": "6.14.0-alpha",
   "private": true,
   "description": "تماشاخانهٔ من — فهرست شخصی فیلم‌ها و سریال‌ها با نظر",
   "scripts": {
@@ -10,6 +10,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "@radix-ui/react-dialog": "^1.3.4",
     "@radix-ui/react-dropdown-menu": "^2.2.4",
     "@radix-ui/react-label": "^2.1.20",

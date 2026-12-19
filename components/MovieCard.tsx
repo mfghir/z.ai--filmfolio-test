@@ -1,5 +1,7 @@
 "use client";
 
+import { ChatCircleText, Microphone, ThumbsDown, ThumbsUp } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import type { CSSProperties } from "react";
 import Poster from "./Poster";
 import type { Item, Label } from "@/lib/types";
@@ -74,7 +76,7 @@ export default function MovieCard({
             className="absolute top-2 left-2 rounded-full border border-accent/60 bg-panel/80 px-2 py-0.5 text-[11px] font-medium text-accent backdrop-blur-sm"
             title={item.voice ? "نظر صوتی" : "متن نظر"}
           >
-            {item.voice ? "🎙" : "💬"}
+            {item.voice ? <Microphone size={13} aria-hidden className="ph" /> : <ChatCircleText size={13} aria-hidden className="ph" />}
           </span>
         )}
         {item.imdb != null && (
@@ -157,7 +159,7 @@ export default function MovieCard({
                 : "border-line text-mute hover:border-success"
             }`}
           >
-            👍 {faNum(stats.likes)}
+            <ThumbsUp size={15} aria-hidden className="ph" /> {faNum(stats.likes)}
           </button>
           <button
             onClick={(e) => {
@@ -171,11 +173,11 @@ export default function MovieCard({
                 : "border-line text-mute hover:border-danger"
             }`}
           >
-            👎 {faNum(stats.dislikes)}
+            <ThumbsDown size={15} aria-hidden className="ph" /> {faNum(stats.dislikes)}
           </button>
           {stats.comments > 0 && (
             <span className="rounded-full bg-panel px-2 py-1 text-faint" title="تعداد کامنت‌ها">
-              💬 {faNum(stats.comments)}
+              <ChatCircleText size={15} aria-hidden className="ph" /> {faNum(stats.comments)}
             </span>
           )}
         </div>

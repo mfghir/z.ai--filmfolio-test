@@ -1,5 +1,7 @@
 "use client";
 
+import { Eye, FilmStrip, HandWaving, Plus, Users } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useMemo } from "react";
 import { faNum } from "@/lib/constants";
 import {
@@ -55,7 +57,7 @@ export default function UserDash({
   return (
     <div>
       <h1 className="text-[clamp(1.35rem,4.5vw,1.9rem)] font-extrabold leading-relaxed">
-        سلام <span className="text-accent" dir="auto">{me.name}</span> 👋
+        سلام <span className="text-accent" dir="auto">{me.name}</span> <HandWaving size={17} aria-hidden className="ph" />
       </h1>
       <p className="mt-1 text-[13px] text-mute">
         خلاصهٔ فعالیت‌هایت در FilmFolio — برای دیدن جزئیات از منوی کنار استفاده کن.
@@ -72,7 +74,7 @@ export default function UserDash({
             onClick={() => onNav("#/my-list")}
             className="rounded-xl bg-accent px-4 py-2.5 text-[13px] font-bold text-accent-ink transition hover:brightness-110"
           >
-            ＋ شروع لیست من
+            <Plus size={15} aria-hidden className="ph" /> شروع لیست من
           </button>
         </div>
       )}
@@ -140,13 +142,13 @@ export default function UserDash({
       {/* لینک‌های سریع */}
       <div className="mt-6 flex flex-wrap gap-2.5 text-[13px]">
         <button onClick={() => onNav("#/my-list")} className="rounded-xl bg-accent px-4 py-2.5 font-bold text-accent-ink">
-          🎞 لیست من
+          <FilmStrip size={15} aria-hidden className="ph" /> لیست من
         </button>
         <button onClick={() => onNav("#/follows")} className="rounded-xl border border-line bg-panel px-4 py-2.5 text-mute hover:border-accent/60 hover:text-ink">
-          👥 فالوها
+          <Users size={15} aria-hidden className="ph" /> فالوها
         </button>
         <button onClick={() => onOpenProfile(me.id)} className="rounded-xl border border-line bg-panel px-4 py-2.5 text-mute hover:border-accent/60 hover:text-ink">
-          👁 پروفایل عمومی من
+          <Eye size={15} aria-hidden className="ph" /> پروفایل عمومی من
         </button>
       </div>
     </div>

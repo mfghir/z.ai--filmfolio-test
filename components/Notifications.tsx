@@ -1,5 +1,7 @@
 "use client";
 
+import { Bell, Cards, ChatCircleText, ClipboardText, MegaphoneSimple, ThumbsDown, ThumbsUp, Ticket } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useEffect, useMemo, useState } from "react";
 import Avatar from "./Avatar";
 import { faNum } from "@/lib/constants";
@@ -11,11 +13,11 @@ import type { Item } from "@/lib/types";
 /* دسته‌های اعلان — فیلتر بر اساس نوع رخداد */
 type Cat = "all" | "like" | "dislike" | "comment";
 
-const CATS: { key: Cat; label: string; icon: string }[] = [
-  { key: "all", label: "همه", icon: "📋" },
-  { key: "like", label: "لایک", icon: "👍" },
-  { key: "dislike", label: "دیس‌لایک", icon: "👎" },
-  { key: "comment", label: "کامنت", icon: "💬" },
+const CATS: { key: Cat; label: string; icon: React.ReactNode }[] = [
+  { key: "all", label: "همه", icon: <ClipboardText size={14} aria-hidden className="ph" /> },
+  { key: "like", label: "لایک", icon: <ThumbsUp size={14} aria-hidden className="ph" /> },
+  { key: "dislike", label: "دیس‌لایک", icon: <ThumbsDown size={14} aria-hidden className="ph" /> },
+  { key: "comment", label: "کامنت", icon: <ChatCircleText size={14} aria-hidden className="ph" /> },
 ];
 
 /* صندوق اعلان‌ها — فقط اعلام رخدادها: هر لایک/دیس‌لایک/کامنتی که روی فیلم‌های تو ثبت شده.
@@ -113,7 +115,7 @@ export default function Notifications({ me }: { me: AppUser }) {
         <div className="mt-4 rounded-2xl border border-line bg-panel p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <b className="text-[13px]">
-              🔔 اعلان‌های سامانه
+              <Bell size={15} aria-hidden className="ph" /> اعلان‌های سامانه
               {unreadDb > 0 && (
                 <span className="ms-2 rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-accent-ink">
                   {faNum(unreadDb)} جدید
@@ -140,7 +142,7 @@ export default function Notifications({ me }: { me: AppUser }) {
               const body =
                 r.type === "mention" ? (
                   <>
-                    <b dir="auto">{p.by_name ?? "یک عضو"}</b> در کامنتش تو را منشن کرد 📣
+                    <b dir="auto">{p.by_name ?? "یک عضو"}</b> در کامنتش تو را منشن کرد <MegaphoneSimple size={15} aria-hidden className="ph" />
                     {p.text && (
                       <span className="block text-faint" dir="auto">
                         «{renderWithMentions(p.text, memberNames)}»
@@ -149,7 +151,7 @@ export default function Notifications({ me }: { me: AppUser }) {
                   </>
                 ) : r.type === "party-invite" ? (
                   <>
-                    <b dir="auto">{p.by_name ?? "یک عضو"}</b> تو را به تماشای «<b>{p.movie_title ?? "یک فیلم"}</b>» دعوت کرد 🎟
+                    <b dir="auto">{p.by_name ?? "یک عضو"}</b> تو را به تماشای «<b>{p.movie_title ?? "یک فیلم"}</b>» دعوت کرد <Ticket size={15} aria-hidden className="ph" />
                     {p.room_code && (
                       <>
                         <span className="ms-1 text-faint" dir="ltr">({p.room_code})</span>
@@ -166,7 +168,7 @@ export default function Notifications({ me }: { me: AppUser }) {
                   </>
                 ) : (
                   <>
-                    <b dir="auto">{p.voter_name ?? "یک عضو"}</b> روی «<b>{titleOf(p.movie_id ?? "")}</b>» کامنت گذاشت 💬
+                    <b dir="auto">{p.voter_name ?? "یک عضو"}</b> روی «<b>{titleOf(p.movie_id ?? "")}</b>» کامنت گذاشت <ChatCircleText size={15} aria-hidden className="ph" />
                     {p.text && <span className="text-faint" dir="auto"> — «{p.text}»</span>}
                   </>
                 );
@@ -215,7 +217,7 @@ export default function Notifications({ me }: { me: AppUser }) {
       <div className="mt-5 flex flex-col gap-2.5">
         {shown.length === 0 && (
           <div className="rounded-2xl border border-dashed border-line px-5 py-14 text-center">
-            <div className="text-4xl">{cat === "all" && !onlyNew ? "🔔" : "🗂"}</div>
+            <div className="text-4xl">{cat === "all" && !onlyNew ? <Bell size={40} aria-hidden className="ph" /> : <Cards size={40} aria-hidden className="ph" />}</div>
             <h3 className="mt-3 font-extrabold text-ink">
               {cat === "all" && !onlyNew ? "هنوز اعلانی نداری" : "در این دسته اعلانی نیست"}
             </h3>

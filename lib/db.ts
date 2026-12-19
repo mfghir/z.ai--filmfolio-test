@@ -162,6 +162,34 @@ export async function saveStoreRow(uid: string, store: Store) {
   if (error) console.warn("saveStore:", error.message);
 }
 
+/* v6.14 — آپلود پوسترِ کاربر به Supabase Storage (باکت public «media»، مسیر user-posters/<uid>/).
+   نشست لاگین لازم است — سیاست RLS اجازهٔ نوشتن فقط زیر پوشهٔ خودِ کاربر را می‌دهد.
+   خروجی: نشانی عمومی فایل برای ذخیره در item.poster؛ اگر نشست نبود یا آپلود
+   شکست → null (فراخوان همان data URL محلی قبلی را می‌گیرد تا سایت نشکند). */
+export async function uploadPosterFile(blob: Blob, ext = "jpg"): Promise<string | null> {
+  try {
+    const { data: sess } = await supabase.auth.getSession();
+    const uid = sess.session?.user.id;
+    if (!uid) return null;
+    const path = `user-posters/${uid}/${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 7)}.${ext}`;
+    const { error } = await supabase.storage.from("media").upload(path, blob, {
+      contentType: blob.type || "image/jpeg",
+      cacheControl: "31536000",
+    });
+    if (error) {
+      console.warn("uploadPoster:", error.message);
+      return null;
+    }
+    const { data } = supabase.storage.from("media").getPublicUrl(path);
+    return data?.publicUrl ?? null;
+  } catch (e) {
+    console.warn("uploadPoster:", e);
+    return null;
+  }
+}
+
 export async function setAvatarRow(uid: string, dataUrl: string) {
   const { error } = await supabase.from("avatars").upsert({ uid, image_url: dataUrl }, { onConflict: "uid" });
   if (error) console.warn("setAvatar:", error.message);

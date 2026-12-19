@@ -3,6 +3,7 @@ import seedData from "@/data/movies.json";
 import MoviePublicPage from "@/components/public/MoviePublicPage";
 import PublicShell from "@/components/public/PublicShell";
 import { SITE_URL } from "@/lib/siteUrl";
+import { posterUrl } from "@/lib/utils";
 
 /* ============================================================================
    صفحهٔ عمومی هر عنوان کاتالوگ — /movie/[id] (v6.1)
@@ -36,13 +37,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       type: "video.movie",
       url: `${SITE_URL}/movie/${id}`,
-      images: m.poster ? [{ url: m.poster, alt: title }] : [],
+      images: m.poster ? [{ url: posterUrl(m.poster), alt: title }] : [],
     },
     twitter: {
       card: m.poster ? "summary_large_image" : "summary",
       title,
       description,
-      images: m.poster ? [m.poster] : [],
+      images: m.poster ? [posterUrl(m.poster)] : [],
     },
   };
 }

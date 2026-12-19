@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { posterUrl } from "@/lib/utils";
 
 const GRADS: Record<string, [string, string]> = {
   ko: ["#2c2670", "#0d1220"],
@@ -53,15 +54,17 @@ export default function Poster({
       </div>
     );
   }
-  /* v6.12 — پوستر دو-اندازه‌ای: thumb ۲۴۰px برای اسلات‌های ≤۲۱۰px + نسخهٔ کامل ۳۸۰px.
+  /* v6.11 — پوستر دو-اندازه‌ای: thumb ۲۴۰px برای اسلات‌های ≤۲۱۰px + نسخهٔ کامل ۳۸۰px.
      همهٔ جاهایی که Poster می‌آید (کارت کشف/داشبورد، مودال، صفحهٔ عمومی) زیر ۲۱۰px عرض دارند؛
-     DPR×۱ خودکار thumb می‌گیرد و رتینا نسخهٔ کامل — مثل قبل، بدون افت. */
-  const thumb = src.startsWith("/posters/") ? src.replace("/posters/", "/posters/thumbs/") : null;
+     DPR×۱ خودکار thumb می‌گیرد و رتینا نسخهٔ کامل — مثل قبل، بدون افت.
+     v6.12 — میزبان پوستر از env (Supabase Storage)؛ بدون env مسیر محلی مثل قبل. */
+  const full = posterUrl(src);
+  const thumb = src.startsWith("/posters/") ? posterUrl(src.replace("/posters/", "/posters/thumbs/")) : null;
   return (
     <img
       ref={imgRef}
-      src={src}
-      srcSet={thumb && !useFull ? `${thumb} 240w, ${src} 380w` : undefined}
+      src={full}
+      srcSet={thumb && !useFull ? `${thumb} 240w, ${full} 380w` : undefined}
       sizes={thumb ? "210px" : undefined}
       alt={`پوستر ${title}`}
       loading="lazy"

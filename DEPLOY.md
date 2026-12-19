@@ -1,8 +1,8 @@
-# اتصال FilmFolio به Supabase و Vercel — راه‌اندازی نهایی (v6.11-alpha)
+# اتصال FilmFolio به Supabase و Vercel — راه‌اندازی نهایی (v6.12-alpha)
 
 مهاجرت کد انجام شده: اکانت‌ها با **Supabase Auth** (ایمیل/رمز واقعی + گوگل OAuth)، داده‌ها در **Postgres** و آواتارها در جدول `avatars`. امنیت با **RLS** تضمین شده و خروجی استاتیک (`output: "export"`) دست‌نخورده مانده. کلیدهای پروژه در `.env.local` گذاشته شده‌اند (در build تزریق می‌شوند).
 
-## کارهای باقی‌ماندهٔ خودت — فقط ۴ گام
+## کارهای باقی‌ماندهٔ خودت — فقط ۵ گام
 
 ### گام ۱ — اجرای SQL راه‌اندازی (اجباری، یک‌بار)
 
@@ -76,9 +76,27 @@
    - `NEXT_PUBLIC_SUPABASE_URL` = `https://orvqyphborkgvwjsjtfx.supabase.co`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = `sb_publishable_...`
    - `NEXT_PUBLIC_SITE_URL` = آدرس نهایی سایت (مثلاً `https://filmfolio.vercel.app`) — **v6.2:** برای درست ساختن `sitemap.xml`، `robots.txt` و لینک‌های OG به‌ازای هر فیلم. اگر خالی بماند این فایل‌ها با آدرس لوکال ساخته می‌شوند (سایت کار می‌کند؛ فقط لینک‌های سئو اشتباه‌اند).
+   - `NEXT_PUBLIC_POSTERS_BASE` = `https://orvqyphborkgvwjsjtfx.supabase.co/storage/v1/object/public/media` — **v6.12:** میزبان پوسترها در Supabase Storage (بعد از اجرای گام ۵). اگر خالی بماند اپ دنبال پوسترهای محلی `public/posters` می‌گردد که در مخزن نیستند → فقط جای‌نگهدار گرادیانی می‌بینی، سایت سالم است.
 4. **Deploy** — دامنهٔ `*.vercel.app` می‌گیری. آدرس جدید را در Site URL پنل Supabase هم اضافه کن.
 
 > چون کلید anon/publishable «عمومی» است و امنیت را RLS دیتابیس تضمین می‌کند، قرار گرفتنش در کد فرانت‌اندد طبیعی و امن است — فقط هرگز از **service_role key** در فرانت استفاده نکن.
+
+### گام ۵ — آپلود پوسترها به Supabase Storage (v6.12 — اجباری برای دیدن پوسترها)
+
+از v6.12 پوسترها دیگر داخل مخزن نیستند (حجم مخزن از ~۳۱MB به ~۱٫۵MB رسید تا آپلود گیت‌هاب راحت شود). ۲۳۸ پوستر + ۲۳۸ thumb (~۲۹MB) باید یک‌بار در Storage پروژهٔ خودت برود:
+
+1. فایل [my-movies-posters-pack-v6.12.zip](../my-movies-posters-pack-v6.12.zip) را باز کن — پوشهٔ `posters/` می‌دهد.
+2. در ترمینال خودت، از ریشهٔ مخزن:
+   ```bash
+   SUPABASE_URL=https://orvqyphborkgvwjsjtfx.supabase.co \
+   SUPABASE_SERVICE_KEY=کلید-service-role-از-Settings-API \
+   node tools/upload-posters.mjs posters
+   ```
+   کلید service_role را از داشبورد Supabase → Settings → API بردار و **فقط در همین دستور** بگذار — در چت یا فایل ننویس.
+3. اسکریپت باکت `media` را می‌سازد (public)، ۴۷۶ فایل را آپلود می‌کند و در پایان مقدار `NEXT_PUBLIC_POSTERS_BASE` را چاپ می‌کند — همان را در ورسل (گام ۴) بگذار و **Redeploy** کن.
+
+جایگزین بدون ترمینال: در داشبورد Supabase → Storage → New bucket به نام `media` با Public تیک‌خورده → پوشه‌های `posters` و `posters/thumbs` را با Drag & Drop آپلود کن (۴۷۶ فایل؛ اسکریپت راحت‌تر و قابل تکرار است).
+برای توسعهٔ محلی هم کافی است `posters/` را داخل `public/` کپی کنی — بدون env هم کار می‌کند.
 
 ## عیب‌یابی دیپلوی
 

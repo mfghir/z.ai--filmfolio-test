@@ -1,5 +1,6 @@
 "use client";
 import { faBig, faNum, faRate, genreFa, originFa, stateFa, typeFa } from "./constants";
+import { posterUrl } from "./utils";
 import { allOrigins, allTypes, deriveItems, loadStore, logActivity, saveStore } from "./storage";
 import type { Item, Store } from "./types";
 
@@ -42,7 +43,7 @@ export function importJsonFile(uid: string, userName: string, f: File, done: (ms
           type: String(it.type),
           state: (it.state ?? "") as Item["state"],
           year: Number.isInteger(it.year) ? it.year : null,
-          poster: it.poster ?? null,
+          poster: it.poster ? posterUrl(it.poster) : null,
           note: it.note ?? null,
           voice: it.voice ?? null,
           voiceText: it.voiceText ?? null,
@@ -95,7 +96,7 @@ export function exportPdfData(uid: string, userName: string, onErr: (msg: string
         .join(" · ");
       const note = it.note ?? it.voiceText ?? "";
       return `<tr>
-        <td class="poster">${it.poster ? `<img src="${it.poster}" referrerpolicy="no-referrer">` : ""}</td>
+        <td class="poster">${it.poster ? `<img src="${posterUrl(it.poster)}" referrerpolicy="no-referrer">` : ""}</td>
         <td class="info">
           <div class="t">${esc(it.t)}${it.year ? ` <span class="y">(${faNum(it.year)})</span>` : ""}</div>
           <div class="m">${esc(meta)}</div>

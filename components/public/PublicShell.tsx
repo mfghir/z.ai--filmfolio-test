@@ -44,7 +44,7 @@ export default function PublicShell({
         }}
         onSite={(h) => go("/" + h)}
       />
-      <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 min-[480px]:px-6">{children}</main>
+      <main className="px-4 pb-16 pt-6 min-[480px]:px-6 min-[760px]:px-10 min-[1200px]:px-[120px]">{children}</main>
       <footer className="border-t border-line py-6 text-center text-[12px] text-faint">
         FilmFolio — پورتفولیوی فیلم‌های شما · ساخته‌شده با ❤ برای اهل سینما
       </footer>

@@ -24,6 +24,7 @@ export type Item = {
   summary?: string | null; // خلاصهٔ داستان — ورود دستی؛ در نبودش از ویکی‌پدیا گرفته می‌شود (v5.1)
   myRating?: number | null; // امتیاز شخصی ۰ تا ۱۰ — اختیاری، جدا از IMDb (v6.0)
   watchedDate?: string | null; // تاریخ تماشا به‌صورت ISO (yyyy-mm-dd) — اختیاری (v6.0)
+  trailer?: string | null; // لینک تریلر (یوتیوب یا هر سایت) — اختیاری؛ خالی = دکمهٔ جست‌وجوی خودکار (v6.15)
 };
 
 export type Label = { key: string; fa: string };
@@ -36,6 +37,7 @@ export type Store = {
   types: Label[]; // انواع سفارشی
   states?: Label[]; // گزینه‌های نظر شخصی سفارشی (v4.5)
   genres?: Label[]; // ژانرهای سفارشی (v5.0)
+  hiddenLabels?: string[]; // گزینه‌های فیلتر که کاربر حذف کرده — با پیشوند گروه: origin:ko، genre:g-drama و… (v6.15)
   useCatalog?: boolean; // فقط ادمین: کاتالوگ ۵۷۳تایی سایت جزو لیستش است؛ کاربران عادی از صفر شروع می‌کنند
 };
 

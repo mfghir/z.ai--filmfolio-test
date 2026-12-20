@@ -153,6 +153,23 @@ export default function Watchlist({
   const confetti = useMemo(() => makeConfetti(90), [burst]); // هر انتخاب شانسی → بارش تازه
   const notedCount = items.filter((it) => it.state).length;
 
+  /* v6.15 — اگر گزینهٔ انتخاب‌شدهٔ فیلتر (مثلاً بعد از حذف در تنظیمات) دیگر موجود نبود، فیلتر به «همه» برمی‌گردد */
+  useEffect(() => {
+    setFilter((f) => ({
+      ...f,
+      origin: f.origin !== "all" && !origins.some((o) => o.key === f.origin) ? "all" : f.origin,
+      type: f.type !== "all" && !types.some((tp) => tp.key === f.type) ? "all" : f.type,
+      state:
+        f.state !== "all" && f.state !== "none" && !stateOptions.some((s) => s.key === f.state)
+          ? "all"
+          : f.state,
+      genre:
+        f.genre !== "all" && f.genre !== "none" && !genres.some((g) => g.key === f.genre)
+          ? "all"
+          : f.genre,
+    }));
+  }, [origins, types, stateOptions, genres]);
+
   const countBy = (fn: (it: Item) => boolean) =>
     faNum(items.filter(fn).length);
 
@@ -408,7 +425,7 @@ export default function Watchlist({
   /* ---------- UI ---------- */
 
   return (
-    <div className={embedded ? "" : "mx-auto max-w-6xl px-4 min-[480px]:px-6"}>
+    <div className={embedded ? "" : "px-4 min-[480px]:px-6 min-[760px]:px-10 min-[1200px]:px-[120px]"}>
       <div className="h-2.5 w-full opacity-55 [background:repeating-linear-gradient(90deg,var(--color-line)_0_14px,transparent_14px_28px)]" />
 
       {/* نوبار مشترک سایت — همان هدر ثابت همهٔ صفحات عمومی: لوگو + لینک‌ها + تُگل تم + حساب */}

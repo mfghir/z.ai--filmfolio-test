@@ -230,7 +230,7 @@ export default function AppLayout({
     <div className="min-h-dvh">
       {/* نوبار بالای سایت */}
       <header className="sticky top-0 z-50 border-b border-line bg-panel/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1280px] items-center gap-2 px-4 py-2.5 min-[480px]:px-6 min-[900px]:px-8">
+        <div className="flex items-center gap-2 px-4 py-2.5 min-[480px]:px-6 min-[760px]:px-10 min-[1200px]:px-[120px]">
           {/* برند */}
           <button onClick={() => go("#/")} className="flex shrink-0 items-center" aria-label="FilmFolio">
             <Logo height={30} />
@@ -309,23 +309,23 @@ export default function AppLayout({
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1280px]">
+      <div className="flex px-4 min-[480px]:px-6 min-[760px]:px-10 min-[1200px]:px-[120px]">
         {/* سایدبار پنل — دسکتاپ */}
         <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col overflow-y-auto border-l border-line bg-panel/40 px-3 pb-5 pt-[68px] lg:flex">
           {panelBody}
         </aside>
 
-        <main className="min-w-0 flex-1 px-4 py-6 min-[480px]:px-6 min-[900px]:px-8">{children}</main>
+        <main className="min-w-0 flex-1 py-6">{children}</main>
       </div>
 
       {/* دراور موبایل */}
       {drawer && (
         <>
           <div
-            className="fixed inset-0 z-[60] bg-[rgba(8,4,18,0.72)] backdrop-blur-[2px] lg:hidden"
+            className="drawer-fade fixed inset-0 z-[60] bg-[rgba(8,4,18,0.72)] backdrop-blur-[2px] lg:hidden"
             onClick={() => setDrawer(false)}
           />
-          <aside className="fixed inset-y-0 right-0 z-[70] flex w-[280px] max-w-[86vw] flex-col overflow-y-auto border-l border-line bg-panel px-3 py-5 lg:hidden">
+          <aside className="drawer-in fixed inset-y-0 right-0 z-[70] flex w-[280px] max-w-[86vw] flex-col overflow-y-auto border-l border-line bg-panel px-3 py-5 lg:hidden">
             <div className="mb-3 flex items-center justify-between px-1">
               <span className="text-[15px] font-extrabold text-ink">منو</span>
               <button
@@ -351,7 +351,7 @@ export default function AppLayout({
                 setToasts((x) => x.filter((y) => y.key !== t.key));
                 go("#/notifications");
               }}
-              className="pointer-events-auto rounded-2xl border border-line bg-panel px-4 py-3 text-right shadow-lg transition hover:border-accent"
+              className="toast-in pointer-events-auto rounded-2xl border border-line bg-panel px-4 py-3 text-right shadow-lg transition hover:border-accent"
             >
               <b className="block text-[13px]">{t.title}</b>
               {t.sub && (

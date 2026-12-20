@@ -174,6 +174,7 @@ export function SelectContent({
       className={cn(
         "absolute z-[90] max-h-[300px] w-full min-w-[160px] overflow-y-auto overscroll-contain rounded-xl border border-line bg-panel p-1.5 text-ink shadow-2xl",
         sel.up ? "bottom-full mb-1.5" : "top-full mt-1.5",
+        sel.open && "pop-in", // v6.15 — پاپ‌آپ نرم منو
         className
       )}
     >

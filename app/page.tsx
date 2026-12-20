@@ -216,7 +216,7 @@ export default function FilmFolio() {
             onLogout={handleLogout}
             onSite={nav}
           />
-          <main className="mx-auto max-w-5xl px-4 pb-16 min-[480px]:px-6">
+          <main className="px-4 pb-16 min-[480px]:px-6 min-[760px]:px-10 min-[1200px]:px-[120px]">
             <ProfilePublicTabs
               key={target.id}
               target={target}
@@ -346,8 +346,6 @@ function LandingView({
   onLogout: () => void;
   nav: (h: string) => void;
 }) {
-
-
   return (
     <Landing
       me={me}

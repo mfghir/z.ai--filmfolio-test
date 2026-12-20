@@ -221,6 +221,7 @@ export default function AddDialog({
   const [summary, setSummary] = useState(""); // خلاصهٔ داستان فارسی
   const [myRating, setMyRating] = useState(""); // امتیاز شخصی ۰ تا ۱۰ — جدا از IMDb (v6.0)
   const [watchedDate, setWatchedDate] = useState(""); // تاریخ تماشا — ISO yyyy-mm-dd (v6.0)
+  const [trailer, setTrailer] = useState(""); // لینک تریلر — اختیاری (v6.15)
   const [err, setErr] = useState("");
 
   /* پوستر */
@@ -286,6 +287,7 @@ export default function AddDialog({
       setSummary(openItem.summary ?? "");
       setMyRating(openItem.myRating != null ? String(openItem.myRating) : "");
       setWatchedDate(openItem.watchedDate ?? "");
+      setTrailer(openItem?.trailer ?? "");
       setNote(openItem.note ?? "");
       setVoice(openItem.voice ?? null);
       setVoiceText(openItem.voiceText ?? null);
@@ -792,6 +794,7 @@ export default function AddDialog({
         summary: summary.trim() || null,
         myRating: myRatingV !== null ? myRatingV : openItem?.myRating ?? null,
         watchedDate: watchedDate || null,
+        trailer: trailer.trim() || null, // v6.15
       },
       !openItem
     );
@@ -916,6 +919,19 @@ export default function AddDialog({
             />
           </label>
         </div>
+
+        {/* v6.15 — لینک تریلر: خالی بماند، مودال جزئیات دکمهٔ «یافتن تریلر در یوتیوب» می‌گذارد */}
+        <label className="mt-4 block text-[13px] text-mute">
+          لینک تریلر <small>(اختیاری — یوتیوب یا هر سایت ویدیو)</small>
+          <Input
+            dir="ltr"
+            type="url"
+            value={trailer}
+            onChange={(e) => setTrailer(e.target.value)}
+            placeholder="https://www.youtube.com/watch?v=…"
+            className="mt-1.5"
+          />
+        </label>
 
         <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
           <div className="text-[13px] text-mute">

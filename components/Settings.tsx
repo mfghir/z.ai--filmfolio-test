@@ -5,6 +5,7 @@ import { Bell, ImageSquare, Moon, Printer, Sun, Trash } from "@phosphor-icons/re
 import { useEffect, useRef, useState } from "react";
 import Avatar from "@/components/Avatar";
 import ConfirmModal from "@/components/ConfirmModal";
+import LabelManager from "@/components/LabelManager"; // v6.15 — مدیر گزینه‌های فیلترها
 import { getTheme, setTheme, type Theme } from "@/lib/theme";
 import { exportJsonData, exportPdfData, importJsonFile } from "@/lib/exporters";
 import {
@@ -240,6 +241,19 @@ export default function Settings({
               {t === "dark" ? <><Moon size={14} aria-hidden className="ph" /> تم دارک</> : <><Sun size={14} aria-hidden className="ph" /> تم لایت</>}
             </button>
           ))}
+        </div>
+      </section>
+
+      {/* v6.15 — مدیریت گزینه‌های فیلترها: ویرایش نام، حذف و بازگردانی */}
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+        <h2 className="text-[14.5px] font-extrabold">گزینه‌های فیلترها</h2>
+        <p className="mt-1 text-[12px] leading-6 text-faint">
+          چهار فیلتر لیست (کشور، نوع، نظر من، ژانر) را همین‌جا مدیریت کن: نام هر گزینه — حتی گزینه‌های از پیش
+          موجود — را عوض کن، از فهرست حذفش کن یا برگردان. با هر بار رد شدن ماوس روی گزینه‌ها، دکمه‌های
+          ویرایش و حذف پیدا می‌شوند.
+        </p>
+        <div className="mt-3">
+          <LabelManager uid={me.id} userName={me.name} />
         </div>
       </section>
 

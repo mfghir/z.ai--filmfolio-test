@@ -1,6 +1,7 @@
 node_modules/
 .next/
 out/
+public/posters/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store

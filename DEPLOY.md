@@ -91,18 +91,35 @@
 3. پیام Success باید ببینی — باکت public «media» + سیاستِ «هر عضو فقط زیر پوشهٔ خودش آپلود می‌کند» ساخته شد.
 
 **قدم ۲ — پوسترهای کاتالوگ (۲۳۸ پوستر + ۲۳۸ بندانگشتی، یک‌بار):**
-1. فایل [my-movies-posters-pack-v6.12.zip](../my-movies-posters-pack-v6.12.zip) را باز کن — پوشهٔ `posters/` می‌دهد؛ کنار مخزن بگذار.
-2. کلید `service_role` را از داشبورد → **Settings → API** بردار (در چت یا فایل ننویس).
-3. در ترمینال خودت، از ریشهٔ مخزن:
-   ```bash
-   SUPABASE_URL=https://orvqyphborkgvwjsjtfx.supabase.co \
-   SUPABASE_SERVICE_KEY=کلید-service-role-خودت \
-   node tools/upload-posters.mjs posters
-   ```
-4. اسکریپت ۴۷۶ فایل را آپلود می‌کند و در پایان مقدار `NEXT_PUBLIC_POSTERS_BASE` را چاپ می‌کند — یادداشت کن.
+
+این قدم در **ترمینال کامپیوتر خودت** اجرا می‌شود — نه در Supabase، نه در ورسل. (پیش‌نیاز: نصب بودن [Node.js](https://nodejs.org) روی کامپیوتر — با دستور `node -v` چک کن.)
+
+1. منبع پوسترها — یکی از این دو:
+   - **اگر از نسخه‌های قبلی، پوشهٔ `public/posters` هنوز در پروژه‌ات مانده** (مثل `D:\movie-list\public\posters` با زیرپوشهٔ `thumbs`) — همان کافی است؛ چیزی کپی لازم نیست.
+   - وگرنه [my-movies-posters-pack-v6.12.zip](../my-movies-posters-pack-v6.12.zip) را باز کن و پوشهٔ `posters/` را داخل پوشهٔ پروژه بگذار (کنار `package.json`).
+   - در هر دو حالت، فایل `tools/upload-posters.mjs` باید در پروژه باشد (از v6.12 به بعد هست). اگر پروژهٔ محلی‌ات قدیمی‌تر است، پوشهٔ `tools` را از [filmfolio-src-v6.14-alpha.zip](../filmfolio-src-v6.14-alpha.zip) بیرون بیاور و کنار پروژه بگذار.
+2. کلید **مدیریتی** را بردار — دقت کن کلید اشتباهی را برنداری: داشبورد → پروژه → Settings (⚙ پایینِ چپ) → **API Keys**. آن صفحه دو نوع کلید دارد:
+   - `sb_publishable_…` = کلید **عمومی** (برای مرورگر) — برای آپلود **کار نمی‌کند**.
+   - کلید مدیریتی: زیر **Secret keys** روی **Create secret key** بزن و `sb_secret_…` را کپی، یا زیر **Legacy API keys** مقدار `service_role` را کپی کن (با `eyJ` شروع می‌شود). هر دو با اسکریپت کار می‌کنند.
+   کلید را فقط در همان دستور ترمینال بگذار — در چت یا فایل ننویس.
+3. ترمینال را باز کن و با `cd` برو داخل پوشهٔ پروژه؛ مثلاً ویندوز: `cd D:\movie-list` — بعد دستور را **یک خط** اجرا کن. آرگومانِ آخر، مسیر پوشهٔ پوسترهاست: `public/posters` (پوشهٔ قدیمی خودت) یا `posters` (اگر از زیپ پک کپی کردی):
+   - **ویندوز — PowerShell** (Start → تایپ PowerShell):
+     ```powershell
+     $env:SUPABASE_URL="https://orvqyphborkgvwjsjtfx.supabase.co"; $env:SUPABASE_SERVICE_KEY="کلید-service-role-خودت"; node tools/upload-posters.mjs public/posters
+     ```
+   - **ویندوز — CMD**:
+     ```cmd
+     set SUPABASE_URL=https://orvqyphborkgvwjsjtfx.supabase.co&& set SUPABASE_SERVICE_KEY=کلید-service-role-خودت&& node tools/upload-posters.mjs public/posters
+     ```
+   - **مک / لینوکس / Git Bash**:
+     ```bash
+     SUPABASE_URL=https://orvqyphborkgvwjsjtfx.supabase.co SUPABASE_SERVICE_KEY=کلید-service-role-خودت node tools/upload-posters.mjs public/posters
+     ```
+4. باید اول بنویسد «فایل برای آپلود: ۴۷۶» (۲۳۸ عکس + ۲۳۸ بندانگشتی) و پیشرفت را نشان بدهد؛ در پایان مقدار `NEXT_PUBLIC_POSTERS_BASE` را چاپ می‌کند — یادداشت کن. (چون نشانی پروژه‌ات ثابت است، این مقدار همیشه همین است: `https://orvqyphborkgvwjsjtfx.supabase.co/storage/v1/object/public/media`)
+5. نکتهٔ گیت: `public/posters` (~۲۹MB) نباید دوباره داخل مخزن برود — از v6.14 در `.gitignore` است؛ اگر از قبل در گیت ردیابی می‌شود، یک‌بار `git rm -r --cached public/posters` بزن.
 
 **قدم ۳ — وصل کردن به سایت:**
-1. ورسل → پروژه → **Settings → Environment Variables** → متغیر `NEXT_PUBLIC_POSTERS_BASE` با مقدار چاپ‌شدهٔ قدم ۲ (اگر از قبل هست، همان را به‌روز کن).
+1. ورسل → پروژه → **Settings → Environment Variables** → متغیر `NEXT_PUBLIC_POSTERS_BASE` با مقدار قدم ۲ (خروجی اسکریپت و مقدار ثابت، یکی است). همین حالا هم می‌توانی ذخیره کنی — فقط **Redeploy** را بعد از آپلود موفق پوسترها بزن.
 2. **Redeploy** کن. تمام — پوسترهای کاتالوگ از Storage سرو می‌شوند.
 
 **از این به بعد خودکار است (v6.14):** هر کاربر در «افزودن عنوان» عکسی آپلود یا پیست کند، فایلش خودکار در همان باکت زیر `user-posters/<uid>/` ذخیره می‌شود و فقط URL در دادهٔ او می‌ماند — دیگر data URL سنگین داخل دیتابیس نیست. مهمانِ لاگین‌نشده یا آپلودِ ناموفق → همان ذخیرهٔ محلی قبلی؛ سایت نمی‌شکند.

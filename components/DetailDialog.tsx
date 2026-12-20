@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CalendarBlank, ChatCircleText, Microphone, PencilSimple, ThumbsDown, ThumbsUp, Trash } from "@phosphor-icons/react"; // v6.14 — فسفر
+import { BookOpen, CalendarBlank, ChatCircleText, Microphone, PencilSimple, PlayCircle, ThumbsDown, ThumbsUp, Trash } from "@phosphor-icons/react"; // v6.15 — فسفر
 
 import { useEffect, useState, type CSSProperties } from "react";
 import Poster from "./Poster";
@@ -25,6 +25,7 @@ import {
 import { movieComments, movieVotes, loadUsers, type AppUser } from "@/lib/storage";
 import { renderWithMentions } from "@/lib/mentions";
 import { wikiSummary, type WikiSummary } from "@/lib/wiki";
+import { trailerSearchUrl, youtubeEmbed } from "@/lib/utils"; // v6.15 — تریلر
 
 /* مودال جزئیات عنوان بر پایهٔ Dialog شادcn — مثل صفحهٔ جزئیات سایت‌های دانلود.
    - لیست خودم: نمایش + ویرایش/حذف (بدون لایک/دیس‌لایک — رأی مال ویژگی بیننده‌هاست)
@@ -87,6 +88,8 @@ export default function DetailDialog({
   /* کامنت‌های منتشرشده (تأییدشدهٔ صاحب لیست) + کامنتِ خودِ بیننده حتی اگر منتظر تأیید باشد.
      برای صاحب لیست هم نشان داده می‌شود تا نتیجهٔ تأییدش را زیر فیلم خودش ببیند (فیکس v4.7.1) */
   const comments = ownerUid ? movieComments(ownerUid, item.id, viewer?.id ?? null) : [];
+  /* v6.15 — تریلر: لینک یوتیوب ذخیره‌شده → embed؛ نبود → جست‌وجوی خودکار */
+  const embedUrl = item.trailer ? youtubeEmbed(item.trailer) : null;
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -205,6 +208,46 @@ export default function DetailDialog({
                 </p>
               )
             )}
+
+            {/* تریلر — لینک ذخیره‌شده embed می‌شود؛ نبود → جست‌وجوی خودکار در یوتیوب (v6.15) */}
+            <div className="rounded-xl border border-line bg-card px-3.5 py-3">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <div className="text-[11.5px] font-bold text-faint">
+                  <PlayCircle size={15} aria-hidden className="ph" /> تریلر
+                </div>
+                {item.trailer && (
+                  <a
+                    href={item.trailer}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] font-bold text-accent transition hover:brightness-110"
+                    dir="ltr"
+                  >
+                    باز کردن در یوتیوب ↗
+                  </a>
+                )}
+              </div>
+              {embedUrl ? (
+                <iframe
+                  src={embedUrl}
+                  title={`تریلر ${item.t}`}
+                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  loading="lazy"
+                  className="aspect-video w-full rounded-lg border border-line/60"
+                />
+              ) : (
+                <a
+                  href={item.trailer || trailerSearchUrl(item.t, item.year)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 rounded-xl border border-line bg-panel px-4 py-2.5 text-[13px] font-bold text-accent transition hover:border-accent"
+                >
+                  <PlayCircle size={16} aria-hidden className="ph" />
+                  {item.trailer ? "تماشای تریلر" : "یافتن تریلر در یوتیوب"}
+                </a>
+              )}
+            </div>
 
             {/* رأی بیننده — فقط در لیست دیگران */}
             {stats && (

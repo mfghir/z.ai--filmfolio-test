@@ -23,6 +23,7 @@ function DropdownMenuContent({
         className={cn(
           "z-[80] w-[240px] max-w-[86vw] overflow-hidden rounded-2xl border border-line bg-panel p-2 text-ink shadow-2xl",
           "data-[state=open]:animate-in data-[state=closed]:animate-out",
+          "pop-in", // v6.15 — پاپ‌آپ نرم منو
           className
         )}
         {...props}

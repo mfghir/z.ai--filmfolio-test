@@ -588,25 +588,101 @@ export function userStats(uid: string) {
 /* ---------- دادهٔ اولیه و ترکیب نهایی ----------
    همهٔ مجموعه‌ها با mergeLabels ترکیب می‌شوند: گزینه‌های سفارشی اضافه می‌شوند و
    تغییر نامِ گزینه‌های پیش‌فرض (همان کلید با نام تازه) جایگزین می‌شود (v5.0) */
+
+/* v6.15 — چهار گروه برچسب فیلترها با امکان ویرایش نام، پنهان‌سازی و بازگردانی.
+   حذفِ گزینه‌های «از پیش موجود» با hiddenLabels (کلید با پیشوند گروه) انجام می‌شود
+   تا دادهٔ اصلی دست‌نخورده بماند؛ ویرایش نام با همان سازوکار mergeLabels (v5.0). */
+export type LabelGroup = "origins" | "types" | "states" | "genres";
+
+const GROUP_PREFIX: Record<LabelGroup, string> = {
+  origins: "origin",
+  types: "type",
+  states: "state",
+  genres: "genre",
+};
+
+export const labelHideId = (g: LabelGroup, key: string) => `${GROUP_PREFIX[g]}:${key}`;
+
+/* ترکیب پیش‌فرض + سفارشی، بدون توجه به پنهان‌شده‌ها — برای مدیر گزینه‌ها در تنظیمات */
+export function mergedGroup(store: Store, g: LabelGroup): Label[] {
+  if (g === "origins") return mergeLabels(DEFAULT_ORIGINS, store.origins);
+  if (g === "types") return mergeLabels(DEFAULT_TYPES, store.types);
+  if (g === "states")
+    return mergeLabels(STATES.map((s) => ({ key: s.key, fa: s.fa })), store.states ?? []);
+  return mergeLabels(DEFAULT_GENRES, store.genres ?? []);
+}
+
+const isHiddenLabel = (store: Store, g: LabelGroup, key: string) =>
+  (store.hiddenLabels ?? []).includes(labelHideId(g, key));
+
+function visibleGroup(store: Store, g: LabelGroup): Label[] {
+  return mergedGroup(store, g).filter((l) => !isHiddenLabel(store, g, l.key));
+}
+
 export function allOrigins(store: Store): Label[] {
-  return mergeLabels(DEFAULT_ORIGINS, store.origins);
+  return visibleGroup(store, "origins");
 }
 
 export function allTypes(store: Store): Label[] {
-  return mergeLabels(DEFAULT_TYPES, store.types);
+  return visibleGroup(store, "types");
 }
 
 /* گزینه‌های نظر شخصی: شش سطح پیش‌فرض + نظرهای سفارشی کاربر */
 export function allStates(store: Store): Label[] {
-  return mergeLabels(
-    STATES.map((s) => ({ key: s.key, fa: s.fa })),
-    store.states ?? []
-  );
+  return visibleGroup(store, "states");
 }
 
 /* ژانرها — پیش‌فرض‌ها از دیتاست IMDb؛ سفارشی‌ها از دست کاربر (v5.0) */
 export function allGenres(store: Store): Label[] {
-  return mergeLabels(DEFAULT_GENRES, store.genres ?? []);
+  return visibleGroup(store, "genres");
+}
+
+/* ویرایش نام گزینه: سفارشی → همان ردیف؛ پیش‌فرض → ردیف سفارشی با همان کلید (نام تازه برنده) */
+export function withRenamedLabel(store: Store, g: LabelGroup, key: string, fa: string): Store {
+  const custom =
+    g === "origins" ? [...store.origins]
+      : g === "types" ? [...store.types]
+        : g === "states" ? [...(store.states ?? [])]
+          : [...(store.genres ?? [])];
+  const i = custom.findIndex((l) => l.key === key);
+  if (i >= 0) custom[i] = { ...custom[i], fa };
+  else custom.push({ key, fa });
+  const ns: Store = { ...store };
+  if (g === "origins") ns.origins = custom;
+  else if (g === "types") ns.types = custom;
+  else if (g === "states") ns.states = custom;
+  else ns.genres = custom;
+  return ns;
+}
+
+/* پنهان‌کردن/بازگرداندن گزینهٔ فیلتر */
+export function withHiddenLabel(store: Store, g: LabelGroup, key: string, hidden: boolean): Store {
+  const set = new Set(store.hiddenLabels ?? []);
+  if (hidden) set.add(labelHideId(g, key));
+  else set.delete(labelHideId(g, key));
+  return { ...store, hiddenLabels: [...set] };
+}
+
+/* افزودن گزینهٔ تازه — همان سازوکار «افزودن از داخل منو»؛ null = نام تکراری/خالی */
+export function withAddedLabel(
+  store: Store,
+  g: LabelGroup,
+  fa: string
+): { store: Store; key: string } | null {
+  const name = fa.trim();
+  if (!name || mergedGroup(store, g).some((l) => l.fa === name)) return null;
+  const rand = Math.random().toString(36).slice(2, 8);
+  const key =
+    g === "origins" ? "o-" + rand
+      : g === "types" ? "t-" + rand
+        : g === "states" ? "cs-" + rand
+          : "g-" + rand;
+  const ns: Store = { ...store };
+  if (g === "origins") ns.origins = [...store.origins, { key, fa: name }];
+  else if (g === "types") ns.types = [...store.types, { key, fa: name }];
+  else if (g === "states") ns.states = [...(store.states ?? []), { key, fa: name }];
+  else ns.genres = [...(store.genres ?? []), { key, fa: name }];
+  return { store: ns, key };
 }
 
 /* دادهٔ نهایی = (کاتالوگ فقط برای ادمین) − حذف‌شده‌ها + ویرایش‌ها + افزوده‌های کاربر */

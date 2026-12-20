@@ -4,7 +4,7 @@
      SUPABASE_URL=https://YOUR-PROJECT.supabase.co \
      SUPABASE_SERVICE_KEY=کلید-service-role-خودت \
      node tools/upload-posters.mjs [مسیرپوشهٔپوسترها]
-   مسیر پیش‌فرض: ./posters — یعنی پوشهٔ posters-pack را کنار مخزن باز کن.
+   مسیر پیش‌فرض: ./posters — یعنی پوشهٔ posters را «داخل پوشهٔ پروژه» بگذار، کنار package.json.
    ساختار آپلود:  media/posters/<file>  و  media/posters/thumbs/<file>
    نشانی نهایی:  <SUPABASE_URL>/storage/v1/object/public/media/posters/<file>
    ⚠ کلید service را در هیچ فایلی ذخیره یا کامیت نکن — فقط متغیر محیطی همین دستور. */

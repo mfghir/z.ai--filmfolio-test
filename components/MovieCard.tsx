@@ -63,7 +63,7 @@ export default function MovieCard({
       className="group flex cursor-pointer flex-col gap-2 rounded-2xl border border-line bg-card p-3 transition hover:-translate-y-0.5 hover:border-accent"
       title="دیدن جزئیات"
     >
-      <div className="relative">
+      <div className="card-poster relative overflow-hidden rounded-xl">
         <Poster src={item.poster} title={item.t} origin={item.origin} />
         <span
           className="chip-tint absolute top-2 right-2 rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-sm"

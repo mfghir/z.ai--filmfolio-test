@@ -13,7 +13,7 @@ import type { MovieList } from "@/lib/types";
 /* ============================================================================
    هدر اختصاصی پروفایل عمومی + تب‌ها (v6.2 — §۴٫۳ سند design.me)
    کارت هدر: آواتار بزرگ، نام، آمار فالو، تاریخ عضویت، نشان نقش و دکمهٔ فالو —
-   زیر آن دو تب: «<FilmStrip size={15} aria-hidden className="ph" /> دیاری» (همان Watchlist با hideHeader) و «<Cards size={15} aria-hidden className="ph" /> لیست‌های عمومی».
+   زیر آن دو تب: «<FilmStrip size={15} aria-hidden className="ph" /> دیوار عنوان‌ها» (همان Watchlist با hideHeader) و «<Cards size={15} aria-hidden className="ph" /> لیست‌های عمومی».
    ============================================================================ */
 
 const faJoinDate = (ts: number) =>
@@ -157,7 +157,7 @@ export default function ProfilePublicTabs({
       {/* تب‌ها */}
       <div className="mt-4 flex flex-wrap gap-2">
         <button onClick={() => setTab("diary")} className={tabCls(tab === "diary")} aria-pressed={tab === "diary"}>
-          <FilmStrip size={15} aria-hidden className="ph" /> دیاری
+          <FilmStrip size={15} aria-hidden className="ph" /> دیوار عنوان‌ها
         </button>
         <button onClick={() => setTab("lists")} className={tabCls(tab === "lists")} aria-pressed={tab === "lists"}>
           <Cards size={15} aria-hidden className="ph" /> لیست‌های عمومی

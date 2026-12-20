@@ -260,3 +260,65 @@ html[data-theme="light"] .chip-tint {
     animation: none;
   }
 }
+
+/* ============================================================================
+   v6.15 — لایهٔ حرکت سراسری: مودال‌ها، منوها، دراور، توست‌ها، فشار دکمه‌ها و
+   زوم ظریف پوستر. کاربرانی که کم‌تحرکی را ترجیح می‌دهند همه را خاموش می‌بینند.
+   ============================================================================ */
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes drawerIn {
+  from { transform: translateX(102%); }
+  to { transform: none; }
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pop-in { animation: popIn 0.18s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.drawer-in { animation: drawerIn 0.32s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.drawer-fade { animation: fadeIn 0.25s ease both; }
+.toast-in { animation: toastIn 0.3s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+
+/* مودال‌های shadcn/Radix — پاپ‌آپ نرم هنگام باز شدن */
+[data-slot="dialog-overlay"] { animation: fadeIn 0.2s ease both; }
+[data-slot="dialog-content"] { animation: popIn 0.28s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+
+/* بازخورد فشردن دکمه‌ها — با پراپرتی مستقل scale تا با translateها تداخل نکند */
+button:not(:disabled):active { scale: 0.97; }
+
+/* زوم ظریف پوستر روی هاور کارت‌ها */
+.card-poster img { transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.3, 1); }
+.card-poster:hover img { transform: scale(1.05); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pop-in,
+  .drawer-in,
+  .drawer-fade,
+  .toast-in,
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-content"] {
+    animation: none !important;
+  }
+  button:not(:disabled):active { scale: 1; }
+  .card-poster img { transition: none; }
+}

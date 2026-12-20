@@ -53,7 +53,7 @@ export default function SiteHeader({
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-panel/95 backdrop-blur">
-      <div className="flex items-center justify-between gap-3 px-4 py-2.5 min-[480px]:px-6 min-[760px]:px-10 min-[1200px]:px-[120px]">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5 min-[480px]:px-6">
         {/* راست: لوگو + لینک‌ها */}
         <div className="flex min-w-0 items-center gap-1.5">
           <button onClick={() => onSite("#/")} className="flex shrink-0 cursor-pointer items-center" aria-label="FilmFolio">

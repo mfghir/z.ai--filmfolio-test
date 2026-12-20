@@ -54,7 +54,7 @@ export default function Landing({
     <div className="min-h-dvh">
       <SiteHeader me={me} page="home" onLogin={onLogin} onDash={onDash} onLogout={onLogout} onSite={onSite} />
 
-      <main className="px-4 pb-4 min-[480px]:px-6 min-[760px]:px-10 min-[1200px]:px-[120px]">
+      <main className="mx-auto max-w-5xl px-4 pb-4 min-[480px]:px-6">
         {/* هیرو — معرفی FilmFolio */}
         <section className="pt-12 text-center">
           <h1 className="bg-gradient-to-l from-accent via-[#ffb08f] to-accent bg-clip-text text-[clamp(1.7rem,6vw,3rem)] font-extrabold leading-[1.5] text-transparent">

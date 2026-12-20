@@ -425,7 +425,7 @@ export default function Watchlist({
   /* ---------- UI ---------- */
 
   return (
-    <div className={embedded ? "" : "px-4 min-[480px]:px-6 min-[760px]:px-10 min-[1200px]:px-[120px]"}>
+    <div className={embedded ? "" : "mx-auto max-w-6xl px-4 min-[480px]:px-6"}>
       <div className="h-2.5 w-full opacity-55 [background:repeating-linear-gradient(90deg,var(--color-line)_0_14px,transparent_14px_28px)]" />
 
       {/* نوبار مشترک سایت — همان هدر ثابت همهٔ صفحات عمومی: لوگو + لینک‌ها + تُگل تم + حساب */}

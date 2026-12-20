@@ -67,7 +67,7 @@ export default function UsersPage({
     <div className="min-h-dvh">
       <SiteHeader me={me} page="users" onLogin={onLogin} onDash={onDash} onLogout={onLogout} onSite={onSite} />
 
-      <main id="کاربران" className="px-4 pb-16 pt-10 min-[480px]:px-6 min-[760px]:px-10 min-[1200px]:px-[120px]">
+      <main id="کاربران" className="mx-auto max-w-5xl px-4 pb-16 pt-10 min-[480px]:px-6">
         <h1 className="text-[clamp(1.4rem,5vw,2rem)] font-extrabold leading-relaxed">لیست کاربران FilmFolio</h1>
         <p className="mt-2 max-w-[64ch] text-[13.5px] leading-7 text-mute">
           {faNum(cards.length)} عضو در سایت — روی کارت هر کاربر بزن تا لیست فیلم‌ها، نظرهایش و بازخورد

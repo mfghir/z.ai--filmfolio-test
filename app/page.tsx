@@ -216,7 +216,7 @@ export default function FilmFolio() {
             onLogout={handleLogout}
             onSite={nav}
           />
-          <main className="px-4 pb-16 min-[480px]:px-6 min-[760px]:px-10 min-[1200px]:px-[120px]">
+          <main className="mx-auto max-w-5xl px-4 pb-16 min-[480px]:px-6">
             <ProfilePublicTabs
               key={target.id}
               target={target}

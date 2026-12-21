@@ -27,17 +27,19 @@ export function trailerVideo(
 /* ============================================================================
    v6.16.2 — تریلر خودکار زمانِ اجرا (مثل خلاصهٔ ویکی‌پدیا)
    برای عنوان‌هایی که در نقشهٔ ثابت نیستند (عنوان‌های اضافه‌شدهٔ کاربر و کاتالوگ‌های
-   دیگر)، با بازکردن مودال از API عمومی Piped (سازگار با CORS) جست‌وجو می‌شود و
-   نتیجه در localStorage کش می‌شود — دفعه‌های بعد آنی است. کشِ منفی هم ذخیره
-   می‌شود تا برای عنوان بی‌تریلر هر بار درخواست نزنیم.
+   دیگر)، با بازکردن مودال از API عمومی Piped/Invidious جست‌وجو می‌شود و نتیجه در
+   localStorage کش می‌شود — دفعه‌های بعد آنی است. کشِ منفی هم ذخیره می‌شود تا برای
+   عنوان بی‌تریلر هر بار درخواست نزنیم.
+   v6.16.4 — نمونه‌ها بازبینی شدند: فقط نمونه‌های زنده (پاسخ ۲۰۰) + خواندن هر دو
+   قالب جواب (Piped و Invidious).
    ============================================================================ */
 const RUNTIME_CACHE_KEY = "ff.autoTrailers.v1";
 
-const PIPED_INSTANCES = [
-  "https://api.piped.private.coffee",
-  "https://pipedapi.reallyaweso.me",
-  "https://pipedapi.leptons.xyz",
-  "https://api-piped.mha.fi",
+/* نوبت‌های جست‌وجو: هر کدام base + مسیر جست‌وجو + قالب جواب */
+const SEARCH_ENDPOINTS = [
+  { base: "https://api.piped.private.coffee", path: "/search?q={q}&filter=videos", shape: "piped" as const },
+  { base: "https://invidious.f5.si", path: "/api/v1/search?q={q}&type=video", shape: "invidious" as const },
+  { base: "https://yewtu.be", path: "/api/v1/search?q={q}&type=video", shape: "invidious" as const },
 ];
 
 const rtKey = (title: string, year?: number | null) =>
@@ -62,20 +64,22 @@ export async function fetchAutoTrailer(title: string, year?: number | null): Pro
   const cache = rtCache();
   if (key in cache) return cache[key] || null; // جواب کش‌شده (حتی منفی)
   const q = `${title} ${year ?? ""} trailer`.replace(/\s+/g, " ").trim();
-  for (const base of PIPED_INSTANCES) {
+  for (const ep of SEARCH_ENDPOINTS) {
     try {
       const ac = new AbortController();
       const timer = setTimeout(() => ac.abort(), 8000);
-      const res = await fetch(`${base}/search?q=${encodeURIComponent(q)}&filter=videos`, {
+      const res = await fetch(ep.base + ep.path.replace("{q}", encodeURIComponent(q)), {
         signal: ac.signal,
       });
       clearTimeout(timer);
       if (!res.ok) continue;
-      const j = (await res.json()) as { items?: { url?: string; title?: string }[] };
-      const vids = j.items ?? [];
+      const j = (await res.json()) as unknown;
+      /* هر دو قالب: Piped → {items:[{url:"…watch?v=ID"}]} · Invidious → [{videoId}] */
+      const raw = (ep.shape === "piped" ? (j as { items?: unknown[] }).items : j) ?? [];
+      const list = Array.isArray(raw) ? (raw as { title?: string; videoId?: string; url?: string }[]) : [];
       /* اولین نتیجهٔ «تریلر/تیزر/پیش‌پرده» وگرنه اولین نتیجهٔ کلی */
-      const hit = vids.find((v) => /trailer|teaser|پیش[‌ ]?پرده/i.test(v.title ?? "")) ?? vids[0];
-      const m = hit?.url?.match(/v=([\w-]{11})/);
+      const hit = list.find((v) => /trailer|teaser|پیش[‌ ]?پرده/i.test(v.title ?? "")) ?? list[0];
+      const m = hit?.videoId ?? hit?.url?.match(/v=([\w-]{11})/)?.[1];
       cache[key] = m ? m[1] : ""; // کش منفی: عنوان بی‌تریلر دوباره سرچ نشود
       try {
         localStorage.setItem(RUNTIME_CACHE_KEY, JSON.stringify(cache));
@@ -88,9 +92,15 @@ export async function fetchAutoTrailer(title: string, year?: number | null): Pro
   return null; // هیچ نمونه‌ای جواب نداد — کش نمی‌کنیم تا دفعهٔ بعد دوباره تلاش شود
 }
 
-/* بندانگشتی ویدیو — برای فاساد پخش‌کننده (روی کلیک iframe جایگزین می‌شود) */
+/* بندانگشتی ویدیو — برای فاساد پخش‌کننده (روی کلیک iframe جایگزین می‌شود)
+   v6.16.4 — مسیر پروکسی‌شده از wsrv.nl: در شبکه‌هایی که دامنه‌های یوتیوب فیلتر
+   هستند، بندانگشتی مستقیم i.ytimg.com لود نمی‌شود؛ این مسیر از یک CDN تصویر
+   رد می‌شود و همان فایل را می‌دهد. */
 export const ytThumb = (vid: string, big = false) =>
   `https://i.ytimg.com/vi/${vid}/${big ? "maxresdefault" : "hqdefault"}.jpg`;
+
+export const ytThumbProxy = (vid: string) =>
+  `https://wsrv.nl/?url=i.ytimg.com/vi/${vid}/hqdefault.jpg&n=-1`;
 
 /* URL پخش‌کنندهٔ embed — با rel صفر و پخش خودکار بعد از کلیک روی فاساد */
 export const ytEmbedUrl = (vid: string, autoplay = false) =>

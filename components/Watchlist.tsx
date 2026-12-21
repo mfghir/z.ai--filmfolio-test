@@ -1,15 +1,16 @@
 "use client";
 
-import { ChatCircleText, DiceFive, FilmSlate, FilmStrip, LinkSimple, Plus, Popcorn, User, Users } from "@phosphor-icons/react"; // v6.14 — فسفر
+import { BookOpen, ChatCircleText, DiceFive, FilmSlate, FilmStrip, LinkSimple, PlayCircle, Plus, Popcorn, User, Users } from "@phosphor-icons/react"; // v6.14 — فسفر
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import AddDialog, { type FormResult } from "@/components/AddDialog";
-import DetailDialog from "@/components/DetailDialog";
+import DetailDialog, { TrailerFacade } from "@/components/DetailDialog"; // v6.16.4 — فاساد تریلر در مودال شانسی
 import FeedbackModal from "@/components/FeedbackModal";
 import FilterOptionsDialog from "@/components/FilterOptionsDialog"; // v6.16 — مدیریت گزینه‌های فیلتر از داخل منو
 import MovieCard, { type CardStats } from "@/components/MovieCard";
 import Poster from "@/components/Poster";
 import SiteHeader from "@/components/SiteHeader";
+import { trailerVideo } from "@/lib/trailers"; // v6.16.4 — تریلر مودال شانسی
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form";
 import ClearableInput from "@/components/ui/ClearableInput"; // v6.16.3 — جست‌وجوی قابل پاک‌کردن
@@ -46,7 +47,7 @@ import {
   type LabelGroup,
 } from "@/lib/storage";
 import type { Filter, Item, Store } from "@/lib/types";
-import { normText } from "@/lib/utils"; // v6.16 — جست‌وجوی مقاوم به ی/ک عربی و نیم‌فاصله
+import { normText, trailerSearchUrl } from "@/lib/utils"; // v6.16 — جست‌وجوی مقاوم به ی/ک عربی و نیم‌فاصله
 
 /* تعداد کارت در هر صفحه */
 const PER_PAGE = 24;
@@ -898,7 +899,7 @@ export default function Watchlist({
       {pick && (
         <>
           <div className="fixed inset-0 z-40 bg-[rgba(8,4,18,0.7)] backdrop-blur-[2px]" onClick={() => setPick(null)} />
-          <dialog open className="fixed inset-0 z-50 m-auto h-fit max-h-[88dvh] w-[min(92vw,430px)] overflow-hidden rounded-2xl border border-line bg-panel p-5 text-center text-ink min-[480px]:p-6">
+          <dialog open className="fixed inset-0 z-50 m-auto h-fit max-h-[88dvh] w-[min(94vw,540px)] overflow-y-auto rounded-2xl border border-line bg-panel p-5 text-center text-ink thin-scroll min-[480px]:p-6">
             {/* بارش کاغذرنگی — key={burst} باعث می‌شود با هر انتخاب شانسی انیمیشن از نو اجرا شود */}
             <div key={burst} className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
               {confetti.map((p, i) => (
@@ -958,6 +959,44 @@ export default function Watchlist({
                   </span>
                 ) : null}
               </div>
+              {/* v6.16.4 — تریلر و خلاصهٔ داستان هم داخل مودال شانسی */}
+              {(() => {
+                const tv = trailerVideo(pick);
+                return tv && "vid" in tv ? (
+                  <div className="mt-4 overflow-hidden rounded-xl border border-line">
+                    <TrailerFacade vid={tv.vid} />
+                  </div>
+                ) : tv && "external" in tv ? (
+                  <a
+                    href={tv.external}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    dir="ltr"
+                    className="mt-4 block truncate rounded-xl border border-line bg-card px-3.5 py-2.5 text-center text-[12px] font-bold text-accent transition hover:border-accent"
+                  >
+                    تماشای تریلر ثبت‌شده ↗
+                  </a>
+                ) : (
+                  <a
+                    href={trailerSearchUrl(pick.t, pick.year)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 flex items-center justify-center gap-1.5 rounded-xl border border-line bg-card px-3.5 py-2.5 text-center text-[12px] font-bold text-accent transition hover:border-accent"
+                  >
+                    <PlayCircle size={15} aria-hidden className="ph" /> تماشای تریلر در یوتیوب
+                  </a>
+                );
+              })()}
+              {pick.summary && (
+                <div className="mt-3 text-right">
+                  <div className="mb-0.5 flex items-center gap-1 text-[11px] font-bold text-faint">
+                    <BookOpen size={13} aria-hidden className="ph" /> خلاصهٔ داستان
+                  </div>
+                  <p className="line-clamp-4 whitespace-pre-wrap text-[12px] leading-6 text-mute" dir="auto">
+                    {pick.summary}
+                  </p>
+                </div>
+              )}
               <div className="mt-5 flex justify-center gap-2.5">
                 <button
                   onClick={(e) => {

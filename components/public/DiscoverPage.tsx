@@ -4,8 +4,8 @@ import { Cards, MagnifyingGlass, Users } from "@phosphor-icons/react"; // v6.14 
 
 import { useEffect, useMemo, useState } from "react";
 import Poster from "@/components/Poster";
+import ClearableInput from "@/components/ui/ClearableInput"; // v6.16.4 — ضربدرِ پاک‌کردن سرچ
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DEFAULT_GENRES, DEFAULT_ORIGINS, DEFAULT_TYPES, faBig, faNum, genreFa, originFa, typeFa } from "@/lib/constants";
 import { catalog, ensureBooted, ownerCounts } from "@/lib/publicData";
@@ -79,10 +79,11 @@ export default function DiscoverPage() {
 
       {/* فیلترها */}
       <div className="thin-scroll mt-5 flex flex-wrap items-center gap-2.5">
-        <Input
+        <ClearableInput
           dir="auto"
           value={q}
           onChange={(e) => setQ(e.target.value)}
+          onClear={() => setQ("")}
           placeholder="جست‌وجوی عنوان…"
           className="w-full min-[480px]:w-56"
           aria-label="جست‌وجوی عنوان"

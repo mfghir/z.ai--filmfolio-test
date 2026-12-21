@@ -5,6 +5,7 @@ import { Eye, Gear, House, LockSimple, MagnifyingGlass, Moon, SignOut, Sun } fro
 import { useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
 import Logo from "@/components/Logo";
+import ClearableInput from "@/components/ui/ClearableInput"; // v6.16.4 — ضربدرِ پاک‌کردن سرچ
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -36,6 +37,7 @@ export default function SiteHeader({
 }) {
   /* تم — بعد از mount خوانده می‌شود تا با prerender تداخل نکند */
   const [theme, setThemeState] = useState<Theme>("dark");
+  const [q, setQ] = useState(""); // متن جست‌وجوی سراسری — برای ضربدرِ پاک‌کردن (v6.16.4)
   useEffect(() => {
     setThemeState(getTheme());
   }, []);
@@ -53,7 +55,7 @@ export default function SiteHeader({
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-panel/95 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5 min-[480px]:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 min-[480px]:px-6">
         {/* راست: لوگو + لینک‌ها */}
         <div className="flex min-w-0 items-center gap-1.5">
           <button onClick={() => onSite("#/")} className="flex shrink-0 cursor-pointer items-center" aria-label="FilmFolio">
@@ -77,34 +79,36 @@ export default function SiteHeader({
           </nav>
         </div>
 
-        {/* جست‌وجوی سراسری — URL مستقل /search (v6.2) */}
+        {/* جست‌وجوی سراسری — URL مستقل /search (v6.2) · v6.16.4 — ضربدرِ پاک‌کردن */}
         <form
           className="hidden min-w-0 flex-1 justify-center md:flex"
           onSubmit={(e) => {
             e.preventDefault();
-            const input = e.currentTarget.elements.namedItem("q") as HTMLInputElement | null;
-            const q = input?.value.trim();
-            if (q) window.location.href = `/search?q=${encodeURIComponent(q)}`;
+            if (q.trim()) window.location.href = `/search?q=${encodeURIComponent(q.trim())}`;
           }}
         >
-          {/* v6.13 — دکمهٔ ذره‌بین داخل جعبه: کاربر می‌داند باید کلیک کند (Enter هم کار می‌کند) */}
-          <div className="relative w-full max-w-[240px]">
-            <input
-              name="q"
-              dir="auto"
-              placeholder="فیلم، عضو، کد یا لیست…"
-              aria-label="جست‌وجوی سراسری"
-              className="w-full rounded-xl border border-line bg-card py-2 pl-9 pr-3 text-[12.5px] text-ink placeholder:text-faint focus:border-accent focus:outline-none"
-            />
-            <button
-              type="submit"
-              aria-label="اجرای جست‌وجو"
-              title="جست‌وجو"
-              className="absolute left-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg bg-accent/15 text-[12px] text-accent transition hover:bg-accent/30"
-            >
-              <span aria-hidden><MagnifyingGlass size={17} aria-hidden className="ph" /></span>
-            </button>
-          </div>
+          {/* ذره‌بین = دکمهٔ اجرا (کلیک یا Enter) · ضربدرِ کوچک = پاک‌کردن (v6.16.4) */}
+          <ClearableInput
+            name="q"
+            dir="auto"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onClear={() => setQ("")}
+            placeholder="فیلم، عضو، کد یا لیست…"
+            aria-label="جست‌وجوی سراسری"
+            className="w-full max-w-[240px]"
+            inputClassName="h-10 text-[12.5px]"
+            icon={
+              <button
+                type="submit"
+                aria-label="اجرای جست‌وجو"
+                title="جست‌وجو"
+                className="grid size-7 cursor-pointer place-items-center rounded-lg bg-accent/15 text-accent transition hover:bg-accent/30"
+              >
+                <span aria-hidden><MagnifyingGlass size={15} aria-hidden className="ph" /></span>
+              </button>
+            }
+          />
         </form>
 
         {/* چپ: تُگل تم (همیشه) + ورود/ثبت‌نام برای مهمان — فقط عکس پروفایل برای عضو */}

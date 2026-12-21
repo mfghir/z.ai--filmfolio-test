@@ -1,6 +1,7 @@
 "use client";
 
 import { bootApp, dbState, deriveItems, loadFeedback, loadStore, loadUsers, presenceVisible, SEED } from "./storage";
+import { supabase } from "./db";
 import type { AppUser } from "./storage";
 import type { Item } from "./types";
 
@@ -14,9 +15,22 @@ import type { Item } from "./types";
 
 export type BootInfo = { ok: boolean; setupMissing: boolean; offline: boolean; me: AppUser | null };
 
-/* boot یک‌باره — صفحات عمومی هم بعد از هر ورود کامل به صفحه، داده را می‌خوانند */
+/* boot یک‌باره — صفحات عمومی هم بعد از هر ورود کامل به صفحه، داده را می‌خوانند
+   v6.16.4 — فیکس «بعد از ناوبری، دکمهٔ ورود به‌جای عکس پروفایل»: روی بارگیری کامل
+   صفحه، بازیابی نشست ساپابیس (رفرش توکن / خواندن localStorage) گاهی دیرتر از
+   bootApp تمام می‌شود و Mem.me تهی می‌ماند. اگر بعد از boot پروفایلی نبود ولی
+   نشست واقعاً موجود است، یک بار دیگر boot را اجرا می‌کنیم تا هدر صفحات عمومی
+   عکس پروفایل را نشان دهد؛ برای مهمانِ واقعی هیچ بوت اضافه‌ای نمی‌زنیم. */
 export async function ensureBooted(): Promise<BootInfo> {
   if (!dbState().booted) await bootApp();
+  if (!dbState().me) {
+    try {
+      const { data: sess } = await supabase.auth.getSession();
+      if (sess?.session?.user) await bootApp();
+    } catch {
+      /* نشست در دسترس نیست — مهمان */
+    }
+  }
   const s = dbState();
   return { ok: !s.setupMissing && !s.offline, setupMissing: s.setupMissing, offline: s.offline, me: s.me };
 }

@@ -26,33 +26,43 @@ import { movieComments, movieVotes, loadUsers, type AppUser } from "@/lib/storag
 import { renderWithMentions } from "@/lib/mentions";
 import { wikiSummary, type WikiSummary } from "@/lib/wiki";
 import { trailerSearchUrl } from "@/lib/utils";
-import { trailerVideo, ytThumb, ytEmbedUrl, cachedAutoTrailer, fetchAutoTrailer } from "@/lib/trailers"; // v6.16.1+2 — تریلر خودکار کاتالوگ + زمان اجرا
+import { trailerVideo, ytThumb, ytThumbProxy, ytEmbedUrl, cachedAutoTrailer, fetchAutoTrailer } from "@/lib/trailers"; // v6.16.1+2+4 — تریلر خودکار کاتالوگ، زمان اجرا و بندانگشتی پروکسی‌شده
 
 /* مودال جزئیات عنوان — v6.16.2:
    · تریلر به‌صورت «فاساد» (بندانگشتی یوتیوب + دکمهٔ پخش) — با کلیک پخش‌کننده جایگزین می‌شود؛
-     حتی اگر embed مسدود باشد باکس خالی/خاکستری نمی‌ماند. منبع تریلر به‌ترتیب:
-     لینک دستی صاحب لیست > نقشهٔ ثابت کاتالوگ (data/trailers.json) > جست‌وجوی خودکار زمانِ اجرا
-     (مثل خلاصهٔ ویکی — برای هر عنوانی کار می‌کند و در localStorage کش می‌شود).
-   · جداسازی کامل «اطلاعات فیلم» از «نظر من» در دو کارت که در تبلت/دسکتاپ کنار هم
-     (چیدمان افقی) می‌آیند؛ در موبایل برای خوانایی زیر هم می‌مانند.
+     منبع تریلر به‌ترتیب: لینک دستی صاحب لیست > نقشهٔ ثابت کاتالوگ (data/trailers.json) >
+     جست‌وجوی خودکار زمانِ اجرا (مثل خلاصهٔ ویکی — برای هر عنوانی کار می‌کند و کش می‌شود).
+     v6.16.4 — بندانگشتی از پروکسی تصویر wsrv.nl هم می‌آید (شبکه‌های بدون دسترسی به ytimg)،
+     فال‌بک‌ها گرادیانی و خوش‌ظاهرند و ارتفاع باکس با max-h مهار می‌شود.
+   · «اطلاعات فیلم» و «نظر من» دو کارت تمام‌عرض زیر هم‌اند (بان‌های افقی) — v6.16.3.
    · بازخورد بینندگان (رأی + کامنت‌ها) بخش مستقل خودش است. */
 
-/* فاساد پخش‌کنندهٔ تریلر — بندانگشتی با دکمهٔ پخش؛ کلیک → iframe با پخش خودکار */
-function TrailerFacade({ vid }: { vid: string }) {
+/* فاساد پخش‌کنندهٔ تریلر — بندانگشتی با دکمهٔ پخش؛ کلیک → iframe با پخش خودکار
+   v6.16.4 — زنجیرهٔ بندانگشتی: maxres مستقیم → hq مستقیم → hq از پروکسی wsrv.nl
+   (برای شبکه‌هایی که ytimg فیلتر است) → در نهایت یک جعبهٔ گرادیانی خوش‌ظاهر با
+   لینک تماشا؛ دیگر هیچ‌وقت باکس سیاه/خالی یا خاکستری نمی‌ماند. ارتفاع هم با
+   max-h مهار می‌شود. export برای استفادهٔ مودال «شانسی». */
+export function TrailerFacade({ vid }: { vid: string }) {
   const [playing, setPlaying] = useState(false);
-  const [thumb, setThumb] = useState(0); // 0=maxres 1=hq 2=در دسترس نیست
-  if (thumb >= 2)
+  const [thumb, setThumb] = useState(0); // 0=maxres مستقیم 1=hq مستقیم 2=hq پروکسی 3=فال‌بک
+  if (thumb >= 3)
     return (
-      <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 bg-card text-mute">
-        <PlayCircle size={30} aria-hidden className="ph" />
-        <span className="text-[12px]">بندانگشتی این تریلر در دسترس نیست</span>
-        <a href={`https://www.youtube.com/watch?v=${vid}`} target="_blank" rel="noopener noreferrer" className="text-[12px] font-bold text-accent" dir="ltr">
+      <div className="relative flex aspect-video max-h-[430px] w-full flex-col items-center justify-center gap-3 bg-gradient-to-bl from-accent/25 via-card to-warn/15 text-mute">
+        <PlayCircle size={34} aria-hidden className="ph text-accent" />
+        <span className="text-[12px]">بندانگشتی تریلر در دسترس نیست — ولی می‌توانی ببینی:</span>
+        <a
+          href={`https://www.youtube.com/watch?v=${vid}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-xl bg-accent px-4 py-2 text-[12.5px] font-bold text-accent-ink transition hover:brightness-110"
+          dir="ltr"
+        >
           تماشا در یوتیوب ↗
         </a>
       </div>
     );
   return (
-    <div className="relative aspect-video w-full overflow-hidden bg-black">
+    <div className="relative aspect-video max-h-[430px] w-full overflow-hidden bg-black">
       {playing ? (
         <iframe
           src={ytEmbedUrl(vid, true)}
@@ -65,7 +75,7 @@ function TrailerFacade({ vid }: { vid: string }) {
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={ytThumb(vid, thumb === 0)}
+            src={thumb === 2 ? ytThumbProxy(vid) : ytThumb(vid, thumb === 0)}
             onError={() => setThumb((t) => t + 1)}
             alt="بندانگشتی تریلر"
             loading="lazy"
@@ -207,7 +217,7 @@ export default function DetailDialog({
           <DialogCloseX onClose={onClose} />
         </div>
 
-        {/* تریلر — فاساد بندانگشتی (بالای مودال، همه‌عرض) */}
+        {/* تریلر — فاساد بندانگشتی (بالای مودال، همه‌عرض، ارتفاع مهارشده) */}
         <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-black shadow-lg">
           {autoVid ? (
             <>
@@ -230,18 +240,19 @@ export default function DetailDialog({
               <p className="text-[12.5px] text-mute">در حال پیدا کردن تریلر از یوتیوب…</p>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center gap-2 bg-card px-4 py-7 text-center">
-              <PlayCircle size={26} aria-hidden className="ph text-faint" />
-              <p className="text-[12.5px] text-mute">برای این عنوان تریلر یوتیوبی پیدا نشد.</p>
-              <a
-                href={trailerSearchUrl(item.t, item.year)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[12px] font-bold text-accent"
-              >
-                یافتن تریلر در یوتیوب ↗
-              </a>
-            </div>
+            /* v6.16.4 — وقتی هیچ ویدیویی پیدا نشد، جعبهٔ خالی نمی‌ماند؛ فاساد جست‌وجوی تریلر */
+            <a
+              href={trailerSearchUrl(item.t, item.year)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative flex aspect-video max-h-[280px] w-full flex-col items-center justify-center gap-2.5 bg-gradient-to-bl from-accent/20 via-card to-warn/10 text-center"
+            >
+              <span className="grid size-14 place-items-center rounded-full bg-accent text-accent-ink shadow-xl transition group-hover:scale-110">
+                <Play size={26} weight="fill" aria-hidden className="ph" />
+              </span>
+              <p className="text-[12.5px] text-mute">تریلر این عنوان این‌جا نیست — در یوتیوب ببین</p>
+              <span className="text-[11.5px] font-bold text-accent">«{item.t} trailer» ↗</span>
+            </a>
           )}
         </div>
 

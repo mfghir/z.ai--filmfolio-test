@@ -26,8 +26,9 @@ export default function ClearableInput({
   const hasText = typeof value === "string" && value.length > 0;
   return (
     <div ref={wrapRef} className={`relative ${className ?? ""}`}>
+      {/* icon می‌تواند گره تعاملی هم باشد (مثل دکمهٔ اجرای جست‌وجو در هدر) */}
       {icon && (
-        <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-faint" aria-hidden>
+        <span className="absolute start-3 top-1/2 -translate-y-1/2 text-faint" aria-hidden>
           {icon}
         </span>
       )}

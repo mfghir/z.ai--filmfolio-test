@@ -80,7 +80,7 @@ export default function Landing({
     <div className="min-h-dvh overflow-x-hidden">
       <SiteHeader me={me} page="home" onLogin={onLogin} onDash={onDash} onLogout={onLogout} onSite={onSite} />
 
-      <main className="mx-auto max-w-5xl px-4 pb-4 min-[480px]:px-6">
+      <main className="mx-auto max-w-6xl px-4 pb-4 min-[480px]:px-6">
         {/* ═══ هیرو — حباب‌های نوری + نبض دکمهٔ اصلی ═══ */}
         <section className="relative overflow-hidden pt-12 pb-2 text-center">
           <div className="blob start-[-70px] top-[-50px] size-60 bg-accent/55" aria-hidden />

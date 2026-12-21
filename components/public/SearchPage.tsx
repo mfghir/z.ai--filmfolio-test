@@ -5,8 +5,8 @@ import { Cards, FilmSlate, MagnifyingGlass, User, Users } from "@phosphor-icons/
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Avatar from "@/components/Avatar";
 import Poster from "@/components/Poster";
+import ClearableInput from "@/components/ui/ClearableInput"; // v6.16.4 — ضربدرِ پاک‌کردن سرچ
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/form";
 import { faNum, originFa, DEFAULT_ORIGINS } from "@/lib/constants";
 import { catalog, ensureBooted, ownerCounts } from "@/lib/publicData";
 import { fetchPublicLists } from "@/lib/lists";
@@ -130,10 +130,11 @@ export default function SearchPage() {
           run(q);
         }}
       >
-        <Input
+        <ClearableInput
           dir="auto"
           value={q}
           onChange={(e) => setQ(e.target.value)}
+          onClear={() => setQ("")}
           placeholder="نام فیلم، سریال، عضو یا لیست…"
           className="max-w-md flex-1"
           aria-label="جست‌وجوی سراسری"

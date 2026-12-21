@@ -322,3 +322,111 @@ button:not(:disabled):active { scale: 0.97; }
   button:not(:disabled):active { scale: 1; }
   .card-poster img { transition: none; }
 }
+
+/* ============================================================================
+   v6.16.3 — لایهٔ حرکت تازه: هاور بلند‌شدن کارت‌ها، ترنزیشن صفحهٔ پنل،
+   نوار متحرک ژانرها، حباب‌های نوری هیرو و آکاردئون سوالات.
+   همه با احترام به prefers-reduced-motion.
+   ============================================================================ */
+
+/* بلند‌شدن نرم کارت‌ها روی هاور — برای کارت‌های بدون هاورِ اختصاصی */
+.lift {
+  transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 0.28s cubic-bezier(0.2, 0.7, 0.3, 1),
+    border-color 0.28s ease;
+}
+.lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.5);
+}
+
+/* ترنزیشن ورود صفحه — با key روی main در هر ناوبری پنل دوباره اجرا می‌شود */
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-in {
+  animation: pageIn 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* نوار متحرک بی‌پایان ژانرها — محتوای دوبله، حلقهٔ یکنواخت */
+@keyframes marqueeX {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeX 32s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* حباب‌های نوری پشت هیرو — شناور و آرام */
+@keyframes floaty {
+  from { transform: translateY(-8px) scale(1); }
+  to { transform: translateY(10px) scale(1.04); }
+}
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(64px);
+  opacity: 0.5;
+  pointer-events: none;
+  animation: floaty 7s ease-in-out infinite alternate;
+}
+
+/* درخشش کنش اصلی هیرو — نبض ظریف حلقه دور دکمه */
+@keyframes ctaPulse {
+  0% { box-shadow: 0 0 0 0 rgba(195, 77, 255, 0.45); }
+  70% { box-shadow: 0 0 0 10px rgba(195, 77, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(195, 77, 255, 0); }
+}
+.cta-pulse {
+  animation: ctaPulse 2.4s ease-out infinite;
+}
+
+/* آکاردئون سوالات متداول — چرخش نرم نشانگر + بازشدن با ارتفاع خودکار */
+details.faq summary {
+  cursor: pointer;
+  list-style: none;
+}
+details.faq summary::-webkit-details-marker {
+  display: none;
+}
+details.faq summary svg {
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+details.faq[open] summary svg {
+  transform: rotate(180deg);
+}
+details.faq[open] .faq-body {
+  animation: fadeUp 0.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .lift:hover {
+    transition: none;
+    transform: none;
+    box-shadow: none;
+  }
+  .page-in,
+  .marquee-track,
+  .blob,
+  .cta-pulse,
+  details.faq[open] .faq-body {
+    animation: none !important;
+  }
+}

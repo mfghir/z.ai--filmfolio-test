@@ -315,7 +315,8 @@ export default function AppLayout({
           {panelBody}
         </aside>
 
-        <main className="min-w-0 flex-1 px-4 py-6 min-[480px]:px-6 min-[900px]:px-8">{children}</main>
+        {/* v6.16.3 — key={active}: با هر ناوبری صفحه تازه سوار می‌شود و انیمیشن ورود اجرا می‌شود */}
+        <main key={active} className="page-in min-w-0 flex-1 px-4 py-6 min-[480px]:px-6 min-[900px]:px-8">{children}</main>
       </div>
 
       {/* دراور موبایل */}

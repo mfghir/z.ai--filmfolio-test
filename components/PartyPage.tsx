@@ -406,7 +406,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
   /* ---------- لندینگ: ساخت یا پیوستن ---------- */
   if (!room || room === "notfound") {
     return (
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-5xl">
         <h1 className="text-[clamp(1.25rem,4.5vw,1.7rem)] font-extrabold leading-relaxed"><UsersThree size={15} aria-hidden className="ph" /> تماشای گروهی</h1>
         <p className="mt-1.5 max-w-[64ch] text-[13.5px] leading-7 text-mute">
           اتاق بساز، کد ۶ حرفی‌اش را برای دوستانت بفرست، هم‌زمان یک فیلم انتخاب کن و با هم درباره‌اش حرف بزنید —
@@ -545,7 +545,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
 
   /* ---------- نمای اتاق ---------- */
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-5xl">
       <button
         onClick={() => { setRoom(null); setErr(""); window.location.hash = "#/party"; }}
         className="mb-3 rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent hover:text-ink"

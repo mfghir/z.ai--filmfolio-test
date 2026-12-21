@@ -21,14 +21,14 @@ import { getTheme, setTheme, type Theme } from "@/lib/theme";
    هدر sticky است و در همهٔ صفحات عمومی ثابت می‌ماند */
 export default function SiteHeader({
   me,
-  page = "home", // home | users | discover | lists | search | movie — آخرین‌ها صفحات واقعی URLدار
+  page = "home", // home | users | discover | lists | search | movie | about | contact — آخرین‌ها صفحات واقعی URLدار
   onLogin,
   onDash,
   onLogout,
   onSite,
 }: {
   me: AppUser | null;
-  page?: "home" | "users" | "discover" | "lists" | "search" | "movie";
+  page?: "home" | "users" | "discover" | "lists" | "search" | "movie" | "about" | "contact";
   onLogin: () => void;
   onDash: () => void;
   onLogout: () => void;
@@ -67,17 +67,13 @@ export default function SiteHeader({
               { label: "کشف عنوان‌ها", href: "/discover", page: "discover" },
               { label: "لیست‌های اعضا", href: "/lists", page: "lists" },
               { label: "لیست کاربران", href: "/#/users", page: "users" },
+              { label: "درباره ما", href: "/about", page: "about" }, // v6.16.3 — صفحهٔ مستقل
+              { label: "تماس با ما", href: "/contact", page: "contact" }, // v6.16.3 — صفحهٔ مستقل
             ].map((l) => (
               <a key={l.href} href={l.href} className={page === l.page ? realOn : linkCls}>
                 {l.label}
               </a>
             ))}
-            <a href="/#درباره" className={linkCls}>
-              درباره ما
-            </a>
-            <a href="/#تماس" className={linkCls}>
-              تماس با ما
-            </a>
           </nav>
         </div>
 

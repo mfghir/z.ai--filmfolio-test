@@ -12,6 +12,7 @@ import Poster from "@/components/Poster";
 import SiteHeader from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form";
+import ClearableInput from "@/components/ui/ClearableInput"; // v6.16.3 — جست‌وجوی قابل پاک‌کردن
 import { Select, SelectAdd, SelectContent, SelectItem, SelectManage, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Pagination,
@@ -644,18 +645,21 @@ export default function Watchlist({
 
       {/* تولبار */}
       <div className="mt-3 flex flex-wrap gap-2.5">
-        <div className="relative min-w-0 grow basis-[210px]">
-          <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 opacity-45" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" />
-          </svg>
-          <Input
-            value={filter.q}
-            onChange={(e) => setF({ q: e.target.value })}
-            placeholder="جستجوی عنوان، ژانر، سال یا نظر…"
-            className="bg-panel pr-10"
-          />
-        </div>
+        {/* v6.16.3 — جست‌وجوی اصلی با ذره‌بین و ضربدرِ پاک‌کردن */}
+        <ClearableInput
+          value={filter.q}
+          onChange={(e) => setF({ q: e.target.value })}
+          onClear={() => setF({ q: "" })}
+          placeholder="جستجوی عنوان، ژانر، سال یا نظر…"
+          className="min-w-0 grow basis-[210px]"
+          inputClassName="bg-panel"
+          icon={
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+          }
+        />
         <div className="min-w-0 grow basis-[150px]">
           <Select value={filter.sort} onValueChange={(v) => setF({ sort: v as Filter["sort"] })}>
             <SelectTrigger aria-label="مرتب‌سازی">

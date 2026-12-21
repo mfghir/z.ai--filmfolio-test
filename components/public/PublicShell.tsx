@@ -15,7 +15,7 @@ export default function PublicShell({
   page,
   children,
 }: {
-  page: "discover" | "lists" | "search" | "movie";
+  page: "discover" | "lists" | "search" | "movie" | "about" | "contact";
   children: ReactNode;
 }) {
   const [me, setMe] = useState<Parameters<typeof SiteHeader>[0]["me"]>(null);

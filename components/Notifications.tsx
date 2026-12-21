@@ -86,7 +86,7 @@ export default function Notifications({ me }: { me: AppUser }) {
     }`;
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-[clamp(1.25rem,4.5vw,1.7rem)] font-extrabold leading-relaxed">
           اعلان‌ها

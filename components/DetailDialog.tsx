@@ -299,8 +299,9 @@ export default function DetailDialog({
           </div>
         ) : null}
 
-        {/* دو کارت کنار هم (افقی) در تبلت/دسکتاپ — v6.16.2: ستون اطلاعات کمی پهن‌تر */}
-        <div className="mt-4 grid grid-cols-1 gap-3 min-[640px]:grid-cols-[1.12fr_1fr]">
+        {/* دو کارت زیر هم — هر کارت یک بانِ افقی تمام‌عرض (v6.16.3):
+            اطلاعات فیلم با پوستر و شناسه‌ها در یک ردیف، خلاصه زیرش؛ نظر من هم تمام‌عرض */}
+        <div className="mt-4 flex flex-col gap-3">
           {/* کارت اطلاعات فیلم */}
           <section className="rounded-2xl border border-line bg-card p-3.5">
             <h3 className="mb-2.5 flex items-center gap-1.5 border-b border-line pb-2 text-[12.5px] font-extrabold text-ink">

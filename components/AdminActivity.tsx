@@ -9,7 +9,7 @@ export default function AdminActivity() {
   const activity = useMemo(() => loadActivity(), []);
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-5xl">
       <h1 className="text-[clamp(1.35rem,4.5vw,1.9rem)] font-extrabold leading-relaxed">فعالیت سایت</h1>
       <p className="mt-1 text-[13px] text-mute">
         {faNum(activity.length)} رویداد اخیر (جدیدترین اول) — ورود، ثبت‌نام، فالو، تغییر رمز، محتوا و…

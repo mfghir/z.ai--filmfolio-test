@@ -55,7 +55,7 @@ export default function UserDash({
   );
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-5xl">
       <h1 className="text-[clamp(1.35rem,4.5vw,1.9rem)] font-extrabold leading-relaxed">
         سلام <span className="text-accent" dir="auto">{me.name}</span> <HandWaving size={17} aria-hidden className="ph" />
       </h1>

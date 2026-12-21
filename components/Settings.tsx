@@ -223,7 +223,7 @@ export default function Settings({
     "mt-1 w-full rounded-xl border border-line bg-panel px-4 py-3 text-[14px] outline-none placeholder:text-faint focus:border-accent";
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-5xl">
       <h1 className="text-[clamp(1.35rem,4.5vw,1.9rem)] font-extrabold leading-relaxed">تنظیمات</h1>
       <p className="mt-1 text-[13px] text-mute">نام نمایشی، قفل لیست، گزینه‌های فیلتر، ظاهر و پشتیبان‌گیری — در تب‌های زیر.</p>
 

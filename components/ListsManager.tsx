@@ -236,7 +236,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
   /* ---------- نمای جزئیات یک لیست ---------- */
   if (openList) {
     return (
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-5xl">
         <button
           onClick={() => setOpenId(null)}
           className="mb-3 rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent hover:text-ink"
@@ -470,7 +470,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
 
   /* ---------- فهرست همهٔ لیست‌های من ---------- */
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[clamp(1.25rem,4.5vw,1.7rem)] font-extrabold leading-relaxed">لیست‌های من</h1>
         <Button onClick={() => openDlg("create")}><Plus size={15} aria-hidden className="ph" /> لیست جدید</Button>

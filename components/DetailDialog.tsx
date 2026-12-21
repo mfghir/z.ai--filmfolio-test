@@ -47,7 +47,7 @@ export function TrailerFacade({ vid }: { vid: string }) {
   const [thumb, setThumb] = useState(0); // 0=maxres مستقیم 1=hq مستقیم 2=hq پروکسی 3=فال‌بک
   if (thumb >= 3)
     return (
-      <div className="relative flex aspect-video max-h-[430px] w-full flex-col items-center justify-center gap-3 bg-gradient-to-bl from-accent/25 via-card to-warn/15 text-mute">
+      <div className="relative flex aspect-video min-h-[170px] max-h-[430px] w-full shrink-0 flex-col items-center justify-center gap-3 bg-gradient-to-bl from-accent/25 via-card to-warn/15 text-mute">
         <PlayCircle size={34} aria-hidden className="ph text-accent" />
         <span className="text-[12px]">بندانگشتی تریلر در دسترس نیست — ولی می‌توانی ببینی:</span>
         <a
@@ -62,7 +62,7 @@ export function TrailerFacade({ vid }: { vid: string }) {
       </div>
     );
   return (
-    <div className="relative aspect-video max-h-[430px] w-full overflow-hidden bg-black">
+    <div className="relative aspect-video min-h-[170px] max-h-[430px] w-full shrink-0 overflow-hidden bg-black">
       {playing ? (
         <iframe
           src={ytEmbedUrl(vid, true)}
@@ -217,8 +217,10 @@ export default function DetailDialog({
           <DialogCloseX onClose={onClose} />
         </div>
 
-        {/* تریلر — فاساد بندانگشتی (بالای مودال، همه‌عرض، ارتفاع مهارشده) */}
-        <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-black shadow-lg">
+        {/* تریلر — فاساد بندانگشتی (بالای مودال، همه‌عرض، ارتفاع مهارشده)
+            v6.16.4b — shrink-0 چون DialogContent یک flex ستونی با max-h است؛ بدون آن،
+            این باکسِ بدون محتوای in-flow توسط flex-shrink له می‌شد و نوار باریک می‌شد */}
+        <div className="mt-4 shrink-0 overflow-hidden rounded-2xl border border-line bg-black shadow-lg">
           {autoVid ? (
             <>
               <TrailerFacade vid={autoVid} />

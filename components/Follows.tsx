@@ -59,7 +59,7 @@ export default function Follows({
   );
 
   return (
-    <div>
+    <div className="mx-auto max-w-3xl">
       <h1 className="text-[clamp(1.35rem,4.5vw,1.9rem)] font-extrabold leading-relaxed">فالوها</h1>
       <p className="mt-1 text-[13px] text-mute">
         آدم‌های FilmFolio را فالو کن تا لیست‌شان را دنبال کنی؛ فالوکننده‌هایت را هم همین‌جا می‌بینی.

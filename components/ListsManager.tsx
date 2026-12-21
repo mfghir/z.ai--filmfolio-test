@@ -8,6 +8,7 @@ import Avatar from "./Avatar";
 import { Dialog, DialogCloseX, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/form";
+import ClearableInput from "@/components/ui/ClearableInput"; // v6.16.2 — جست‌وجوی قابل پاک‌کردن
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { faNum } from "@/lib/constants";
 import {
@@ -235,7 +236,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
   /* ---------- نمای جزئیات یک لیست ---------- */
   if (openList) {
     return (
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-3xl">
         <button
           onClick={() => setOpenId(null)}
           className="mb-3 rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent hover:text-ink"
@@ -423,10 +424,11 @@ export default function ListsManager({ me }: { me: AppUser }) {
                 <DialogTitle>افزودن فیلم به «{openList.title}»</DialogTitle>
                 <DialogCloseX onClose={() => setPickerOpen(false)} />
               </div>
-              <Input
+              <ClearableInput
                 dir="auto"
                 value={pickQ}
                 onChange={(e) => setPickQ(e.target.value)}
+                onClear={() => setPickQ("")}
                 placeholder="جست‌وجو در عنوان‌های لیست خودت…"
                 className="mt-3"
                 autoFocus
@@ -468,7 +470,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
 
   /* ---------- فهرست همهٔ لیست‌های من ---------- */
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-3xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[clamp(1.25rem,4.5vw,1.7rem)] font-extrabold leading-relaxed">لیست‌های من</h1>
         <Button onClick={() => openDlg("create")}><Plus size={15} aria-hidden className="ph" /> لیست جدید</Button>

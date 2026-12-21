@@ -8,6 +8,7 @@ import ConfirmModal from "./ConfirmModal";
 import { Dialog, DialogCloseX, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form";
+import ClearableInput from "@/components/ui/ClearableInput"; // v6.16.2 — جست‌وجوی قابل پاک‌کردن
 import { faNum } from "@/lib/constants";
 import { renderWithMentions } from "@/lib/mentions";
 import {
@@ -506,10 +507,11 @@ export default function PartyPage({ me }: { me: AppUser }) {
                 <DialogTitle>فیلم جاری اتاق را انتخاب کن</DialogTitle>
                 <DialogCloseX onClose={() => setPickOpen(false)} />
               </div>
-              <Input
+              <ClearableInput
                 dir="auto"
                 value={pickQ}
                 onChange={(e) => setPickQ(e.target.value)}
+                onClear={() => setPickQ("")}
                 placeholder="جست‌وجو در کاتالوگ…"
                 className="mt-3"
                 autoFocus
@@ -792,10 +794,11 @@ export default function PartyPage({ me }: { me: AppUser }) {
               <DialogTitle>فیلم جاری را عوض کن</DialogTitle>
               <DialogCloseX onClose={() => setPickOpen(false)} />
             </div>
-            <Input
+            <ClearableInput
               dir="auto"
               value={pickQ}
               onChange={(e) => setPickQ(e.target.value)}
+              onClear={() => setPickQ("")}
               placeholder="جست‌وجو در کاتالوگ…"
               className="mt-3"
               autoFocus

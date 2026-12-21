@@ -47,7 +47,7 @@ export default function AdminOverview({
   );
 
   return (
-    <div>
+    <div className="mx-auto max-w-3xl">
       <h1 className="text-[clamp(1.35rem,4.5vw,1.9rem)] font-extrabold leading-relaxed">نمای کلی سایت</h1>
       <p className="mt-1 text-[13px] text-mute">
         سلام ادمین — خلاصهٔ وضعیت FilmFolio: کاربران، محتوا و فعالیت.

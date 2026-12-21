@@ -26,14 +26,15 @@ import { movieComments, movieVotes, loadUsers, type AppUser } from "@/lib/storag
 import { renderWithMentions } from "@/lib/mentions";
 import { wikiSummary, type WikiSummary } from "@/lib/wiki";
 import { trailerSearchUrl } from "@/lib/utils";
-import { trailerVideo, ytThumb, ytEmbedUrl } from "@/lib/trailers"; // v6.16.1 — تریلر خودکار کاتالوگ
+import { trailerVideo, ytThumb, ytEmbedUrl, cachedAutoTrailer, fetchAutoTrailer } from "@/lib/trailers"; // v6.16.1+2 — تریلر خودکار کاتالوگ + زمان اجرا
 
-/* مودال جزئیات عنوان — v6.16.1:
+/* مودال جزئیات عنوان — v6.16.2:
    · تریلر به‌صورت «فاساد» (بندانگشتی یوتیوب + دکمهٔ پخش) — با کلیک پخش‌کننده جایگزین می‌شود؛
-     حتی اگر embed مسدود باشد باکس خالی/خاکستری نمی‌ماند. برای کاتالوگ سایت تریلرها از قبل
-     خودکار پیدا و در data/trailers.json ذخیره شده‌اند؛ لینک دستی صاحب لیست اولویت دارد.
-   · جداسازی کامل «اطلاعات فیلم» (پوستر، شناسه‌ها، IMDb، خلاصهٔ رسمی) از «نظر من»
-     (وضعیت، امتیاز شخصی، تاریخ تماشا، متن نظر، ویس) در دو کارت جداگانه با تیتر.
+     حتی اگر embed مسدود باشد باکس خالی/خاکستری نمی‌ماند. منبع تریلر به‌ترتیب:
+     لینک دستی صاحب لیست > نقشهٔ ثابت کاتالوگ (data/trailers.json) > جست‌وجوی خودکار زمانِ اجرا
+     (مثل خلاصهٔ ویکی — برای هر عنوانی کار می‌کند و در localStorage کش می‌شود).
+   · جداسازی کامل «اطلاعات فیلم» از «نظر من» در دو کارت که در تبلت/دسکتاپ کنار هم
+     (چیدمان افقی) می‌آیند؛ در موبایل برای خوانایی زیر هم می‌مانند.
    · بازخورد بینندگان (رأی + کامنت‌ها) بخش مستقل خودش است. */
 
 /* فاساد پخش‌کنندهٔ تریلر — بندانگشتی با دکمهٔ پخش؛ کلیک → iframe با پخش خودکار */
@@ -119,6 +120,9 @@ export default function DetailDialog({
 }) {
   /* خلاصهٔ خودکار — undefined = در حال دریافت، null = پیدا نشد */
   const [wiki, setWiki] = useState<WikiSummary | undefined>(undefined);
+  /* v6.16.2 — تریلر خودکار زمان اجرا (مثل خلاصهٔ ویکی): undefined = در حال
+     جست‌وجو، null = پیدا نشد، string = videoId کش‌شده/تازه */
+  const [rtVid, setRtVid] = useState<string | null | undefined>(undefined);
   /* v6.16 — ورود لینک تریلر از داخل مودال (فقط صاحب لیست) */
   const [trailerDraft, setTrailerDraft] = useState("");
   const [trailerMsg, setTrailerMsg] = useState("");
@@ -145,6 +149,27 @@ export default function DetailDialog({
     setTrailerMsg("");
     setTrailerForm(false);
   }, [itemId, item?.trailer]);
+  /* v6.16.2 — تریلر خودکار زمان اجرا برای عنوان‌های بیرون از منابع ثابت */
+  useEffect(() => {
+    setRtVid(undefined);
+    const it = item;
+    if (!it) return;
+    const base = trailerVideo(it);
+    if (base && "vid" in base) return; // لینک دستی یا نقشهٔ کاتالوگ داریم
+    const cached = cachedAutoTrailer(it.t, it.year);
+    if (cached) {
+      setRtVid(cached); // از کش محلی — آنی
+      return;
+    }
+    let dead = false;
+    fetchAutoTrailer(it.t, it.year).then((v) => {
+      if (!dead) setRtVid(v);
+    });
+    return () => {
+      dead = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itemId, item?.t, item?.year]);
 
   if (!item) return null;
 
@@ -154,8 +179,10 @@ export default function DetailDialog({
   const stats = canVote ? movieVotes(ownerUid!, item.id, viewer!.id) : null;
   /* کامنت‌های منتشرشده (تأییدشدهٔ صاحب لیست) + کامنتِ خودِ بیننده حتی اگر منتظر تأیید باشد */
   const comments = ownerUid ? movieComments(ownerUid, item.id, viewer?.id ?? null) : [];
-  /* تریلر: لینک دستی صاحب لیست > تریلر خودکار کاتالوگ (v6.16.1) */
+  /* تریلر: لینک دستی صاحب لیست > تریلر خودکار کاتالوگ > جست‌وجوی زمان اجرا (v6.16.2) */
   const trailer = trailerVideo(item);
+  const rtLoading = rtVid === undefined && !(trailer && "vid" in trailer);
+  const autoVid = trailer && "vid" in trailer ? trailer.vid : rtVid || null;
   const isOwner = !readOnly && !!onPatch;
 
   const saveTrailer = () => {
@@ -182,12 +209,30 @@ export default function DetailDialog({
 
         {/* تریلر — فاساد بندانگشتی (بالای مودال، همه‌عرض) */}
         <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-black shadow-lg">
-          {trailer ? (
-            <TrailerFacade vid={trailer.vid} />
+          {autoVid ? (
+            <>
+              <TrailerFacade vid={autoVid} />
+              {trailer && "external" in trailer && (
+                <a
+                  href={trailer.external}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  className="block bg-card px-4 py-2.5 text-center text-[12px] font-bold text-accent"
+                >
+                  تماشا با لینک ثبت‌شدهٔ من ↗
+                </a>
+              )}
+            </>
+          ) : rtLoading ? (
+            <div className="flex flex-col items-center justify-center gap-2.5 bg-card px-4 py-7 text-center">
+              <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-line border-t-accent" aria-hidden />
+              <p className="text-[12.5px] text-mute">در حال پیدا کردن تریلر از یوتیوب…</p>
+            </div>
           ) : (
             <div className="flex flex-col items-center justify-center gap-2 bg-card px-4 py-7 text-center">
               <PlayCircle size={26} aria-hidden className="ph text-faint" />
-              <p className="text-[12.5px] text-mute">برای این عنوان تریلر یوتیوبی ثبت نشده.</p>
+              <p className="text-[12.5px] text-mute">برای این عنوان تریلر یوتیوبی پیدا نشد.</p>
               <a
                 href={trailerSearchUrl(item.t, item.year)}
                 target="_blank"
@@ -254,8 +299,8 @@ export default function DetailDialog({
           </div>
         ) : null}
 
-        {/* دو کارت جدا: اطلاعات فیلم (خنثی) | نظر من (بنفش) — v6.16.1 */}
-        <div className="mt-4 grid grid-cols-1 gap-3 min-[760px]:grid-cols-2">
+        {/* دو کارت کنار هم (افقی) در تبلت/دسکتاپ — v6.16.2: ستون اطلاعات کمی پهن‌تر */}
+        <div className="mt-4 grid grid-cols-1 gap-3 min-[640px]:grid-cols-[1.12fr_1fr]">
           {/* کارت اطلاعات فیلم */}
           <section className="rounded-2xl border border-line bg-card p-3.5">
             <h3 className="mb-2.5 flex items-center gap-1.5 border-b border-line pb-2 text-[12.5px] font-extrabold text-ink">

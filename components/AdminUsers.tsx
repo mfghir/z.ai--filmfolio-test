@@ -76,7 +76,7 @@ export default function AdminUsers({ me, onOpenProfile }: { me: AppUser; onOpenP
   };
 
   return (
-    <div>
+    <div className="mx-auto max-w-3xl">
       <h1 className="text-[clamp(1.35rem,4.5vw,1.9rem)] font-extrabold leading-relaxed">
         مدیریت کاربران ({faNum(users.length)} نفر)
       </h1>

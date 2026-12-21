@@ -10,9 +10,10 @@ import { Input } from "@/components/ui/form";
 import { faNum, originFa, DEFAULT_ORIGINS } from "@/lib/constants";
 import { catalog, ensureBooted, ownerCounts } from "@/lib/publicData";
 import { fetchPublicLists } from "@/lib/lists";
-import { loadUsers } from "@/lib/storage";
+import { isListedIn, loadUsers } from "@/lib/storage";
 import type { AppUser } from "@/lib/storage";
 import type { MovieList } from "@/lib/types";
+import { normText } from "@/lib/utils"; // v6.16 — جست‌وجوی مقاوم به ی/ک عربی و نیم‌فاصله
 
 /* ============================================================================
    جست‌وجوی سراسری با URL مستقل (v6.2 — فاز ۳ بازسازی)
@@ -30,6 +31,7 @@ export default function SearchPage() {
   const [booted, setBooted] = useState(false);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [lists, setLists] = useState<MovieList[] | null>(null);
+  const [me, setMe] = useState<AppUser | null>(null);
 
   const run = useCallback((query: string) => {
     history.pushState(null, "", query ? `/search?q=${encodeURIComponent(query)}` : "/search");
@@ -39,7 +41,8 @@ export default function SearchPage() {
 
   useEffect(() => {
     void (async () => {
-      await ensureBooted();
+      const r = await ensureBooted();
+      setMe(r.me);
       setBooted(true);
       setCounts(ownerCounts());
       setLists(await fetchPublicLists());
@@ -68,29 +71,46 @@ export default function SearchPage() {
   }, [q, submitted]);
 
   const query = submitted.trim().toLowerCase();
+  const nq = normText(submitted); // v6.16 — عبارت نرمال‌شده برای مقایسهٔ فارسی/عربی
 
   /* نتیجه‌ها — محاسبهٔ سبک سمت کلاینت روی کِش */
   const movies = useMemo(() => {
-    if (!query) return [];
+    if (!nq) return [];
     return catalog()
-      .filter((it) => it.t.toLowerCase().includes(query) || String(it.year ?? "") === query)
+      .filter(
+        (it) =>
+          normText(it.t).includes(nq) ||
+          String(it.year ?? "") === query ||
+          normText(it.genre ?? "").includes(nq)
+      )
       .slice(0, 24);
-  }, [query]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nq, query]);
 
   const members = useMemo(() => {
-    if (!query || !booted) return [] as AppUser[];
-    /* v6.13 — جستجوی عضو با نام «و» کد پروفایل (مثل GN7GYS) */
+    if (!nq || !booted) return [] as AppUser[];
+    /* v6.16 — جستجوی عضو با نام/کد، نرمال‌سازی فارسی (ی/ک عربی، نیم‌فاصله، اعراب) و
+       فقط اعضایی که لیست‌شان از فهرست‌های عمومی حذف نشده (حالت link/private) */
     return loadUsers()
-      .filter((u) => u.name.toLowerCase().includes(query) || u.id.toLowerCase().includes(query))
+      .filter(
+        (u) =>
+          isListedIn(u, me) &&
+          (normText(u.name).includes(nq) || u.id.toLowerCase().includes(query))
+      )
       .slice(0, 12);
-  }, [query, booted]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nq, query, booted, me]);
 
   const foundLists = useMemo(() => {
-    if (!query) return [] as MovieList[];
+    if (!nq) return [] as MovieList[];
     return (lists ?? [])
-      .filter((l) => l.title.toLowerCase().includes(query) || (l.description ?? "").toLowerCase().includes(query))
+      .filter(
+        (l) =>
+          normText(l.title).includes(nq) || normText(l.description ?? "").includes(nq) || normText(l.ownerName ?? "").includes(nq)
+      )
       .slice(0, 12);
-  }, [query, lists]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nq, lists]);
 
   const empty = query && movies.length === 0 && members.length === 0 && foundLists.length === 0;
 

@@ -27,6 +27,7 @@ export type ProfileRow = {
   role: "user" | "moderator" | "admin";
   provider: string;
   created_at: string;
+  list_privacy?: string | null; // v6.16 — حالت قفل لیست شخصی: public | followers | link | private
 };
 type UserDataRow = { uid: string; store: Store };
 type AvatarRow = { uid: string; image_url: string | null };
@@ -297,6 +298,16 @@ export async function updateProfileRole(uid: string, role: ProfileRow["role"]): 
   const { error } = await supabase.from("profiles").update({ role }).eq("id", uid);
   if (error) {
     console.warn("updateRole:", error.message);
+    return false;
+  }
+  return true;
+}
+
+/* v6.16 — ذخیرهٔ حالت قفل لیست شخصی (profiles.list_privacy)؛ RLS اجازهٔ ویرایش پروفایل خود را می‌دهد */
+export async function updateListPrivacyRow(uid: string, privacy: string): Promise<boolean> {
+  const { error } = await supabase.from("profiles").update({ list_privacy: privacy }).eq("id", uid);
+  if (error) {
+    console.warn("listPrivacy:", error.message);
     return false;
   }
   return true;

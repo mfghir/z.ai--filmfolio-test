@@ -1,6 +1,6 @@
 "use client";
 
-import { Cards, FilmSlate, Globe, Handshake, LockSimple, PencilSimple, Plus, Trash, X } from "@phosphor-icons/react"; // v6.14 — فسفر
+import { Cards, FilmSlate, Globe, Handshake, LinkSimple, LockSimple, PencilSimple, Plus, Trash, Users, X } from "@phosphor-icons/react"; // v6.14 — فسفر
 
 import { useEffect, useMemo, useState } from "react";
 import ConfirmModal from "./ConfirmModal";
@@ -184,12 +184,24 @@ export default function ListsManager({ me }: { me: AppUser }) {
       .slice(0, 24);
   }, [myItems, pickQ, openList]);
 
-  const visChip = (l: MovieList) =>
-    l.visibility === "public" ? (
-      <span className="rounded-full bg-success/12 px-2.5 py-1 text-[11px] font-bold text-success"><Globe size={15} aria-hidden className="ph" /> عمومی</span>
-    ) : (
+  /* v6.16 — نشان وضعیت visibility برای هر چهار حالت */
+  const visChip = (l: MovieList) => {
+    if (l.visibility === "public")
+      return (
+        <span className="rounded-full bg-success/12 px-2.5 py-1 text-[11px] font-bold text-success"><Globe size={15} aria-hidden className="ph" /> عمومی</span>
+      );
+    if (l.visibility === "followers")
+      return (
+        <span className="rounded-full bg-accent/12 px-2.5 py-1 text-[11px] font-bold text-accent"><Users size={15} aria-hidden className="ph" /> فقط فالوها</span>
+      );
+    if (l.visibility === "link")
+      return (
+        <span className="rounded-full bg-warn/12 px-2.5 py-1 text-[11px] font-bold text-warn"><LinkSimple size={15} aria-hidden className="ph" /> فقط با لینک</span>
+      );
+    return (
       <span className="rounded-full bg-warn/12 px-2.5 py-1 text-[11px] font-bold text-warn"><LockSimple size={15} aria-hidden className="ph" /> خصوصی</span>
     );
+  };
 
   /* ---------- v6.3 — سبد تماشای مشترک: دعوت/حذف هم‌سفر (فقط صاحب لیست) ---------- */
   const invite = async () => {
@@ -638,6 +650,8 @@ function ListFormDialog({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="public"><Globe size={15} aria-hidden className="ph" /> عمومی — در پروفایلم دیده می‌شود</SelectItem>
+                  <SelectItem value="followers"><Users size={15} aria-hidden className="ph" /> فقط فالوها — فالوهای من یا فالوکننده‌ها</SelectItem>
+                  <SelectItem value="link"><LinkSimple size={15} aria-hidden className="ph" /> فقط با لینک — از صفحات عمومی حذف؛ لینک برای همه باز است</SelectItem>
                   <SelectItem value="private"><LockSimple size={15} aria-hidden className="ph" /> خصوصی — فقط خودم می‌بینم</SelectItem>
                 </SelectContent>
               </Select>

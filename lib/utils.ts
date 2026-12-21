@@ -24,3 +24,19 @@ export function youtubeEmbed(url: string): string | null {
 /* لینک تریلر ذخیره نشده → جست‌وجوی خودکار «عنوان + سال + trailer» در یوتیوب */
 export const trailerSearchUrl = (title: string, year: number | null) =>
   `https://www.youtube.com/results?search_query=${encodeURIComponent(`${title}${year ? ` ${year}` : ""} trailer`)}`;
+
+/* v6.16 — نرمال‌سازی متن برای جست‌وجو: ی/ک عربی → فارسی، حذف اعراب و نیم‌فاصله،
+   یک‌سان‌سازی همزه‌ها — تا جست‌وجوی نام کاربر با هر صفحه‌کلیدی نتیجه بدهد */
+export const normText = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "") // اعراب، تشدید، کشیده
+    .replace(/[\u200c\u200e\u200f]/g, " ") // نیم‌فاصله و نشانه‌های جهت → فاصله
+    .replace(/[يۍ]/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/[ۀة]/g, "ه")
+    .replace(/[أإٱ]/g, "ا")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ی")
+    .replace(/\s+/g, " ")
+    .trim();

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ImageSquare, Moon, Printer, Sun, Trash } from "@phosphor-icons/react"; // v6.14 — فسفر
+import { Bell, Check, Eye, EyeSlash, Globe, ImageSquare, LinkSimple, LockSimple, Moon, Printer, Sun, Trash, Users } from "@phosphor-icons/react"; // v6.14 — فسفر
 
 import { useEffect, useRef, useState } from "react";
 import Avatar from "@/components/Avatar";
@@ -18,8 +18,10 @@ import {
   renameUser,
   saveStore,
   setAvatar,
+  setListPrivacy,
   type AppUser,
 } from "@/lib/storage";
+import type { ListPrivacy } from "@/lib/types";
 
 /* صفحهٔ تنظیمات — تصویر پروفایل، تغییر نام، پشتیبان، بازیابی لیست و حذف اکانت */
 export default function Settings({
@@ -41,6 +43,62 @@ export default function Settings({
   const [delConfirm, setDelConfirm] = useState(false);
   /* v6.4 — مجوز اعلان سیستمی مرورگر (فقط در همین مرورگر معنا دارد) */
   const [pushPerm, setPushPerm] = useState<NotificationPermission | null>(null);
+  /* v6.16 — حالت قفل لیست شخصی */
+  const [privacy, setPrivacyState] = useState<ListPrivacy>(me.listPrivacy ?? "public");
+  const [privacyMsg, setPrivacyMsg] = useState("");
+
+  /* v6.16 — چهار حالت حریم خصوصی لیست شخصی */
+  const PRIVACY_OPTS: { key: ListPrivacy; icon: React.ReactNode; title: string; desc: string }[] = [
+    {
+      key: "public",
+      icon: <Globe size={17} aria-hidden className="ph" />,
+      title: "عمومی",
+      desc: "همه می‌بینند — در لیست کاربران، جست‌وجو و پروفایلت.",
+    },
+    {
+      key: "followers",
+      icon: <Users size={17} aria-hidden className="ph" />,
+      title: "فقط فالوها",
+      desc: "فقط کسانی که تو را فالو کرده‌اند یا تو فالو داری، لیستت را می‌بینند؛ بقیه پیام قفل می‌بینند.",
+    },
+    {
+      key: "link",
+      icon: <LinkSimple size={17} aria-hidden className="ph" />,
+      title: "فقط با لینک",
+      desc: "در هیچ صفحهٔ عمومی سایت (کاربران، سرچ، کشف) نشان داده نمی‌شوی؛ ولی هر کسی — حتی کسی که عضو سایت نیست — با لینک لیستت می‌تواند ببیند.",
+    },
+    {
+      key: "private",
+      icon: <LockSimple size={17} aria-hidden className="ph" />,
+      title: "کاملاً خصوصی",
+      desc: "فقط خودت لیستت را می‌بینی؛ نه در فهرست‌ها هستی و نه با لینک باز می‌شود.",
+    },
+  ];
+
+  const applyPrivacy = (v: ListPrivacy) => {
+    setPrivacyState(v);
+    setListPrivacy(me.id, v);
+    logActivity("privacy-change", me.id, me.name, v);
+    setPrivacyMsg(
+      v === "public"
+        ? "لیستت عمومی شد ✔ همه می‌توانند ببینند."
+        : v === "followers"
+          ? "لیستت قفل شد — فقط فالوهایت می‌بینند ✔"
+          : v === "link"
+            ? "لیستت از صفحات عمومی حذف شد — فقط با لینک باز می‌شود ✔"
+            : "لیستت کاملاً خصوصی شد ✔"
+    );
+  };
+
+  const copyListLink = async () => {
+    const url = `${location.origin}/#/u/${encodeURIComponent(me.id)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setPrivacyMsg("لینک لیستت کپی شد ✔ همین را برای هر کسی بفرست.");
+    } catch {
+      prompt("لینک لیست:", url);
+    }
+  };
 
   /* تم واقعی بعد از mount خوانده شود — با prerender تداخل نداشته باشد */
   useEffect(() => setThemeState(getTheme()), []);
@@ -244,13 +302,65 @@ export default function Settings({
         </div>
       </section>
 
+      {/* v6.16 — قفل لیست و حریم خصوصی */}
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+        <h2 className="text-[14.5px] font-extrabold"><LockSimple size={15} aria-hidden className="ph" /> قفل لیست و حریم خصوصی</h2>
+        <p className="mt-1 text-[12px] leading-6 text-faint">
+          تعیین کن لیست فیلم‌هایت چه کسانی ببینند. این حالت روی پروفایل عمومی‌ات، لیست کاربران و جست‌وجو اعمال می‌شود.
+        </p>
+        <div className="mt-3 grid grid-cols-1 gap-2 min-[620px]:grid-cols-2">
+          {PRIVACY_OPTS.map((o) => (
+            <button
+              key={o.key}
+              onClick={() => applyPrivacy(o.key)}
+              aria-pressed={privacy === o.key}
+              className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3.5 text-right transition ${
+                privacy === o.key
+                  ? "border-accent bg-accent/8"
+                  : "border-line bg-card hover:border-faint"
+              }`}
+            >
+              <span
+                className={`grid size-9 shrink-0 place-items-center rounded-xl ${
+                  privacy === o.key ? "bg-accent/15 text-accent" : "bg-panel text-mute"
+                }`}
+                aria-hidden
+              >
+                {o.icon}
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="flex items-center gap-1.5 text-[13px]" dir="auto">
+                  {o.title}
+                  {privacy === o.key && <Check size={13} aria-hidden className="ph text-accent" />}
+                </b>
+                <span className="mt-0.5 block text-[11.5px] leading-6 text-faint">{o.desc}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+          <button
+            onClick={copyListLink}
+            className="rounded-xl border border-line bg-card px-4 py-2.5 text-[12.5px] text-mute transition hover:border-accent hover:text-ink"
+          >
+            <LinkSimple size={15} aria-hidden className="ph" /> کپی لینک لیست من
+          </button>
+          <span className="inline-flex items-center gap-1.5 text-[11.5px] text-faint">
+            <Eye size={13} aria-hidden className="ph" />
+            حالت فعلی: <b className="text-ink">{PRIVACY_OPTS.find((o) => o.key === privacy)?.title}</b>
+            <EyeSlash size={13} aria-hidden className="ph" />
+          </span>
+        </div>
+        {privacyMsg && <p className="mt-2 text-[12px] text-success">{privacyMsg}</p>}
+      </section>
+
       {/* v6.15 — مدیریت گزینه‌های فیلترها: ویرایش نام، حذف و بازگردانی */}
       <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
         <h2 className="text-[14.5px] font-extrabold">گزینه‌های فیلترها</h2>
         <p className="mt-1 text-[12px] leading-6 text-faint">
-          چهار فیلتر لیست (کشور، نوع، نظر من، ژانر) را همین‌جا مدیریت کن: نام هر گزینه — حتی گزینه‌های از پیش
-          موجود — را عوض کن، از فهرست حذفش کن یا برگردان. با هر بار رد شدن ماوس روی گزینه‌ها، دکمه‌های
-          ویرایش و حذف پیدا می‌شوند.
+          چهار فیلتر لیست (کشور، نوع، نظر من، ژانر) را مدیریت کن: نام هر گزینه — حتی گزینه‌های از پیش
+          موجود — را عوض کن، از فهرست حذفش کن یا برگردان. از v6.16 همین مدیریت با ردیف «ویرایش و حذف
+          گزینه‌ها…» داخل خود هر دراپ‌داون فیلتر هم باز می‌شود.
         </p>
         <div className="mt-3">
           <LabelManager uid={me.id} userName={me.name} />

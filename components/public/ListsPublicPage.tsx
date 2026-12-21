@@ -146,6 +146,11 @@ export default function ListsPublicPage() {
                 <span className="text-[12.5px] font-bold" dir="auto">{list.ownerName ?? "عضو"}</span>
               </a>
               <span className="rounded-full bg-card px-2.5 py-1 text-[11.5px] text-faint">{faNum(list.items.length)} عنوان</span>
+              {list.visibility !== "public" && (
+                <span className="rounded-full bg-warn/12 px-2.5 py-1 text-[11px] font-bold text-warn">
+                  {list.visibility === "link" ? "این لیست فقط با لینک دیده می‌شود" : "این لیست فقط برای فالوها باز است"}
+                </span>
+              )}
               <span className="text-[11.5px] text-faint">آخرین ویرایش: {faDate(list.updatedAt)}</span>
             </div>
           )}

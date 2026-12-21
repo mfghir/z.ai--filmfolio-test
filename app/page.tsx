@@ -6,8 +6,21 @@ import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import AppLayout from "@/components/AppLayout";
 import Landing from "@/components/Landing";
+import { Button } from "@/components/ui/button";
+import { LockSimple } from "@phosphor-icons/react"; // v6.16 — صفحهٔ قفل لیست
 import { authSignOut, supabase } from "@/lib/db";
-import { bootApp, dbState, loadUsers, logActivity, onData, type AppUser } from "@/lib/storage";
+import {
+  bootApp,
+  canViewList,
+  dbState,
+  followUser,
+  isFollowing,
+  loadUsers,
+  logActivity,
+  onData,
+  unfollowUser,
+  type AppUser,
+} from "@/lib/storage";
 
 /* ============================================================================
    v6.9 — code-splitting (یافتهٔ ممیزی Lighthouse فاز ۱۰): مهمانِ لندینگ فقط
@@ -203,6 +216,58 @@ export default function FilmFolio() {
 
   if (view.kind === "profile") {
     const target = loadUsers().find((u) => u.id === view.uid);
+    /* v6.16 — قفل لیست: اگر بیننده مجاز نبود (حالت «فقط فالوها» یا «خصوصی») پیام قفل نشان داده می‌شود؛
+       حالت «فقط با لینک» با لینک مستقیم برای همه باز است */
+    if (target && !canViewList(target, session)) {
+      return (
+        <div className="min-h-dvh">
+          <SiteHeader
+            me={session}
+            page="users"
+            onLogin={goAuth}
+            onDash={() => nav("#/dash")}
+            onLogout={handleLogout}
+            onSite={nav}
+          />
+          <main className="mx-auto max-w-xl px-4 pb-16 pt-14 min-[480px]:px-6">
+            <div className="rounded-3xl border border-dashed border-line bg-panel px-6 py-12 text-center">
+              <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-warn/12 text-warn">
+                <LockSimple size={26} aria-hidden className="ph" />
+              </div>
+              <h1 className="mt-4 text-[clamp(1.2rem,4.5vw,1.6rem)] font-extrabold leading-relaxed" dir="auto">
+                لیستِ {target.name} قفل است
+              </h1>
+              <p className="mx-auto mt-2.5 max-w-[48ch] text-[13px] leading-7 text-mute">
+                {target.listPrivacy === "private"
+                  ? "صاحب این لیست آن را کاملاً خصوصی کرده — فقط خودش می‌تواند محتوایش را ببیند."
+                  : "این لیست فقط برای فالوهای صاحبش باز می‌شود — با فالو متقابل (تو او را فالو کنی یا او تو را) قفل باز می‌شود."}
+              </p>
+              {!session && (
+                <Button className="mt-5" onClick={goAuth}>
+                  ورود یا ثبت‌نام
+                </Button>
+              )}
+              {session && session.id !== target.id && target.listPrivacy === "followers" && (
+                <Button
+                  className="mt-5"
+                  onClick={() => {
+                    if (isFollowing(session.id, target.id)) {
+                      unfollowUser(session.id, target.id);
+                      logActivity("unfollow", session.id, session.name, target.name);
+                    } else {
+                      followUser(session.id, target.id);
+                      logActivity("follow", session.id, session.name, target.name);
+                    }
+                  }}
+                >
+                  {isFollowing(session.id, target.id) ? "✓ فالو‌شده — لغو" : `+ فالو ${target.name}`}
+                </Button>
+              )}
+            </div>
+          </main>
+        </div>
+      );
+    }
     if (target) {
       /* v6.13 — پروفایل عمومی حالا با نوبار یکسانِ سایت بالا می‌آید و لیست داخلش
          embedded است؛ دیگر نوبار دوم داخل کادر خط‌چین رندر نمی‌شود (باگ عکس کاربر) */

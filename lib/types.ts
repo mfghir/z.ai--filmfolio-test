@@ -52,7 +52,15 @@ export type Filter = {
 
 /* ---------- لیست‌های کاربری (v6.0 — §۵٫۴ سند design.me) ---------- */
 
-export type ListVisibility = "public" | "private";
+/* v6.16 — چهار حالت حریم خصوصی:
+   · public    — عمومی؛ در پروفایل و دایرکتوری‌ها دیده می‌شود
+   · followers — فقط افرادی که صاحب لیست فالو دارد یا او را فالو کرده‌اند
+   · link      — از همهٔ صفحات عمومی سایت حذف؛ فقط با لینک مستقیم باز می‌شود (حتی برای مهمان)
+   · private   — کامل قفل؛ فقط صاحب لیست */
+export type ListVisibility = "public" | "followers" | "link" | "private";
+
+/* v6.16 — همان حالت‌ها برای «لیست شخصی» هر کاربر — در profiles.list_privacy ذخیره می‌شود */
+export type ListPrivacy = ListVisibility;
 
 export type ListItemRow = {
   id: string;

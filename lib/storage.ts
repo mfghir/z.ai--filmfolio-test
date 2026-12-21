@@ -1,7 +1,7 @@
 "use client";
 
 import seedData from "@/data/movies.json";
-import type { Item, Label, Store } from "./types";
+import type { Item, Label, ListPrivacy, Store } from "./types";
 import { DEFAULT_GENRES, DEFAULT_ORIGINS, DEFAULT_TYPES, STATES, mergeLabels } from "./constants";
 import {
   fetchAll,
@@ -18,6 +18,7 @@ import {
   setAvatarRow,
   clearAvatarRow,
   ensureProfile,
+  updateListPrivacyRow,
   type ProfileRow,
   type FeedbackRow,
   type FetchAllData,
@@ -40,6 +41,7 @@ export type AppUser = {
   email?: string | null;
   role: "user" | "moderator" | "admin";
   createdAt: number;
+  listPrivacy: ListPrivacy; // v6.16 — حالت قفل لیست شخصی
 };
 
 /* قدیمی: ادمین با آی‌دی ثابت بود؛ الان با role در پروفایل مشخص می‌شود */
@@ -106,6 +108,8 @@ export const dbState = () => ({
 });
 
 /* ---------- تبدیل ردیف دیتابیس ← اپ ---------- */
+const PRIVACIES: ListPrivacy[] = ["public", "followers", "link", "private"];
+
 const toAppUser = (p: ProfileRow): AppUser => ({
   id: p.id,
   name: p.username,
@@ -113,6 +117,9 @@ const toAppUser = (p: ProfileRow): AppUser => ({
   email: p.email,
   role: p.role === "admin" ? "admin" : p.role === "moderator" ? "moderator" : "user",
   createdAt: Date.parse(p.created_at),
+  listPrivacy: PRIVACIES.includes(p.list_privacy as ListPrivacy)
+    ? (p.list_privacy as ListPrivacy)
+    : "public",
 });
 
 /* ---------- لاگ فعالیت سایت ---------- */
@@ -264,6 +271,7 @@ export const activityFa: Record<string, string> = {
   "list-delete": "حذف لیست",
   "list-add": "افزودن فیلم به لیست",
   "list-share": "اشتراک‌گذاری لیست با هم‌سفر",
+  "privacy-change": "تغییر حالت قفل لیست",
   "party-create": "ساخت اتاق تماشای گروهی",
   "party-movie": "تعویض فیلم اتاق تماشا",
   "party-close": "بستن اتاق تماشا",
@@ -316,6 +324,48 @@ export function unfollowUser(uid: string, target: string) {
     notify();
     void deleteFollowRow(uid, target);
   }
+}
+
+/* ---------- v6.16 — قفل لیست شخصی (public | followers | link | private) ---------- */
+
+/* رابطهٔ فالو دوطرفه: یکی دیگری را فالو کرده باشد — مبنای حالت «فقط فالوها» */
+export const relatedByFollow = (a: string, b: string) =>
+  a === b || isFollowing(a, b) || isFollowing(b, a);
+
+/* آیا بیننده اجازه دارد محتوای لیست شخصی این کاربر را باز کند؟
+   · private    — فقط خودش (و ادمین)
+   · followers  — فقط فالوِ دوطرفه
+   · link       — لینک مستقیم برای همه باز است؛ اما از فهرست‌های عمومی حذف شده (isListedIn)
+   · public     — برای همه */
+export function canViewList(target: AppUser, viewer: AppUser | null): boolean {
+  if (viewer && (viewer.id === target.id || viewer.role === "admin")) return true;
+  if (target.listPrivacy === "private") return false;
+  if (target.listPrivacy === "followers") return !!viewer && relatedByFollow(viewer.id, target.id);
+  return true; // public و link
+}
+
+/* آیا کارت این کاربر در فهرست‌های عمومی سایت (لیست کاربران، سرچ، لندینگ) نشان داده شود؟
+   حالت link و private از همهٔ دایرکتوری‌ها حذف می‌شوند؛ followers می‌ماند (کارت پیدا است، محتوا قفل) */
+export function isListedIn(target: AppUser, viewer: AppUser | null): boolean {
+  if (viewer && (viewer.id === target.id || viewer.role === "admin")) return true;
+  return target.listPrivacy === "public" || target.listPrivacy === "followers";
+}
+
+/* نمایش «کدام اعضا این عنوان را دارند» روی صفحهٔ عنوان — اعضای link/private/فالوییِ‌غیرمرتبط حذف می‌شوند */
+export function presenceVisible(target: AppUser, viewer: AppUser | null): boolean {
+  if (viewer && (viewer.id === target.id || viewer.role === "admin")) return true;
+  if (target.listPrivacy === "public") return true;
+  if (target.listPrivacy === "followers") return !!viewer && relatedByFollow(viewer.id, target.id);
+  return false;
+}
+
+/* ذخیرهٔ حالت قفل لیست در کِش + دیتابیس */
+export function setListPrivacy(uid: string, privacy: ListPrivacy): boolean {
+  Mem.users = Mem.users.map((u) => (u.id === uid ? { ...u, listPrivacy: privacy } : u));
+  if (Mem.me?.id === uid) Mem.me = { ...Mem.me, listPrivacy: privacy };
+  notify();
+  void updateListPrivacyRow(uid, privacy);
+  return true;
 }
 
 /* ---------- لایک/دیس‌لایک و کامنت بینندگان ---------- */

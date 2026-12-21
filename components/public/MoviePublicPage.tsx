@@ -28,7 +28,8 @@ export default function MoviePublicPage({ id }: { id: string }) {
       const r = await ensureBooted();
       setMe(r.me);
       if (r.setupMissing || r.offline) setBootErr("اتصال به دیتابیس برقرار نشد — تجمیع اعضا فعلاً در دسترس نیست.");
-      else setAgg(aggregateMovie(id));
+      /* v6.16 — بیننده هم پاس داده می‌شود تا اعضای لیست‌قفل (خصوصی/لینکی/فالوییِ‌غیرمرتبط) در تجمیع نیایند */
+      else setAgg(aggregateMovie(id, r.me));
     })();
   }, [id]);
 

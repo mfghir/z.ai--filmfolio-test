@@ -32,11 +32,16 @@ export default function ProfilePublicTabs({
   const [lists, setLists] = useState<MovieList[] | null>(null);
   const [, setFTick] = useState(0); // بعد از فالو/آنفالو دکمه به‌روز شود
 
-  /* لیست‌ها با اولین باز شدن تب خوانده می‌شوند (lazy) — RLS عمومی‌ها را برمی‌گرداند */
+  /* لیست‌ها با اولین باز شدن تب خوانده می‌شوند (lazy) — RLS عمومی‌ها را برمی‌گرداند
+     v6.16 — لیست‌های «فقط با لینک» از تب پروفایل حذف می‌شوند (مگر بیننده خود صاحب لیست باشد) */
   useEffect(() => {
     if (tab !== "lists" || lists) return;
-    void (async () => setLists(await fetchListsForOwner(target.id)))();
-  }, [tab, lists, target.id]);
+    void (async () => {
+      const rows = await fetchListsForOwner(target.id);
+      const isOwn = viewer?.id === target.id;
+      setLists(isOwn ? rows : rows.filter((l) => l.visibility === "public" || l.visibility === "followers"));
+    })();
+  }, [tab, lists, target.id, viewer?.id]);
 
   /* v6.6 — بنر «هم‌تماشایی در جریان»: اتاق بازِ میزبانی‌شدهٔ این کاربر */
   const [openRoom, setOpenRoom] = useState<PartyRoom | null>(null);
@@ -158,6 +163,12 @@ export default function ProfilePublicTabs({
       <div className="mt-4 flex flex-wrap gap-2">
         <button onClick={() => setTab("diary")} className={tabCls(tab === "diary")} aria-pressed={tab === "diary"}>
           <FilmStrip size={15} aria-hidden className="ph" /> دیوار عنوان‌ها
+          {/* v6.16 — نشان حالت قفل لیست برای خود صاحب پروفایل */}
+          {own && target.listPrivacy !== "public" && (
+            <b className="ms-1.5 rounded-full bg-warn/12 px-2 py-0.5 text-[10.5px] font-bold text-warn">
+              {target.listPrivacy === "private" ? "خصوصی" : target.listPrivacy === "link" ? "فقط با لینک" : "فقط فالوها"}
+            </b>
+          )}
         </button>
         <button onClick={() => setTab("lists")} className={tabCls(tab === "lists")} aria-pressed={tab === "lists"}>
           <Cards size={15} aria-hidden className="ph" /> لیست‌های عمومی
@@ -194,6 +205,12 @@ export default function ProfilePublicTabs({
               <div className="flex items-center gap-2">
                 <Avatar uid={l.owner} name={l.ownerName ?? target.name} size={26} />
                 <b className="min-w-0 flex-1 truncate text-[14px]" dir="auto">{l.title}</b>
+                {/* v6.16 — نشان حالت‌های غیرعمومی (فقط برای خود صاحب لیست نشان داده می‌شوند) */}
+                {own && l.visibility !== "public" && (
+                  <span className="shrink-0 rounded-full bg-warn/12 px-2 py-0.5 text-[10px] font-bold text-warn">
+                    {l.visibility === "private" ? "خصوصی" : l.visibility === "link" ? "با لینک" : "فالوها"}
+                  </span>
+                )}
               </div>
               {l.description && (
                 <p className="mt-1.5 line-clamp-2 text-[12px] leading-6 text-mute" dir="auto">{l.description}</p>

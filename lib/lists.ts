@@ -30,13 +30,16 @@ type ItemRow = {
   added_at: string;
 };
 
+/* v6.16 — چهار حالت visibility؛ مقادیر ناشناخته به «public» برمی‌گردند */
+const VISIBILITIES = ["public", "followers", "link", "private"];
+
 const toList = (r: ListRow, items: ListItemRow[]): MovieList => ({
   id: r.id,
   owner: r.owner,
   ownerName: r.owner_name,
   title: r.title,
   description: r.description,
-  visibility: r.visibility === "private" ? "private" : "public",
+  visibility: VISIBILITIES.includes(r.visibility) ? (r.visibility as MovieList["visibility"]) : "public",
   createdAt: r.created_at,
   updatedAt: r.updated_at,
   items,

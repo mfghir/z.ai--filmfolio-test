@@ -6,12 +6,13 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import AddDialog, { type FormResult } from "@/components/AddDialog";
 import DetailDialog from "@/components/DetailDialog";
 import FeedbackModal from "@/components/FeedbackModal";
+import FilterOptionsDialog from "@/components/FilterOptionsDialog"; // v6.16 — مدیریت گزینه‌های فیلتر از داخل منو
 import MovieCard, { type CardStats } from "@/components/MovieCard";
 import Poster from "@/components/Poster";
 import SiteHeader from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form";
-import { Select, SelectAdd, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectAdd, SelectContent, SelectItem, SelectManage, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Pagination,
   PaginationContent,
@@ -41,8 +42,10 @@ import {
   logActivity,
   unfollowUser,
   type AppUser,
+  type LabelGroup,
 } from "@/lib/storage";
 import type { Filter, Item, Store } from "@/lib/types";
+import { normText } from "@/lib/utils"; // v6.16 — جست‌وجوی مقاوم به ی/ک عربی و نیم‌فاصله
 
 /* تعداد کارت در هر صفحه */
 const PER_PAGE = 24;
@@ -131,6 +134,7 @@ export default function Watchlist({
   const [burst, setBurst] = useState(0); // شمارندهٔ اجرای کاغذرنگی — با هر انتخاب شانسی یک بار
   const [detailItem, setDetailItem] = useState<Item | null>(null);
   const [fbItem, setFbItem] = useState<Item | null>(null); // مودال پرسش‌وپاسخ بازخورد
+  const [manageGroup, setManageGroup] = useState<LabelGroup | null>(null); // v6.16 — مودال مدیریت گزینه‌های فیلتر
   const gridTop = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -183,15 +187,15 @@ export default function Watchlist({
         (filter.state === "all" ||
           (filter.state === "none" ? it.state === "" : it.state === filter.state))
     );
-    const q = filter.q.trim().toLowerCase();
+    const q = normText(filter.q); // v6.16 — نرمال‌سازی فارسی/عربی
     /* v6.13 — جستجو فقط نام نبود: ژانر، سال، نظر و متن ویس را هم می‌گردد */
     if (q)
       list = list.filter(
         (it) =>
-          it.t.toLowerCase().includes(q) ||
-          (it.note ?? "").toLowerCase().includes(q) ||
-          (it.voiceText ?? "").toLowerCase().includes(q) ||
-          (it.genre ?? "").toLowerCase().includes(q) ||
+          normText(it.t).includes(q) ||
+          normText(it.note ?? "").includes(q) ||
+          normText(it.voiceText ?? "").includes(q) ||
+          normText(it.genre ?? "").includes(q) ||
           String(it.year ?? "").includes(q)
       );
     if (filter.sort === "alpha")
@@ -299,6 +303,26 @@ export default function Watchlist({
   const openEdit = (it: Item) => {
     setDialogItem(it);
     setDialogOpen(true);
+  };
+
+  /* v6.16 — وصلهٔ کوچک روی یک عنوان از داخل مودال جزئیات (مثلاً ذخیرهٔ لینک تریلر) */
+  const patchItem = (it: Item, patch: Partial<Item>) => {
+    setStore((s) => {
+      const ns: Store = {
+        ...s,
+        added: [...s.added],
+        edits: { ...s.edits },
+        removed: [...s.removed],
+      };
+      if (it.id.startsWith("u-")) {
+        ns.added = ns.added.map((a) => (a.id === it.id ? { ...a, ...patch } : a));
+      } else {
+        ns.edits[it.id] = { ...ns.edits[it.id], ...patch };
+      }
+      saveStore(ns, uid);
+      logActivity("edit", uid, user.name, `${it.t} — تریلر`);
+      return ns;
+    });
   };
 
   const handleSubmit = (data: FormResult, isNew: boolean) => {
@@ -506,6 +530,9 @@ export default function Watchlist({
               {isOwn && (
                 <SelectAdd onAdd={(n) => addLabelOpt("origins", n)} placeholder="کشور یا دستهٔ جدید…" />
               )}
+              {isOwn && (
+                <SelectManage onClick={() => setManageGroup("origins")} label="ویرایش و حذف گزینه‌های کشور…" />
+              )}
             </SelectContent>
           </Select>
         </FilterCell>
@@ -522,6 +549,7 @@ export default function Watchlist({
                 </SelectItem>
               ))}
               {isOwn && <SelectAdd onAdd={(n) => addLabelOpt("types", n)} placeholder="نوع جدید…" />}
+              {isOwn && <SelectManage onClick={() => setManageGroup("types")} label="ویرایش و حذف گزینه‌های نوع…" />}
             </SelectContent>
           </Select>
         </FilterCell>
@@ -539,6 +567,7 @@ export default function Watchlist({
               ))}
               <SelectItem value="none">بدون نظر ({countBy((it) => it.state === "")})</SelectItem>
               {isOwn && <SelectAdd onAdd={(n) => addLabelOpt("states", n)} placeholder="نظر جدید…" />}
+              {isOwn && <SelectManage onClick={() => setManageGroup("states")} label="ویرایش و حذف گزینه‌های نظر…" />}
             </SelectContent>
           </Select>
         </FilterCell>
@@ -556,6 +585,7 @@ export default function Watchlist({
               ))}
               <SelectItem value="none">بدون ژانر ({countBy((it) => !it.genre)})</SelectItem>
               {isOwn && <SelectAdd onAdd={(n) => addLabelOpt("genres", n)} placeholder="ژانر جدید…" />}
+              {isOwn && <SelectManage onClick={() => setManageGroup("genres")} label="ویرایش و حذف گزینه‌های ژانر…" />}
             </SelectContent>
           </Select>
         </FilterCell>
@@ -814,6 +844,7 @@ export default function Watchlist({
         readOnly={readOnly}
         ownerUid={uid}
         viewer={viewer}
+        onPatch={isOwn ? patchItem : undefined}
         onClose={() => setDetailItem(null)}
         onFeedback={setFbItem}
         onEdit={(it) => {
@@ -844,6 +875,18 @@ export default function Watchlist({
           onAddLabel={addLabelOpt}
           onClose={() => setDialogOpen(false)}
           onSubmit={handleSubmit}
+        />
+      )}
+
+      {/* v6.16 — مودال مدیریت گزینه‌های فیلتر (باز از داخل خود دراپ‌داون) */}
+      {manageGroup && (
+        <FilterOptionsDialog
+          group={manageGroup}
+          store={store}
+          uid={uid}
+          userName={user.name}
+          onClose={() => setManageGroup(null)}
+          onChange={(ns) => setStore(ns)}
         />
       )}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "@phosphor-icons/react"; // v6.14 — فسفر
+import { PencilSimple, Plus } from "@phosphor-icons/react"; // v6.14 — فسفر
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
@@ -286,3 +286,32 @@ export function SelectAdd({
 }
 
 export const SelectGroup = ({ children }: { children: React.ReactNode }) => <>{children}</>;
+
+/* v6.16 — ردیف «ویرایش و حذف گزینه‌ها» انتهای خود منو: مودال مدیریت همان گروه فیلتر را باز می‌کند
+   (تغییر نام، حذف از فیلترها و بازگردانی گزینه‌های حذف‌شده) */
+export function SelectManage({
+  onClick,
+  label = "ویرایش و حذف گزینه‌ها…",
+}: {
+  onClick: () => void;
+  label?: string;
+}) {
+  const sel = useCtx();
+  return (
+    <div className="mt-1 border-t border-line px-1.5 pb-1 pt-2">
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          sel.setOpen(false); // منو بسته شود تا مودال مدیریت روی آن باز شود
+          onClick();
+        }}
+        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-[12.5px] text-faint outline-none transition hover:bg-card hover:text-accent"
+        title="تغییر نام، حذف و بازگردانی گزینه‌های این فیلتر"
+      >
+        <PencilSimple size={14} aria-hidden className="ph" />
+        {label}
+      </button>
+    </div>
+  );
+}

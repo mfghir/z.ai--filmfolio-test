@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import Avatar from "@/components/Avatar";
 import SiteHeader from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
-import { loadUsers, loadFollows, userStats, type AppUser } from "@/lib/storage";
+import { loadUsers, loadFollows, userStats, isListedIn, type AppUser } from "@/lib/storage";
 import { faNum } from "@/lib/constants";
 
 /* صفحهٔ اصلی FilmFolio — معرفی + آمار واقعی + پیش‌نمایش کاربران
@@ -30,9 +30,10 @@ export default function Landing({
   onAdminLogin: () => void;
   onSite: (hash: string) => void;
 }) {
-  /* آمار هر پروفایل از دادهٔ خودش محاسبه می‌شود (کامپوننت با هر ناوبری از نو ساخته می‌شود) */
+  /* آمار هر پروفایل از دادهٔ خودش محاسبه می‌شود (کامپوننت با هر ناوبری از نو ساخته می‌شود)
+     v6.16 — اعضای «فقط با لینک» و «خصوصی» در پیش‌نمایش کاربران سایت نمی‌آیند */
   const cards = useMemo(() => {
-    const users = loadUsers();
+    const users = loadUsers().filter((u) => isListedIn(u, me));
     const ordered = me ? [me, ...users.filter((u) => u.id !== me.id)] : users;
     return ordered.map((u) => ({ u, st: userStats(u.id) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps

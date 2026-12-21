@@ -15,12 +15,13 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { loadUsers, userStats, type AppUser } from "@/lib/storage";
+import { loadUsers, userStats, isListedIn, type AppUser } from "@/lib/storage";
 import { faNum } from "@/lib/constants";
 
 const USERS_PER_PAGE = 6;
 
-/* صفحهٔ جداگانهٔ «لیست کاربران» — کارت عمودی + صفحه‌بندی (مهمان هم می‌بیند) */
+/* صفحهٔ جداگانهٔ «لیست کاربران» — کارت عمودی + صفحه‌بندی (مهمان هم می‌بیند)
+   v6.16 — اعضایی که لیستشان «فقط با لینک» یا «خصوصی» است از این فهرست حذف می‌شوند */
 export default function UsersPage({
   me,
   onOpen,
@@ -37,7 +38,7 @@ export default function UsersPage({
   onSite: (hash: string) => void;
 }) {
   const cards = useMemo(() => {
-    const users = loadUsers();
+    const users = loadUsers().filter((u) => isListedIn(u, me));
     const ordered = me ? [me, ...users.filter((u) => u.id !== me.id)] : users;
     return ordered.map((u) => ({ u, st: userStats(u.id) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps

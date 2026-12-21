@@ -1,6 +1,6 @@
 "use client";
 
-import { bootApp, dbState, deriveItems, loadFeedback, loadStore, loadUsers, SEED } from "./storage";
+import { bootApp, dbState, deriveItems, loadFeedback, loadStore, loadUsers, presenceVisible, SEED } from "./storage";
 import type { AppUser } from "./storage";
 import type { Item } from "./types";
 
@@ -23,12 +23,13 @@ export async function ensureBooted(): Promise<BootInfo> {
 
 export type MoviePresence = { user: AppUser; item: Item };
 
-/* کدام اعضا این عنوان را در لیستشان دارند (کاتالوگِ ادمین هم حساب می‌شود) */
-export function whoHasMovie(movieId: string): MoviePresence[] {
+/* کدام اعضا این عنوان را در لیستشان دارند (کاتالوگِ ادمین هم حساب می‌شود)
+   v6.16 — اعضایی که لیستشان قفل/لینکی است از این فهرست حذف می‌شوند (مگر خودشان یا ادمین) */
+export function whoHasMovie(movieId: string, viewer?: AppUser | null): MoviePresence[] {
   const out: MoviePresence[] = [];
   for (const u of loadUsers()) {
     const it = (deriveItems(loadStore(u.id)) as Item[]).find((x) => x.id === movieId);
-    if (it) out.push({ user: u, item: it });
+    if (it && presenceVisible(u, viewer ?? null)) out.push({ user: u, item: it });
   }
   return out;
 }
@@ -43,8 +44,8 @@ export type MovieAggregate = {
 };
 
 /* تجمیع کامل یک عنوان: چه کسانی دارند، رأی‌ها، کامنت‌های منتشرشده، میانگین امتیاز اعضا */
-export function aggregateMovie(movieId: string): MovieAggregate {
-  const presences = whoHasMovie(movieId);
+export function aggregateMovie(movieId: string, viewer?: AppUser | null): MovieAggregate {
+  const presences = whoHasMovie(movieId, viewer);
   let likes = 0;
   let dislikes = 0;
   for (const f of loadFeedback()) {

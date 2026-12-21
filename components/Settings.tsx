@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Check, Eye, EyeSlash, Globe, ImageSquare, LinkSimple, LockSimple, Moon, Printer, Sun, Trash, Users } from "@phosphor-icons/react"; // v6.14 — فسفر
+import { Bell, Check, Database, Eye, EyeSlash, Funnel, Globe, ImageSquare, LinkSimple, LockSimple, Moon, Palette, Printer, Sun, Trash, User, Users } from "@phosphor-icons/react"; // v6.14 — فسفر
 
 import { useEffect, useRef, useState } from "react";
 import Avatar from "@/components/Avatar";
@@ -23,6 +23,17 @@ import {
 } from "@/lib/storage";
 import type { ListPrivacy } from "@/lib/types";
 
+/* v6.16.1 — تب‌های صفحهٔ تنظیمات: باکس‌ها به‌جای یک صفحهٔ بلند، در پنج تب بالای صفحه */
+const TABS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
+  { key: "account", label: "حساب", icon: <User size={15} aria-hidden className="ph" /> },
+  { key: "privacy", label: "قفل لیست", icon: <LockSimple size={15} aria-hidden className="ph" /> },
+  { key: "filters", label: "گزینه‌های فیلتر", icon: <Funnel size={15} aria-hidden className="ph" /> },
+  { key: "display", label: "نمایش و اعلان", icon: <Palette size={15} aria-hidden className="ph" /> },
+  { key: "data", label: "داده‌های لیست", icon: <Database size={15} aria-hidden className="ph" /> },
+];
+
+type TabKey = "account" | "privacy" | "filters" | "display" | "data";
+
 /* صفحهٔ تنظیمات — تصویر پروفایل، تغییر نام، پشتیبان، بازیابی لیست و حذف اکانت */
 export default function Settings({
   me,
@@ -31,6 +42,7 @@ export default function Settings({
   me: AppUser;
   onDeleted: () => void; // پس از حذف اکانت → خروج به صفحهٔ اصلی
 }) {
+  const [tab, setTab] = useState<TabKey>("account");
   const [name, setName] = useState(me.name);
   const [nameMsg, setNameMsg] = useState("");
   const [delText, setDelText] = useState("");
@@ -213,10 +225,34 @@ export default function Settings({
   return (
     <div className="mx-auto max-w-xl">
       <h1 className="text-[clamp(1.35rem,4.5vw,1.9rem)] font-extrabold leading-relaxed">تنظیمات</h1>
-      <p className="mt-1 text-[13px] text-mute">نام نمایشی، پشتیبان‌گیری و مدیریت حساب.</p>
+      <p className="mt-1 text-[13px] text-mute">نام نمایشی، قفل لیست، گزینه‌های فیلتر، ظاهر و پشتیبان‌گیری — در تب‌های زیر.</p>
 
-      {/* تصویر پروفایل */}
-      <section className="mt-5 rounded-2xl border border-line bg-panel p-5">
+      {/* v6.16.1 — تب‌ها: بالای صفحه؛ فقط بخش‌های تب فعال رندر می‌شوند */}
+      <div
+        role="tablist"
+        aria-label="بخش‌های تنظیمات"
+        className="mt-4 flex gap-1.5 overflow-x-auto rounded-xl border border-line bg-panel p-1.5 thin-scroll"
+      >
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            role="tab"
+            aria-selected={tab === t.key}
+            onClick={() => setTab(t.key)}
+            className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-[12.5px] transition ${
+              tab === t.key ? "bg-accent font-bold text-accent-ink" : "text-mute hover:bg-card hover:text-ink"
+            }`}
+          >
+            {t.icon}
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* تصویر پروفایل + نام نمایشی (تب حساب) */}
+      {tab === "account" && (
+      <>
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
         <h2 className="text-[14.5px] font-extrabold">تصویر پروفایل</h2>
         <p className="mt-1 text-[12px] text-faint">
           در کارت کاربران صفحهٔ اصلی، ساید‌بار، فالوها و پروفایل عمومی نشان داده می‌شود؛ به مربع برش
@@ -277,8 +313,11 @@ export default function Settings({
         </form>
         {nameMsg && <p className="mt-2 text-[12px] text-danger-soft">{nameMsg}</p>}
       </section>
+      </>
+      )}
 
-      {/* ظاهر سایت — تم دارک/لایت */}
+      {/* ظاهر سایت — تم دارک/لایت (تب نمایش) */}
+      {tab === "display" && (
       <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
         <h2 className="text-[14.5px] font-extrabold">ظاهر سایت</h2>
         <p className="mt-1 text-[12px] text-faint">تم انتخابی در همین مرورگر ذخیره می‌شود.</p>
@@ -301,8 +340,10 @@ export default function Settings({
           ))}
         </div>
       </section>
+      )}
 
-      {/* v6.16 — قفل لیست و حریم خصوصی */}
+      {/* v6.16 — قفل لیست و حریم خصوصی (تب قفل لیست) */}
+      {tab === "privacy" && (
       <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
         <h2 className="text-[14.5px] font-extrabold"><LockSimple size={15} aria-hidden className="ph" /> قفل لیست و حریم خصوصی</h2>
         <p className="mt-1 text-[12px] leading-6 text-faint">
@@ -353,8 +394,10 @@ export default function Settings({
         </div>
         {privacyMsg && <p className="mt-2 text-[12px] text-success">{privacyMsg}</p>}
       </section>
+      )}
 
-      {/* v6.15 — مدیریت گزینه‌های فیلترها: ویرایش نام، حذف و بازگردانی */}
+      {/* v6.15 — مدیریت گزینه‌های فیلترها (تب گزینه‌های فیلتر) */}
+      {tab === "filters" && (
       <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
         <h2 className="text-[14.5px] font-extrabold">گزینه‌های فیلترها</h2>
         <p className="mt-1 text-[12px] leading-6 text-faint">
@@ -366,8 +409,10 @@ export default function Settings({
           <LabelManager uid={me.id} userName={me.name} />
         </div>
       </section>
+      )}
 
-      {/* v6.4 — اعلان‌های مرورگر */}
+      {/* v6.4 — اعلان‌های مرورگر (تب نمایش و اعلان) */}
+      {tab === "display" && (
       <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
         <h2 className="text-[14.5px] font-extrabold"><Bell size={15} aria-hidden className="ph" /> اعلان‌های مرورگر</h2>
         <p className="mt-1 text-[12px] leading-6 text-faint">
@@ -407,8 +452,10 @@ export default function Settings({
           )}
         </div>
       </section>
+      )}
 
-      {/* پشتیبان‌گیری، خروجی‌ها و بازیابی */}
+      {/* پشتیبان‌گیری، خروجی‌ها و بازیابی (تب داده‌های لیست) */}
+      {tab === "data" && (
       <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
         <h2 className="text-[14.5px] font-extrabold">داده‌های لیست</h2>
         <p className="mt-1 text-[12px] leading-6 text-faint">
@@ -445,8 +492,10 @@ export default function Settings({
         </div>
         {dataMsg && <p className="mt-2.5 text-[12px] text-success">{dataMsg}</p>}
       </section>
+      )}
 
-      {/* ناحیهٔ خطر */}
+      {/* ناحیهٔ خطر (تب حساب) */}
+      {tab === "account" && (
       <section className="mt-4 rounded-2xl border border-danger/25 bg-danger/3 p-5">
         <h2 className="text-[14.5px] font-extrabold text-danger-soft">منطقهٔ خطر</h2>
         <p className="mt-1 text-[12px] leading-6 text-faint">
@@ -467,6 +516,7 @@ export default function Settings({
         </div>
         {delErr && <p className="mt-2 text-[12px] text-danger-soft">{delErr}</p>}
       </section>
+      )}
 
       {/* مودال تأیید بازیابی لیست */}
       <ConfirmModal

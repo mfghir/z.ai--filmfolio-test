@@ -11,6 +11,7 @@ import { Select, SelectAdd, SelectContent, SelectItem, SelectTrigger, SelectValu
 import type { Item, Label, Store, StateKey } from "@/lib/types";
 import { allGenres, allOrigins, allStates, allTypes } from "@/lib/storage";
 import { uploadPosterFile } from "@/lib/db";
+import { posterUrl } from "@/lib/utils"; // v6.16.5 — پیش‌نمایش تصاویر ویکی از پروکسی (شبکه‌های ایران)
 
 export type FormResult = Omit<Item, "id">;
 
@@ -1129,7 +1130,7 @@ export default function AddDialog({
               {poster ? (
                 <>
                   <img
-                    src={poster}
+                    src={posterUrl(poster)}
                     alt="پوستر انتخاب‌شده"
                     referrerPolicy="no-referrer"
                     className="aspect-2/3 w-full rounded-xl border-2 border-accent object-cover"
@@ -1223,7 +1224,7 @@ export default function AddDialog({
                     }`}
                   >
                     <img
-                      src={c.url}
+                      src={posterUrl(c.url)}
                       alt={c.label || "پوستر"}
                       referrerPolicy="no-referrer"
                       loading="lazy"

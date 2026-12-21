@@ -8,11 +8,22 @@ export function cn(...inputs: ClassValue[]) {
 
 /* v6.12 — میزبان پوسترها از env: کاتالوگ فقط مسیر نسبیِ /posters/... را دارد و
    NEXT_PUBLIC_POSTERS_BASE آن را به هر هاستی (مثلاً Supabase Storage) وصل می‌کند.
-   خالی = پوسترهای محلی public/posters (حالت توسعه). URL مطلق هم دست‌نخورده می‌گذرد. */
+   خالی = پوسترهای محلی public/posters (حالت توسعه). URL مطلق هم دست‌نخورده می‌گذرد.
+   v6.16.5 — تصاویر upload.wikimedia.org (نتایج سرچ پوستر و پوسترهای ذخیره‌شدهٔ
+   ویکی) در خیلی از شبکه‌های ایران باز نمی‌شوند؛ همه از پروکسی تصویر wsrv.nl رد
+   می‌شوند تا جستجوی پوستر واقعاً کار کند. بقیهٔ هاست‌ها دست‌نخورده. */
 export const POSTERS_BASE = process.env.NEXT_PUBLIC_POSTERS_BASE ?? "";
 
-export const posterUrl = (p: string) =>
-  p.startsWith("http") || !POSTERS_BASE ? p : `${POSTERS_BASE}${p}`;
+export const wikiImgProxy = (p: string) =>
+  p.startsWith("https://upload.wikimedia.org/")
+    ? `https://wsrv.nl/?url=${encodeURIComponent(p)}&w=640&output=jpg&q=82`
+    : p;
+
+export const posterUrl = (p: string) => {
+  if (!p || p.startsWith("data:")) return p;
+  if (p.startsWith("http")) return wikiImgProxy(p);
+  return POSTERS_BASE ? `${POSTERS_BASE}${p}` : p;
+};
 
 /* v6.15 — تریلر: از لینک یوتیوب شناسهٔ ویدیو درمی‌آید تا embed تمیز بسازیم؛
    watch?v=…، youtu.be/…، /embed/… و /shorts/… پشتیبانی می‌شوند */

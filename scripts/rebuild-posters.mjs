@@ -41,6 +41,7 @@ function enqueue(fn) {
   return run;
 }
 
+let consec429 = 0, total429 = 0;
 async function api(url, bin = false) {
   for (let attempt = 0; attempt < 4; attempt++) {
     const ac = new AbortController();
@@ -49,11 +50,21 @@ async function api(url, bin = false) {
       const res = await fetch(url, { signal: ac.signal, headers: UA });
       if (res.status === 429) {
         last429 = Date.now();
+        consec429++;
+        total429++;
+        /* 429 پایدار یعنی بنِ ساعتی فعال است — تلاشِ بیشتر فقط بن را زنده نگه می‌دارد؛
+           موج را قطع کن تا حلقهٔ بیرونی سکوتِ واقعی بدهد */
+        if (total429 >= 12) {
+          console.log("429 پایدار — قطع موج ویکی");
+          process.exit(2);
+        }
+        if (consec429 >= 3) return null;
         console.log("429 — انتظار 30s");
         await sleep(30000);
         continue;
       }
-      if (!res.ok) return bin ? null : null;
+      consec429 = 0;
+      if (!res.ok) return null;
       return bin ? Buffer.from(await res.arrayBuffer()) : await res.json();
     } catch {
       await sleep(1500);

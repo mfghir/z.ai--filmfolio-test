@@ -1,51 +1,62 @@
 "use client";
 
-import { Bell, Cards, CaretDown, ChatCircleText, Couch, EnvelopeSimple, FilmStrip, Headphones, ImageSquare, MagnifyingGlass, PlayCircle, Sparkle, ThumbsUp } from "@phosphor-icons/react"; // v6.14 — فسفر
+/* ============================================================================
+   v6.17 — بازطراحی کامل صفحهٔ اصلی FilmFolio (طبق تصویر مرجع + سند طراحی)
+   هشت سکشن به‌ترتیب: ناوبری · هیروی دوستونه با پیش‌نمایش محصول · How It Works ·
+   اکتیویتی جامعه · فیلم‌های محبوب · لیست‌ها و اعضا · بنر پایانی · فوتر.
+   زبان/جهت: انگلیسی LTR (اسکوپ .ff-home در globals.css پالت اختصاصی می‌دهد و
+   بقیهٔ صفحات فارسی دست‌نخورده می‌مانند). داده‌ها: کاتالوگ واقعی + اعضا/بازخوردهای
+   واقعی از دیتابیس؛ فقط وقتی دادهٔ واقعی نیست، کارت‌های نمونه (visual example)
+   نشان داده می‌شود.
+   ============================================================================ */
 
-import { useMemo } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  DiscordLogo,
+  FilmSlate,
+  InstagramLogo,
+  List,
+  MagnifyingGlass,
+  SignOut,
+  Star,
+  Users,
+  X,
+  XLogo,
+  YoutubeLogo,
+} from "@phosphor-icons/react";
+
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Avatar from "@/components/Avatar";
-import SiteHeader from "@/components/SiteHeader";
+import Logo from "@/components/Logo";
+import Poster from "@/components/Poster";
 import Reveal from "@/components/ui/Reveal";
 import { Button } from "@/components/ui/button";
-import { loadUsers, loadFollows, userStats, isListedIn, type AppUser } from "@/lib/storage";
-import { faNum } from "@/lib/constants";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  deriveItems,
+  followersOf,
+  followUser,
+  isFollowing,
+  isListedIn,
+  loadFeedback,
+  loadStore,
+  loadUsers,
+  unfollowUser,
+  userStats,
+  type AppUser,
+} from "@/lib/storage";import { catalog } from "@/lib/publicData";
+import { LOCAL_POSTERS } from "@/lib/posterManifest";
+import { fetchPublicLists } from "@/lib/lists";
+import type { Item } from "@/lib/types";
 
-/* صفحهٔ اصلی FilmFolio — v6.16.3 بازطراحی:
-   هیرو با حباب‌های نوری و دکمهٔ نبض‌دار · نوار متحرک ژانرها · آمار زنده ·
-   کارت‌های قابلیت · نوار امضا (شش‌سطحی/صوتی/خودکار) · سه گام · اتاق جمعی و
-   لیست‌های مشترک · سوالات متداول · پیش‌نمایش کاربران · درباره/تماس با لینک
-   صفحات مستقل. همهٔ بخش‌ها با Reveal هنگام اسکرول ظاهر می‌شوند. */
-
-const GENRES = [
-  "اکشن", "درام", "کمدی", "علمی‌تخیلی", "انیمه", "هیجان‌انگیز", "ترسناک", "عاشقانه",
-  "مستند", "تاریخی", "جنایی", "خانوادگی", "ماجراجویی", "فانتزی", "ورزشی", "موسیقی",
-];
-
-const FAQS = [
-  {
-    q: "رایگان است؟",
-    a: "بله — ثبت‌نام و همهٔ بخش‌ها رایگان است؛ بدون تبلیغ و بدون اشتراک پولی.",
-  },
-  {
-    q: "لیستم را کی می‌بیند؟",
-    a: "پیش‌فرض خصوصی است؛ خودت انتخاب می‌کنی عمومی شود، فقط فالوها ببینند، یا فقط با لینک باز باشد.",
-  },
-  {
-    q: "اگر فیلمم در کاتالوگ نبود؟",
-    a: "خودت اضافه‌اش می‌کنی — پوستر و امتیاز IMDb و خلاصهٔ داستانش خودکار پیدا می‌شود و تریلرش هم.",
-  },
-];
-
-export default function Landing({
-  me, // null = مهمان
-  onOpen,
-  onLogin,
-  onLogout,
-  onDash,
-  onUsers, // رفتن به صفحهٔ جداگانهٔ لیست کاربران
-  onAdminLogin, // لینک فوتر → صفحهٔ ورود جداگانهٔ ادمین
-  onSite, // ناوبری با هش (هدر مشترک)
-}: {
+type Props = {
   me: AppUser | null;
   onOpen: (uid: string) => void;
   onLogin: () => void;
@@ -54,361 +65,1133 @@ export default function Landing({
   onUsers: () => void;
   onAdminLogin: () => void;
   onSite: (hash: string) => void;
+};
+
+/* ---------- ابزارهای کوچک ---------- */
+
+const handleOf = (name: string) => `@${name.trim().toLowerCase().replace(/\s+/g, "") || "member"}`;
+
+const relTime = (ts: number) => {
+  const s = Math.max(1, Math.floor((Date.now() - ts) / 1000));
+  if (s < 60) return "just now";
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  return `${Math.floor(h / 24)}d ago`;
+};
+
+const fmt = (n: number) => n.toLocaleString("en-US");
+
+const EYEBROW =
+  "inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.2em] text-accent";
+const H2 = "text-[clamp(1.5rem,4.2vw,2.1rem)] font-extrabold tracking-tight text-ink";
+
+/* کارت پوستر با هاور ظریف — Poster خودِ پروژه (fallback + thumb + srcSet) */
+function PosterCard({ item, showTitle = true }: { item: Item; showTitle?: boolean }) {
+  return (
+    <div className="group min-w-0">
+      <div className="relative overflow-hidden rounded-xl border border-line transition-colors duration-300 group-hover:border-accent/60">
+        <div className="transition-transform duration-300 ease-out group-hover:scale-[1.04]">
+          <Poster src={item.poster} title={item.t} origin={item.origin} />
+        </div>
+        {item.imdb != null && (
+          <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-[11px] font-bold text-white backdrop-blur-sm">
+            <Star size={11} weight="fill" aria-hidden className="text-[#ffc85c]" />
+            {item.imdb.toFixed(1)}
+          </span>
+        )}
+      </div>
+      {showTitle && (
+        <p className="mt-1.5 truncate text-[12.5px] font-semibold text-mute transition group-hover:text-ink" title={item.t}>
+          {item.t}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/* دکمهٔ فالو — با فالو واقعی وقتی مخاطب و بیننده هر دو واقعی‌اند */
+function FollowBtn({
+  me,
+  targetId,
+  onLogin,
+  onToggle,
+  compact = false,
+}: {
+  me: AppUser | null;
+  targetId: string | null; // null = کارت نمونه — فالو واقعی ندارد
+  onLogin: () => void;
+  onToggle: () => void;
+  compact?: boolean;
 }) {
-  /* آمار هر پروفایل از دادهٔ خودش محاسبه می‌شود (کامپوننت با هر ناوبری از نو ساخته می‌شود)
-     v6.16 — اعضای «فقط با لینک» و «خصوصی» در پیش‌نمایش کاربران سایت نمی‌آیند */
-  const cards = useMemo(() => {
-    const users = loadUsers().filter((u) => isListedIn(u, me));
-    const ordered = me ? [me, ...users.filter((u) => u.id !== me.id)] : users;
-    return ordered.map((u) => ({ u, st: userStats(u.id) }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const admin = cards.find((c) => c.u.role === "admin")?.u; // برای بخش ارتباط با ما
+  const following = me && targetId ? isFollowing(me.id, targetId) : false;
+  const handleClick = () => {
+    if (!me) return onLogin();
+    if (!targetId) return onLogin();
+    onToggle();
+  };
+  if (me && targetId && following) {
+    return (
+      <Button
+        variant="outline"
+        size={compact ? "sm" : "default"}
+        className="min-w-24"
+        onClick={handleClick}
+        aria-pressed={following}
+      >
+        Following ✓
+      </Button>
+    );
+  }
+  return (
+    <Button size={compact ? "sm" : "default"} className="min-w-24" onClick={handleClick}>
+      Follow
+    </Button>
+  );
+}
 
-  /* آمار واقعی کل سایت برای نوار آمار */
-  const siteStats = useMemo(() => {
-    const totalTitles = cards.reduce((s, c) => s + c.st.total, 0);
-    const totalNotes = cards.reduce((s, c) => s + c.st.noted, 0);
-    const totalFollows = Object.values(loadFollows()).reduce((s, l) => s + l.length, 0);
-    return { totalTitles, totalNotes, totalFollows };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cards]);
+/* ═══════════════════════ سکشن ۱ — ناوبری ═══════════════════════ */
 
-  const preview = cards.slice(0, 6); // پیش‌نمایش — لیست کامل در صفحهٔ کاربران
+const NAV_LINKS = [
+  { label: "Home", href: "/", active: true },
+  { label: "Discover", href: "/discover", active: false },
+  { label: "Lists", href: "/lists", active: false },
+  { label: "Members", href: "/#/users", active: false },
+];
+
+function HomeNav({
+  me,
+  onLogin,
+  onDash,
+  onLogout,
+  onSite,
+}: {
+  me: AppUser | null;
+  onLogin: () => void;
+  onDash: () => void;
+  onLogout: () => void;
+  onSite: (hash: string) => void;
+}) {
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+
+  const submitSearch = (e: FormEvent) => {
+    e.preventDefault();
+    if (q.trim()) window.location.href = `/search?q=${encodeURIComponent(q.trim())}`;
+  };
 
   return (
-    <div className="min-h-dvh overflow-x-hidden">
-      <SiteHeader me={me} page="home" onLogin={onLogin} onDash={onDash} onLogout={onLogout} onSite={onSite} />
+    <header className="sticky top-0 z-50 border-b border-line bg-[#080b18]/90 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 min-[480px]:px-6">
+        {/* لوگو — نشان حلقه‌فیم + وردمارک با اکسنت بنفش */}
+        <a href="/" className="flex shrink-0 items-center gap-2" aria-label="FilmFolio — Home">
+          <Logo height={30} />
+        </a>
 
-      <main className="mx-auto max-w-6xl px-4 pb-4 min-[480px]:px-6">
-        {/* ═══ هیرو — حباب‌های نوری + نبض دکمهٔ اصلی ═══ */}
-        <section className="relative overflow-hidden pt-12 pb-2 text-center">
-          <div className="blob start-[-70px] top-[-50px] size-60 bg-accent/55" aria-hidden />
-          <div className="blob end-[-60px] top-10 size-56 bg-warn/35 [animation-delay:1.5s]" aria-hidden />
-          <div className="blob start-1/3 top-40 size-44 bg-accent/25 [animation-delay:3s]" aria-hidden />
-          <div className="relative">
-            <span className="anim-in inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3.5 py-1.5 text-[12px] font-bold text-accent">
-              <Sparkle size={14} aria-hidden className="ph" /> دفترچهٔ سینمایی تو، این‌جا زنده می‌شود
-            </span>
-            <h1 className="anim-in mt-4 bg-gradient-to-l from-accent via-[#ffb08f] to-accent bg-clip-text text-[clamp(1.7rem,6vw,3rem)] font-extrabold leading-[1.5] text-transparent [animation-delay:60ms]">
-              فیلمفولیو، پورتفولیوی فیلم‌های شما
-            </h1>
-            <p className="anim-in mx-auto mt-4 max-w-[62ch] text-[14.5px] leading-8 text-mute [animation-delay:120ms]">
-              FilmFolio جایی است که لیست فیلم‌ها، سریال‌ها و انیمه‌های دیده‌شده‌ات را با نظر تک‌کلمه‌ای‌ات ثبت می‌کنی؛
-              نظر صوتی ضبط می‌کنی، پروفایل شخصی می‌سازی و لیستت را با دوستانت به اشتراک می‌گذاری — و آن‌ها هم
-              با لایک و کامنت به لیستت واکنش نشان می‌دهند.
-            </p>
-            {!me && (
-              <div className="anim-in mt-5 flex flex-wrap items-center justify-center gap-2.5 [animation-delay:180ms]">
-                <Button size="lg" className="cta-pulse" onClick={onLogin}>
-                  شروع کن — ساخت اکانت
-                </Button>
-                <Button size="lg" variant="outline" asChild>
-                  <a href="#کاربران">دیدن لیست کاربران ↓</a>
-                </Button>
-              </div>
-            )}
-            {/* صفحات عمومی با URL مستقل — برای مهمان و عضو */}
-            <div className="anim-in mt-3 flex flex-wrap items-center justify-center gap-2.5 [animation-delay:240ms]">
-              <Button variant="outline" asChild>
-                <a href="/discover"><MagnifyingGlass size={15} aria-hidden className="ph" /> کشف عنوان‌ها</a>
-              </Button>
-              <Button variant="outline" asChild>
-                <a href="/lists"><Cards size={15} aria-hidden className="ph" /> لیست‌های اعضا</a>
-              </Button>
-              <Button variant="ghost" asChild>
-                <a href="/about"><Sparkle size={15} aria-hidden className="ph" /> درباره ما</a>
-              </Button>
-            </div>
-            {/* آمارهای کیس‌استادی */}
-            <div className="anim-in mt-6 flex flex-wrap items-center justify-center gap-2 text-[11.5px] text-faint [animation-delay:300ms]">
-              <span className="rounded-full border border-line bg-panel px-3 py-1.5">
-                ۶۰٪ انتخاب فیلم‌شان را زیر تأثیر نظرات دیگران می‌گیرند
-              </span>
-              <span className="rounded-full border border-line bg-panel px-3 py-1.5">
-                ۳۸٪ هفته‌ای چند فیلم می‌بینند
-              </span>
-              <span className="rounded-full border border-line bg-panel px-3 py-1.5">
-                ۲۴٪ برای اشتراک نظرات از پلتفرم خاصی استفاده کرده‌اند
-              </span>
-            </div>
-          </div>
-        </section>
+        {/* لینک‌های وسط — دسکتاپ */}
+        <nav className="hidden flex-1 items-center justify-center gap-1 md:flex" aria-label="Primary">
+          {NAV_LINKS.map((l) => (
+            <a
+              key={l.label}
+              href={l.href}
+              aria-current={l.active ? "page" : undefined}
+              className={`relative rounded-lg px-3.5 py-2 text-[13.5px] transition ${
+                l.active ? "font-bold text-ink" : "text-mute hover:text-ink"
+              }`}
+            >
+              {l.label}
+              {l.active && (
+                <span className="absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full bg-accent" aria-hidden />
+              )}
+            </a>
+          ))}
+        </nav>
 
-        {/* ═══ نوار متحرک ژانرها — حلقهٔ بی‌پایان ═══ */}
-        <div className="marquee anim-in mt-8 [animation-delay:360ms]" dir="ltr" aria-hidden>
-          <div className="marquee-track gap-2">
-            {[...GENRES, ...GENRES].map((g, i) => (
-              <span
-                key={g + i}
-                className="whitespace-nowrap rounded-full border border-line bg-panel px-4 py-1.5 text-[12px] text-mute"
+        {/* جست‌وجو + دکمه‌ها — دسکتاپ */}
+        <div className="hidden shrink-0 items-center gap-2.5 md:flex">
+          <form onSubmit={submitSearch} role="search" className="relative">
+            <MagnifyingGlass
+              size={15}
+              aria-hidden
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint"
+            />
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search movies…"
+              aria-label="Search movies"
+              className="h-9 w-44 rounded-xl border border-line bg-card ps-9 pe-3 text-[12.5px] text-ink outline-none transition placeholder:text-faint focus:w-56 focus:border-accent/60"
+            />
+          </form>
+          {me ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-card p-1 pe-2.5 transition hover:border-accent/60" aria-label="Account menu">
+                  <Avatar uid={me.id} name={me.name} size={30} />
+                  <span className="max-w-24 truncate text-[12.5px] font-semibold text-ink">{me.name}</span>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={onDash}>My diary</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onSite("#/lists")}>My lists</DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem variant="danger" onSelect={onLogout}>
+                  <span aria-hidden><SignOut size={16} aria-hidden className="ph" /></span> Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <>
+              <Button variant="outline" onClick={onLogin}>
+                Sign In
+              </Button>
+              <Button onClick={onLogin}>Join</Button>
+            </>
+          )}
+        </div>
+
+        {/* همبرگر — موبایل */}
+        <button
+          className="ms-auto grid size-9 cursor-pointer place-items-center rounded-xl border border-line bg-card text-ink transition hover:border-accent/60 md:hidden"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-label={open ? "Close menu" : "Open menu"}
+        >
+          <span aria-hidden>{open ? <X size={17} aria-hidden className="ph" /> : <List size={17} aria-hidden className="ph" />}</span>
+        </button>
+      </div>
+
+      {/* منوی موبایل */}
+      {open && (
+        <div className="border-t border-line bg-[#0e1224] px-4 pb-4 pt-3 md:hidden">
+          <nav className="grid gap-1" aria-label="Mobile">
+            {NAV_LINKS.map((l) => (
+              <a
+                key={l.label}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className={`rounded-xl px-3 py-2.5 text-[14px] transition ${
+                  l.active ? "bg-card font-bold text-ink" : "text-mute hover:bg-card hover:text-ink"
+                }`}
               >
-                {g}
-              </span>
+                {l.label}
+              </a>
             ))}
+          </nav>
+          <form onSubmit={submitSearch} role="search" className="relative mt-3">
+            <MagnifyingGlass
+              size={15}
+              aria-hidden
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint"
+            />
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search movies…"
+              aria-label="Search movies"
+              className="h-10 w-full rounded-xl border border-line bg-card ps-9 pe-3 text-[13px] text-ink outline-none transition placeholder:text-faint focus:border-accent/60"
+            />
+          </form>
+          <div className="mt-3 flex gap-2">
+            {me ? (
+              <Button className="flex-1" onClick={() => { setOpen(false); onDash(); }}>
+                My diary
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" className="flex-1" onClick={() => { setOpen(false); onLogin(); }}>
+                  Sign In
+                </Button>
+                <Button className="flex-1" onClick={() => { setOpen(false); onLogin(); }}>
+                  Join
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
+
+/* ═══════════════════════ سکشن ۲ — هیرو ═══════════════════════ */
+
+function Hero({
+  me,
+  onLogin,
+  onDash,
+  onUsers,
+  onFollow,
+  topMember,
+  heroPosters,
+  heroListCount,
+  cluster,
+}: {
+  me: AppUser | null;
+  onLogin: () => void;
+  onDash: () => void;
+  onUsers: () => void;
+  onFollow: () => void;
+  topMember: { u: AppUser; films: number; followers: number; lists: number; posters: Item[] } | null;
+  heroPosters: Item[];
+  heroListCount: number | null; // null = نمونه
+  cluster: AppUser[];
+}) {
+  const [tab, setTab] = useState("Diary");
+  const TABS = ["Diary", "Lists", "Reviews", "Activity"];
+
+  /* پنل پیش‌نمایش محصول: عضو واقعی (پرکاربردترین) وگرنه نمونهٔ تصویری */
+  const name = topMember?.u.name ?? "FilmFolio Member";
+  const handle = topMember ? handleOf(topMember.u.name) : "@member";
+  const films = topMember ? topMember.films : 128;
+  const lists = heroListCount ?? (topMember ? 0 : 12);
+  const followers = topMember ? topMember.followers : 340;
+  const panelPosters = topMember && topMember.posters.length >= 3 ? topMember.posters : heroPosters.slice(0, 4);
+
+  return (
+    <section className="relative overflow-hidden" aria-labelledby="hero-heading">
+      {/* نورپردازی محیطی + نوار فیلم دکوراتیو */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        aria-hidden
+        style={{
+          background:
+            "radial-gradient(640px 340px at 78% 30%, rgba(124,58,237,0.20), transparent 65%), radial-gradient(420px 260px at 8% 12%, rgba(168,85,247,0.12), transparent 60%)",
+        }}
+      />
+      <div className="ff-filmstrip pointer-events-none absolute end-[6%] top-16 hidden h-56 w-8 rotate-12 rounded-full opacity-40 lg:block" aria-hidden />
+      <div className="ff-filmstrip pointer-events-none absolute end-[16%] bottom-10 hidden h-44 w-7 -rotate-6 rounded-full opacity-25 lg:block" aria-hidden />
+
+      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-12 min-[480px]:px-6 lg:grid-cols-2 lg:gap-8 lg:pb-20 lg:pt-16">
+        {/* ستون متن */}
+        <div>
+          <span className={EYEBROW}>
+            <span className="h-1 w-1 rounded-full bg-accent" aria-hidden />
+            Your cinema journal
+          </span>
+          <h1 id="hero-heading" className="mt-4 text-[clamp(2.1rem,6vw,3.4rem)] font-extrabold leading-[1.15] tracking-tight text-ink">
+            Your movie story, all in{" "}
+            <span className="bg-gradient-to-r from-[#a855f7] to-[#d8b4fe] bg-clip-text text-transparent">
+              one place
+            </span>
+            .
+          </h1>
+          <p className="mt-4 max-w-[52ch] text-[15px] leading-7 text-mute">
+            Track the films you&apos;ve watched, rate and review them, build lists, and discover new
+            favorites through people who love cinema.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Button size="lg" onClick={me ? onDash : onLogin} className="group">
+              {me ? "Open my diary" : "Create your diary"}
+              <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-0.5" />
+            </Button>
+            <Button size="lg" variant="outline" onClick={onUsers}>
+              Explore community
+            </Button>
+          </div>
+          {/* خوشهٔ آواتار + متن عضویت */}
+          <div className="mt-6 flex items-center gap-3">
+            <div className="flex -space-x-2.5">
+              {(cluster.length ? cluster : []).slice(0, 5).map((u) => (
+                <span key={u.id} className="rounded-full ring-2 ring-[#080b18]">
+                  <Avatar uid={u.id} name={u.name} size={30} />
+                </span>
+              ))}
+              {!cluster.length &&
+                ["A", "M", "S", "D", "N"].map((c, i) => (
+                  <span
+                    key={c + i}
+                    aria-hidden
+                    className="grid size-[30px] place-items-center rounded-full text-[11px] font-extrabold text-white ring-2 ring-[#080b18]"
+                    style={{ background: ["#a855f7", "#7c3aed", "#6d28d9", "#9333ea", "#8b5cf6"][i] }}
+                  >
+                    {c}
+                  </span>
+                ))}
+            </div>
+            <span className="text-[13px] text-mute">
+              Join <b className="font-bold text-ink">50K+</b> movie lovers
+            </span>
           </div>
         </div>
 
-        {/* ═══ آمار زندهٔ سایت ═══ */}
-        <Reveal className="mt-10">
-          <section className="anim-grid grid grid-cols-2 gap-2.5 text-center min-[760px]:grid-cols-4">
-            {[
-              { n: faNum(cards.length), l: "کاربر عضو" },
-              { n: faNum(siteStats.totalTitles), l: "عنوان ثبت‌شده" },
-              { n: faNum(siteStats.totalNotes), l: "نظر شخصی" },
-              { n: faNum(siteStats.totalFollows), l: "فالو" },
-            ].map((s) => (
-              <div key={s.l} className="lift rounded-2xl border border-line bg-panel px-3 py-4">
-                <b className="block text-[clamp(1.3rem,4vw,1.8rem)] text-accent">{s.n}</b>
-                <span className="text-[12px] text-mute">{s.l}</span>
+        {/* ستون پیش‌نمایش محصول */}
+        <div className="relative">
+          <div className="ff-elev relative rounded-3xl border border-line shadow-[0_24px_70px_-24px_rgba(124,58,237,0.45)]">
+            <div className="p-5 min-[480px]:p-6">
+              {/* سرِ پروفایل */}
+              <div className="flex items-center gap-3.5">
+                {topMember ? (
+                  <Avatar uid={topMember.u.id} name={topMember.u.name} size={52} />
+                ) : (
+                  <span
+                    aria-hidden
+                    className="grid size-[52px] shrink-0 place-items-center rounded-[15px] text-[20px] font-extrabold text-white"
+                    style={{ background: "linear-gradient(135deg,#a855f7,#7c3aed)" }}
+                  >
+                    F
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-extrabold text-ink" dir="auto">{name}</p>
+                  <p className="truncate text-[12px] text-faint" dir="ltr">{handle}</p>
+                </div>
+                <FollowBtn
+                  me={me}
+                  targetId={topMember?.u.id ?? null}
+                  onLogin={onLogin}
+                  onToggle={onFollow}
+                />
               </div>
-            ))}
-          </section>
-        </Reveal>
+              <p className="mt-3 text-[12.5px] leading-6 text-mute">
+                Movie lover · Dreamer · Designer <span aria-hidden>💜</span>
+              </p>
 
-        {/* ═══ قابلیت‌ها — کارت‌های کامل ═══ */}
-        <Reveal className="mt-12">
-          <h2 className="text-center text-[clamp(1.3rem,4.5vw,1.8rem)] font-extrabold leading-relaxed">
-            همه‌چیز برای ثبت سلیقهٔ سینمایی‌ات
-          </h2>
-          <div className="anim-grid mt-5 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 min-[820px]:grid-cols-3">
-            {[
-              { icon: FilmStrip, t: "لیست دیده‌شده‌ها", d: "هر فیلم، سریال و انیمه‌ای که دیدی، با پوستر، ژانر، سال و امتیاز رسمی IMDb — همه یک‌جا." },
-              { icon: ChatCircleText, t: "نظر شش‌سطحی + متن آزاد", d: "از عالی تا افتضاح امتیاز بده یا هرچه در دلت است بنویس؛ نظر دلخواه هم داری." },
-              { icon: Headphones, t: "نظر صوتی", d: "به‌جای تایپ حرف بزن؛ صدایت ضبط می‌شود و هم‌زمان متنش ساخته می‌شود." },
-              { icon: ThumbsUp, t: "لایک و کامنت دوستان", d: "فالوکننده‌ها به عنوان‌هایت واکنش نشان می‌دهند و زیر هر فیلم گفتگو می‌شود." },
-              { icon: ImageSquare, t: "پوستر و اطلاعات خودکار", d: "پوستر، امتیاز IMDb و خلاصهٔ داستان خودشان پیدا می‌شوند؛ حتی تریلر یوتیوب." },
-              { icon: Bell, t: "اعلان بازخوردها", d: "هر لایک، کامنت و فالو جدید اعلانش را می‌بینی تا چیزی از چشمت پنهان نماند." },
-            ].map((f) => (
-              <div key={f.t} className="lift rounded-2xl border border-line bg-panel p-4.5">
-                <span className="grid size-10 place-items-center rounded-xl bg-accent/15 text-accent">
-                  <f.icon size={20} aria-hidden className="ph" />
-                </span>
-                <h3 className="mt-2.5 text-[14px] font-extrabold">{f.t}</h3>
-                <p className="mt-1 text-[12.5px] leading-7 text-mute">{f.d}</p>
+              {/* آمار */}
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                {[
+                  { n: fmt(films), l: "Films" },
+                  { n: fmt(lists), l: "Lists" },
+                  { n: followers >= 1000 ? `${(followers / 1000).toFixed(1)}k` : fmt(followers), l: "Followers" },
+                ].map((s) => (
+                  <div key={s.l} className="rounded-2xl border border-line bg-card px-2 py-2.5 text-center">
+                    <b className="block text-[17px] font-extrabold text-ink">{s.n}</b>
+                    <span className="text-[11px] text-faint">{s.l}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </Reveal>
 
-        {/* ═══ نوار امضا — سه چیز که تماشاخانه را متمایز می‌کند ═══ */}
-        <Reveal className="mt-10">
-          <section className="relative overflow-hidden rounded-3xl border border-accent/40 bg-gradient-to-l from-accent/10 via-transparent to-warn/10 p-5 min-[560px]:p-7">
-            <div className="blob end-[-40px] bottom-[-60px] size-44 bg-accent/30" aria-hidden />
-            <h2 className="relative text-[clamp(1.2rem,4vw,1.6rem)] font-extrabold">امضای تماشاخانه</h2>
-            <div className="anim-grid relative mt-4 grid grid-cols-1 gap-3 min-[640px]:grid-cols-3">
-              <div className="rounded-2xl border border-line bg-panel/80 p-4">
-                <ChatCircleText size={19} aria-hidden className="ph text-accent" />
-                <h3 className="mt-2 text-[13.5px] font-extrabold">امتیاز شش‌سطحی</h3>
-                <p className="mt-1 text-[12px] leading-6 text-mute">
-                  فراتر از ستارهٔ ۱ تا ۱۰؛ شش سطح با اسم واقعی: از «عالی» تا «افتضاح» — سلیقه‌ات دقیق ثبت می‌شود.
-                </p>
-              </div>
-              <div className="rounded-2xl border border-line bg-panel/80 p-4">
-                <Headphones size={19} aria-hidden className="ph text-accent" />
-                <h3 className="mt-2 text-[13.5px] font-extrabold">ویس با متن خودکار</h3>
-                <p className="mt-1 text-[12px] leading-6 text-mute">
-                  نظرت را بگو؛ صدایت ذخیره و هم‌زمان به متن تبدیل می‌شود تا بقیه هر دو را ببینند و بشنوند.
-                </p>
-              </div>
-              <div className="rounded-2xl border border-line bg-panel/80 p-4">
-                <PlayCircle size={19} aria-hidden className="ph text-accent" />
-                <h3 className="mt-2 text-[13.5px] font-extrabold">تریلر و خلاصهٔ خودکار</h3>
-                <p className="mt-1 text-[12px] leading-6 text-mute">
-                  با باز کردن هر عنوان، تریلر یوتیوب و خلاصهٔ ویکی‌پدیا بدون جست‌وجو خودشان می‌آیند.
-                </p>
-              </div>
-            </div>
-          </section>
-        </Reveal>
-
-        {/* ═══ چطور کار می‌کند — سه گام ═══ */}
-        <Reveal className="mt-12">
-          <h2 className="text-center text-[clamp(1.3rem,4.5vw,1.8rem)] font-extrabold leading-relaxed">
-            چطور کار می‌کند؟
-          </h2>
-          <div className="anim-grid relative mt-5 grid grid-cols-1 gap-3 min-[560px]:grid-cols-3">
-            <div className="lift rounded-2xl border border-line bg-panel p-5">
-              <span className="grid size-10 place-items-center rounded-xl bg-accent/15 text-[18px] font-extrabold text-accent">۱</span>
-              <h3 className="mt-3 text-[14.5px] font-extrabold">اکانتت را بساز</h3>
-              <p className="mt-1.5 text-[12.5px] leading-7 text-mute">
-                با ایمیل یا گوگل وارد شو — یک دقیقه طول می‌کشد و بعدش پروفایل عمومی‌ات آماده است.
-              </p>
-            </div>
-            <div className="lift rounded-2xl border border-line bg-panel p-5">
-              <span className="grid size-10 place-items-center rounded-xl bg-accent/15 text-[18px] font-extrabold text-accent">۲</span>
-              <h3 className="mt-3 text-[14.5px] font-extrabold">لیستت را پر کن</h3>
-              <p className="mt-1.5 text-[12.5px] leading-7 text-mute">
-                هر فیلم و سریالی که دیدی را اضافه کن؛ نظر تک‌کلمه‌ای بده، ویس ضبط کن یا پوستر بگذار.
-              </p>
-            </div>
-            <div className="lift rounded-2xl border border-line bg-panel p-5">
-              <span className="grid size-10 place-items-center rounded-xl bg-accent/15 text-[18px] font-extrabold text-accent">۳</span>
-              <h3 className="mt-3 text-[14.5px] font-extrabold">با دوستانت به‌اشتراک بگذار</h3>
-              <p className="mt-1.5 text-[12.5px] leading-7 text-mute">
-                لینک لیستت را بفرست؛ دوستانت فالو می‌کنند، به فیلم‌هایت لایک و کامنت می‌زنند و اعلانش را می‌بینی.
-              </p>
-            </div>
-          </div>
-        </Reveal>
-
-        {/* ═══ اتاق جمعی + لیست‌های مشترک ═══ */}
-        <Reveal className="mt-10">
-          <section className="grid grid-cols-1 gap-3 min-[760px]:grid-cols-2">
-            <div className="lift relative overflow-hidden rounded-3xl border border-line bg-panel p-5 min-[560px]:p-6">
-              <div className="blob start-[-30px] bottom-[-50px] size-40 bg-accent/25" aria-hidden />
-              <span className="grid size-11 place-items-center rounded-xl bg-accent/15 text-accent"><Couch size={22} aria-hidden className="ph" /></span>
-              <h3 className="mt-3 text-[15px] font-extrabold">اتاق تماشای جمعی 🍿</h3>
-              <p className="mt-1.5 max-w-[46ch] text-[12.5px] leading-7 text-mute">
-                با یک کد ۶ حرفی دوست‌هایت را به اتاق دعوت کن؛ همان فیلم را هم‌زمان با هم ببینید، چت کنید و
-                فیلم بعدی را با رأی گیری انتخاب کنید — انگار روی یک مبل نشسته‌اید.
-              </p>
-            </div>
-            <div className="lift relative overflow-hidden rounded-3xl border border-line bg-panel p-5 min-[560px]:p-6">
-              <div className="blob end-[-30px] bottom-[-50px] size-40 bg-warn/25 [animation-delay:1.2s]" aria-hidden />
-              <span className="grid size-11 place-items-center rounded-xl bg-accent/15 text-accent"><Cards size={22} aria-hidden className="ph" /></span>
-              <h3 className="mt-3 text-[15px] font-extrabold">لیست‌های مشترک و دسته‌دار</h3>
-              <p className="mt-1.5 max-w-[46ch] text-[12.5px] leading-7 text-mute">
-                علاوه بر لیست اصلی، لیست‌های موضوعی بساز («بهترین‌های دههٔ ۹۰») و سه حالت انتشار داشته باش:
-                عمومی، فقط فالوها، یا فقط با لینک — با هم‌فیلمرها هم می‌توانی یک لیست مشترک بسازی.
-              </p>
-            </div>
-          </section>
-        </Reveal>
-
-        {/* ═══ سوالات متداول ═══ */}
-        <Reveal className="mt-12">
-          <h2 className="text-center text-[clamp(1.3rem,4.5vw,1.8rem)] font-extrabold leading-relaxed">
-            سؤال‌های پرتکرار
-          </h2>
-          <div className="mx-auto mt-5 max-w-3xl space-y-2.5">
-            {FAQS.map((f) => (
-              <details key={f.q} className="faq rounded-2xl border border-line bg-panel px-4">
-                <summary className="flex items-center justify-between gap-3 py-3.5 text-[13.5px] font-extrabold">
-                  {f.q}
-                  <CaretDown size={16} aria-hidden className="ph shrink-0 text-faint" />
-                </summary>
-                <p className="faq-body pb-4 text-[12.5px] leading-7 text-mute">{f.a}</p>
-              </details>
-            ))}
-            <details className="faq rounded-2xl border border-line bg-panel px-4">
-              <summary className="flex items-center justify-between gap-3 py-3.5 text-[13.5px] font-extrabold">
-                سؤال دیگری داری؟
-                <CaretDown size={16} aria-hidden className="ph shrink-0 text-faint" />
-              </summary>
-              <p className="faq-body pb-4 text-[12.5px] leading-7 text-mute">
-                از صفحهٔ <a href="/contact" className="font-bold text-accent">تماس با ما</a> مستقیم به سازنده پیام بده.
-              </p>
-            </details>
-          </div>
-        </Reveal>
-
-        {/* ═══ پیش‌نمایش کاربران — لیست کامل با صفحه‌بندی در صفحهٔ جداگانه ═══ */}
-        <section id="کاربران" className="pt-14">
-          <Reveal>
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <h2 className="text-[clamp(1.3rem,4.5vw,1.8rem)] font-extrabold leading-relaxed">کاربران FilmFolio</h2>
-              <Button variant="outline" size="sm" onClick={onUsers}>
-                لیست کامل کاربران ←
-              </Button>
-            </div>
-            <p className="mt-1.5 text-[13.5px] leading-7 text-mute">
-              {faNum(cards.length)} نفر اکانت دارند — روی کارت هر کاربر بزن تا لیست فیلم‌ها و نظراتش را ببینی.
-            </p>
-          </Reveal>
-          <Reveal delay={80}>
-            <div className="anim-grid mt-5 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 min-[760px]:grid-cols-3">
-              {preview.map(({ u, st }) => {
-                const isMe = me?.id === u.id;
-                return (
+              {/* تب‌ها — پیش‌نمایش رابط محصول */}
+              <div className="mt-4 flex items-center justify-between border-b border-line" role="tablist" aria-label="Profile sections preview">
+                {TABS.map((t) => (
                   <button
-                    key={u.id}
-                    onClick={() => onOpen(u.id)}
-                    title={`پروفایل ${u.name}`}
-                    className={`lift flex cursor-pointer flex-col items-center rounded-3xl border p-5 text-center ${
-                      isMe ? "border-accent/70 bg-accent/5" : "border-line bg-panel hover:border-accent"
+                    key={t}
+                    role="tab"
+                    aria-selected={tab === t}
+                    onClick={() => setTab(t)}
+                    className={`relative cursor-pointer px-2 pb-2.5 pt-1 text-[12.5px] transition ${
+                      tab === t ? "font-bold text-ink" : "text-faint hover:text-mute"
                     }`}
                   >
-                    <Avatar uid={u.id} name={u.name} size={64} />
-                    <span className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
-                      <b className="text-[15px]" dir="auto">{u.name}</b>
-                      {isMe && (
-                        <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10.5px] font-bold text-accent">شما</span>
-                      )}
-                    </span>
-                    <span className="mt-2.5 flex flex-wrap justify-center gap-1.5">
-                      <span className="rounded-full bg-card px-3 py-1 text-[11.5px] text-mute"><FilmStrip size={15} aria-hidden className="ph" /> {faNum(st.total)} عنوان</span>
-                      <span className="rounded-full bg-card px-3 py-1 text-[11.5px] text-mute"><ChatCircleText size={15} aria-hidden className="ph" /> {faNum(st.noted)} نظر</span>
-                    </span>
-                    <span className="mt-3 text-[12px] text-accent">دیدن لیست ←</span>
+                    {t}
+                    {tab === t && <span className="absolute inset-x-1 bottom-0 h-0.5 rounded-full bg-accent" aria-hidden />}
                   </button>
-                );
-              })}
+                ))}
+              </div>
+
+              {/* گرید پوسترها — همان دیاری واقعی */}
+              <div className="mt-4 grid grid-cols-4 gap-2.5">
+                {panelPosters.slice(0, 4).map((it) => (
+                  <PosterCard key={it.id} item={it} showTitle={false} />
+                ))}
+              </div>
             </div>
-          </Reveal>
-        </section>
-
-        {/* ═══ درباره ما — خلاصه + لینک صفحهٔ کامل ═══ */}
-        <Reveal className="mt-12">
-          <section id="درباره" className="rounded-3xl border border-line bg-panel p-5 min-[560px]:p-6">
-            <h2 className="text-[clamp(1.3rem,4.5vw,1.8rem)] font-extrabold leading-relaxed">درباره ما</h2>
-            <p className="mt-2.5 max-w-[70ch] text-[13.5px] leading-8 text-mute">
-              FilmFolio یک پروژهٔ شخصی و دوستانه است: پورتفولیوی فیلم‌ها و سریال‌هایی که دیده‌ای، با امتیاز
-              شش‌سطحی، نظر صوتی و پروفایل عمومی. هدفمان ساده است: دیگر سرِ «چه‌ای ببینیم؟» معطل نمانی.
-            </p>
-            <a href="/about" className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-bold text-accent transition hover:brightness-110">
-              <Sparkle size={15} aria-hidden className="ph" /> داستان کامل و ارزش‌های ما در صفحهٔ «درباره ما» ←
-            </a>
-          </section>
-        </Reveal>
-
-        {/* ═══ تماس با ما — خلاصه + لینک صفحهٔ کامل ═══ */}
-        <Reveal className="mt-6">
-          <section id="تماس" className="rounded-3xl border border-line bg-panel p-5 min-[560px]:p-6">
-            <h2 className="text-[clamp(1.3rem,4.5vw,1.8rem)] font-extrabold leading-relaxed">تماس با ما</h2>
-            <p className="mt-2.5 max-w-[70ch] text-[13.5px] leading-8 text-mute">
-              سؤال، پیشنهاد یا مشکلی در سایت داری؟ از فرم تماس، ایمیل یا پروفایل ادمین مستقیم به سازنده پیام بده؛
-              معمولاً تا ۴۸ ساعت پاسخ می‌گیریم.
-            </p>
-            {admin && (
-              <button
-                onClick={() => onOpen(admin.id)}
-                className="lift mt-4 flex w-full max-w-md cursor-pointer items-center gap-3.5 rounded-2xl border border-accent/70 bg-accent/5 p-4 text-right"
-              >
-                <Avatar uid={admin.id} name={admin.name} size={48} />
-                <span className="min-w-0 flex-1">
-                  <b className="block text-[14.5px]" dir="auto">{admin.name}</b>
-                  <span className="text-[12px] text-faint">ادمین سایت — از این‌جا در تماس باش</span>
-                </span>
-                <span className="shrink-0 text-[12px] text-faint">→</span>
-              </button>
-            )}
-            <a href="/contact" className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-bold text-accent transition hover:brightness-110">
-              <EnvelopeSimple size={15} aria-hidden className="ph" /> فرم تماس و راه‌های ارتباط در صفحهٔ «تماس با ما» ←
-            </a>
-          </section>
-        </Reveal>
-
-        {/* ═══ فوتر ═══ */}
-        <footer className="pb-10 pt-12 text-center text-[12.5px] text-faint">
-          <div className="mb-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
-            <a href="/discover" className="transition hover:text-accent">کشف عنوان‌ها</a>
-            <a href="/lists" className="transition hover:text-accent">لیست‌های اعضا</a>
-            <a href="/about" className="transition hover:text-accent">درباره ما</a>
-            <a href="/contact" className="transition hover:text-accent">تماس با ما</a>
           </div>
-          <p>
-            FilmFolio — پورتفولیوی فیلم‌های شما. داده‌ها در دیتابیس امن ذخیره می‌شود؛ از هر دستگاهی که وارد
-            شوی، لیستت همراهت است.
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════ سکشن ۳ — How It Works ═══════════════════════ */
+
+const FEATURES = [
+  {
+    icon: FilmSlate,
+    t: "Track",
+    d: "Log the films you watch and keep your movie diary.",
+  },
+  {
+    icon: Star,
+    t: "Rate & Review",
+    d: "Share your thoughts and rate your favorite films.",
+  },
+  {
+    icon: Users,
+    t: "Share & Discover",
+    d: "Create lists and explore recommendations from others.",
+  },
+];
+
+function HowItWorks() {
+  return (
+    <section className="border-y border-line/70 bg-[#0a0e1e]" aria-labelledby="how-heading">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 min-[480px]:px-6 lg:grid-cols-[1fr_1.35fr] lg:items-center lg:gap-12">
+        <div>
+          <span className={EYEBROW}>
+            <span className="h-1 w-1 rounded-full bg-accent" aria-hidden />
+            How it works
+          </span>
+          <h2 id="how-heading" className={`${H2} mt-3`}>
+            Simple. Fun. Social.
+          </h2>
+          <p className="mt-3 max-w-[44ch] text-[14px] leading-7 text-mute">
+            FilmFolio makes it easy to track, share, and discover movies you love — a personal diary
+            that becomes richer every time a fellow movie lover joins in.
           </p>
+          <a
+            href="/about"
+            className="mt-5 inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-4 py-2.5 text-[13px] font-bold text-ink transition hover:border-accent/60 hover:text-accent"
+          >
+            Learn more <ArrowUpRight size={15} aria-hidden className="ph" />
+          </a>
+        </div>
+        <div className="grid gap-3.5 sm:grid-cols-3">
+          {FEATURES.map((f) => (
+            <div
+              key={f.t}
+              className="rounded-2xl border border-line bg-card p-5 transition-colors duration-300 hover:border-accent/50"
+            >
+              <span className="grid size-11 place-items-center rounded-2xl bg-accent/15 text-accent">
+                <f.icon size={22} aria-hidden className="ph" />
+              </span>
+              <h3 className="mt-3.5 text-[15px] font-extrabold text-ink">{f.t}</h3>
+              <p className="mt-1.5 text-[12.5px] leading-6 text-mute">{f.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════ سکشن ۴ — اکتیویتی جامعه ═══════════════════════ */
+
+type Activity = {
+  key: string;
+  name: string;
+  uid: string | null; // null = نمونهٔ تصویری
+  action: string;
+  time: string | null; // null = نمونه (بدون زمانِ جعلی)
+  poster: Item | null; // پوستر عنوان (برای کارت لیست: نمایندهٔ لیست)
+  title: string; // خط اصلی کارت
+  sub: string; // خط جزئیات (امتیاز/یادداشت/شمار فیلم)
+  star: boolean; // نمایش ستارهٔ امتیاز
+};
+
+function Community({
+  realActivities,
+  sampleActivities,
+  onUsers,
+}: {
+  realActivities: Activity[];
+  sampleActivities: Activity[];
+  onUsers: () => void;
+}) {
+  const items = realActivities.length >= 4 ? realActivities.slice(0, 4) : [...realActivities, ...sampleActivities].slice(0, 4);
+  return (
+    <section aria-labelledby="community-heading">
+      <div className="mx-auto max-w-6xl px-4 pt-14 min-[480px]:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className={EYEBROW}>
+              <span className="h-1 w-1 rounded-full bg-accent" aria-hidden />
+              From the community
+            </span>
+            <h2 id="community-heading" className={`${H2} mt-3`}>
+              See what others are watching
+            </h2>
+          </div>
+          <button
+            onClick={onUsers}
+            className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-bold text-accent transition hover:brightness-110"
+          >
+            View all activities <ArrowRight size={14} aria-hidden className="ph" />
+          </button>
+        </div>
+
+        <div className="mt-6 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+          {items.map((a) => (
+            <article
+              key={a.key}
+              className="rounded-2xl border border-line bg-card p-4 transition-colors duration-300 hover:border-accent/50"
+            >
+              <div className="flex items-center gap-2.5">
+                {a.uid ? (
+                  <Avatar uid={a.uid} name={a.name} size={34} />
+                ) : (
+                  <span
+                    aria-hidden
+                    className="grid size-[34px] shrink-0 place-items-center rounded-[10px] text-[14px] font-extrabold text-white"
+                    style={{ background: "linear-gradient(135deg,#a855f7,#7c3aed)" }}
+                  >
+                    {a.name.charAt(0)}
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <p className="truncate text-[13px] font-bold text-ink">
+                    {a.name} <span className="font-medium text-mute">{a.action}</span>
+                  </p>
+                  <p className="text-[11px] text-faint">{a.time ?? "Community highlight"}</p>
+                </div>
+              </div>
+              <div className="mt-3 flex items-center gap-3">
+                <div className="w-12 shrink-0">
+                  {a.poster && <Poster src={a.poster.poster} title={a.poster.t} origin={a.poster.origin} />}
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-[13px] font-bold text-ink" title={a.title}>
+                    {a.title}
+                  </p>
+                  <p className="mt-0.5 inline-flex items-center gap-1 text-[12px] font-semibold text-mute">
+                    {a.star && <Star size={12} weight="fill" aria-hidden className="text-[#ffc85c]" />}
+                    <span className="truncate">{a.sub}</span>
+                  </p>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════ سکشن ۵ — فیلم‌های محبوب ═══════════════════════ */
+
+function Popular({ popular }: { popular: Item[] }) {
+  return (
+    <section aria-labelledby="popular-heading">
+      <div className="mx-auto max-w-6xl px-4 pt-14 min-[480px]:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className={EYEBROW}>
+              <span className="h-1 w-1 rounded-full bg-accent" aria-hidden />
+              Popular movies
+            </span>
+            <h2 id="popular-heading" className={`${H2} mt-3`}>
+              Discover trending films
+            </h2>
+          </div>
+          <a
+            href="/discover"
+            className="inline-flex items-center gap-1 text-[13px] font-bold text-accent transition hover:brightness-110"
+          >
+            See more <ArrowRight size={14} aria-hidden className="ph" />
+          </a>
+        </div>
+
+        {popular.length === 0 ? (
+          /* حالت خالی — کاتالوگ یا پوسترها آماده نیستند */
+          <div className="mt-6 rounded-2xl border border-dashed border-line bg-panel px-6 py-10 text-center">
+            <p className="text-[13.5px] text-mute">
+              The catalog is being prepared — posters will appear here soon.
+            </p>
+          </div>
+        ) : (
+          <div className="ff-scroll mt-6 flex snap-x gap-3.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-6">
+            {popular.map((it) => (
+              <div key={it.id} className="w-36 shrink-0 snap-start sm:w-auto sm:shrink">
+                <PosterCard item={it} />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════ سکشن ۶ — لیست‌ها و اعضا ═══════════════════════ */
+
+type ListCardData = { key: string; title: string; by: string; count: number; posters: Item[]; real: boolean };
+
+function ListCard({ data }: { data: ListCardData }) {
+  return (
+    <article className="flex items-center gap-4 rounded-2xl border border-line bg-card p-3.5 transition-colors duration-300 hover:border-accent/50">
+      {/* کلاژ چهارپوستر */}
+      <div className="grid w-24 shrink-0 grid-cols-2 gap-1 rounded-xl" aria-hidden>
+        {data.posters.slice(0, 4).map((p) => (
+          <div key={p.id} className="overflow-hidden rounded-md">
+            <Poster src={p.poster} title={p.t} origin={p.origin} />
+          </div>
+        ))}
+        {Array.from({ length: Math.max(0, 4 - data.posters.length) }).map((_, i) => (
+          <div key={"ph" + i} className="aspect-2/3 rounded-md bg-elev" />
+        ))}
+      </div>
+      <div className="min-w-0">
+        <h3 className="truncate text-[14px] font-extrabold text-ink">{data.title}</h3>
+        <p className="mt-0.5 truncate text-[12px] text-faint">by {data.by}</p>
+        <p className="mt-1 text-[12px] font-semibold text-mute">{fmt(data.count)} films</p>
+      </div>
+    </article>
+  );
+}
+
+function MemberCard({
+  name,
+  uid,
+  films,
+  me,
+  onLogin,
+  onToggle,
+  onOpen,
+}: {
+  name: string;
+  uid: string | null;
+  films: number | null;
+  me: AppUser | null;
+  onLogin: () => void;
+  onToggle: () => void;
+  onOpen: () => void;
+}) {
+  return (
+    <article className="rounded-2xl border border-line bg-card p-4 text-center transition-colors duration-300 hover:border-accent/50">
+      <button
+        className="mx-auto cursor-pointer rounded-full"
+        onClick={uid ? onOpen : onLogin}
+        aria-label={uid ? `Open ${name}'s profile` : undefined}
+      >
+        {uid ? (
+          <Avatar uid={uid} name={name} size={44} />
+        ) : (
+          <span
+            aria-hidden
+            className="grid size-11 place-items-center rounded-[13px] text-[17px] font-extrabold text-white"
+            style={{ background: "linear-gradient(135deg,#a855f7,#7c3aed)" }}
+          >
+            {name.charAt(0)}
+          </span>
+        )}
+      </button>
+      <p className="mt-2 truncate text-[13.5px] font-bold text-ink" dir="auto">{name}</p>
+      <p className="text-[11.5px] text-faint">{films != null ? `${fmt(films)} films` : "Sample member"}</p>
+      <div className="mt-2.5">
+        <FollowBtn me={me} targetId={uid} onLogin={onLogin} onToggle={onToggle} compact />
+      </div>
+    </article>
+  );
+}
+
+function ListsAndMembers({
+  me,
+  lists,
+  listsLoading,
+  sampleLists,
+  members,
+  sampleMembers,
+  onLogin,
+  onOpen,
+  onUsers,
+  toggleFollow,
+}: {
+  me: AppUser | null;
+  lists: ListCardData[];
+  listsLoading: boolean;
+  sampleLists: ListCardData[];
+  members: { u: AppUser; films: number }[];
+  sampleMembers: { name: string }[];
+  onLogin: () => void;
+  onOpen: (uid: string) => void;
+  onUsers: () => void;
+  toggleFollow: (targetId: string) => void;
+}) {
+  const shownLists = lists.length >= 2 ? lists.slice(0, 2) : sampleLists.slice(0, 2);
+  const shownMembers = members.length >= 3 ? members.slice(0, 3) : null;
+  return (
+    <section aria-labelledby="lists-members-heading">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-14 min-[480px]:px-6 lg:grid-cols-2 lg:gap-8">
+        {/* ستون لیست‌ها */}
+        <div>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className={EYEBROW}>
+                <span className="h-1 w-1 rounded-full bg-accent" aria-hidden />
+                Featured lists
+              </span>
+              <h2 id="lists-members-heading" className={`${H2} mt-3`}>
+                Curated by our community
+              </h2>
+            </div>
+            <a href="/lists" className="inline-flex items-center gap-1 text-[13px] font-bold text-accent transition hover:brightness-110">
+              See more <ArrowRight size={14} aria-hidden className="ph" />
+            </a>
+          </div>
+          <div className="mt-5 grid gap-3.5">
+            {listsLoading ? (
+              /* حالت لودینگ — اسکلتون */
+              [0, 1].map((i) => (
+                <div key={i} className="flex items-center gap-4 rounded-2xl border border-line bg-card p-3.5" aria-hidden>
+                  <div className="grid w-24 shrink-0 grid-cols-2 gap-1">
+                    {[0, 1, 2, 3].map((j) => (
+                      <div key={j} className="aspect-2/3 animate-pulse rounded-md bg-elev" />
+                    ))}
+                  </div>
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3.5 w-2/3 animate-pulse rounded bg-elev" />
+                    <div className="h-3 w-1/3 animate-pulse rounded bg-elev" />
+                  </div>
+                </div>
+              ))
+            ) : (
+              shownLists.map((l) => <ListCard key={l.key} data={l} />)
+            )}
+          </div>
+        </div>
+
+        {/* ستون اعضا */}
+        <div>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className={EYEBROW}>
+                <span className="h-1 w-1 rounded-full bg-accent" aria-hidden />
+                Popular members
+              </span>
+              <h2 className={`${H2} mt-3`}>Meet movie lovers</h2>
+            </div>
+            <button onClick={onUsers} className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-bold text-accent transition hover:brightness-110">
+              See more <ArrowRight size={14} aria-hidden className="ph" />
+            </button>
+          </div>
+          <div className="mt-5 grid gap-3.5 sm:grid-cols-3">
+            {shownMembers
+              ? shownMembers.map(({ u, films }) => (
+                  <MemberCard
+                    key={u.id}
+                    name={u.name}
+                    uid={u.id}
+                    films={films}
+                    me={me}
+                    onLogin={onLogin}
+                    onToggle={() => toggleFollow(u.id)}
+                    onOpen={() => onOpen(u.id)}
+                  />
+                ))
+              : sampleMembers.slice(0, 3).map((m) => (
+                  <MemberCard
+                    key={m.name}
+                    name={m.name}
+                    uid={null}
+                    films={null}
+                    me={me}
+                    onLogin={onLogin}
+                    onToggle={() => {}}
+                    onOpen={() => {}}
+                  />
+                ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════ سکشن ۷ — بنر پایانی ═══════════════════════ */
+
+function ReelArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 100 100" className={className} aria-hidden focusable="false">
+      <circle cx="50" cy="50" r="46" fill="rgba(255,255,255,0.16)" />
+      <circle cx="50" cy="50" r="34" fill="rgba(109,40,217,0.45)" />
+      {[0, 60, 120, 180, 240, 300].map((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        const cx = 50 + 27 * Math.cos(rad);
+        const cy = 50 + 27 * Math.sin(rad);
+        return <circle key={deg} cx={cx} cy={cy} r="7.5" fill="rgba(255,255,255,0.35)" />;
+      })}
+      <circle cx="50" cy="50" r="9" fill="rgba(255,255,255,0.35)" />
+    </svg>
+  );
+}
+
+function FinalCta({ onLogin }: { onLogin: () => void }) {
+  return (
+    <section aria-labelledby="cta-heading">
+      <div className="mx-auto max-w-6xl px-4 pt-16 min-[480px]:px-6">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#6d28d9] via-[#8b5cf6] to-[#a855f7]">
+          <ReelArt className="pointer-events-none absolute -left-8 top-1/2 size-44 -translate-y-1/2 opacity-60" />
+          <ReelArt className="pointer-events-none absolute -end-10 -top-12 size-40 opacity-25" />
+          <div className="relative flex flex-col gap-5 p-7 min-[560px]:flex-row min-[560px]:items-center min-[560px]:justify-end min-[560px]:p-9">
+            <div className="min-[560px]:text-right">
+              <h2 id="cta-heading" className="text-[clamp(1.3rem,3.6vw,1.7rem)] font-extrabold tracking-tight text-white">
+                Your movie story starts here.
+              </h2>
+              <p className="mt-1.5 text-[13.5px] leading-6 text-white/85">
+                Join FilmFolio and be part of a passionate movie community.
+              </p>
+            </div>
+            <button
+              onClick={onLogin}
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-[14px] font-extrabold text-[#6d28d9] transition hover:bg-white/90"
+            >
+              Join now <ArrowRight size={16} aria-hidden />
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════ سکشن ۸ — فوتر ═══════════════════════ */
+
+function SiteFooter({ onAdminLogin }: { onAdminLogin: () => void }) {
+  return (
+    <footer className="mt-16 border-t border-line bg-[#070912]">
+      <div className="mx-auto max-w-6xl px-4 py-10 min-[480px]:px-6">
+        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+          <div>
+            <Logo height={26} />
+            <p className="mt-2 text-[12px] text-faint">Track. Review. Discover.</p>
+          </div>
+          <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-mute" aria-label="Footer">
+            <a href="/about" className="transition hover:text-ink">About</a>
+            <a href="/contact" className="transition hover:text-ink">Help</a>
+            <a href="/contact" className="transition hover:text-ink">Contact</a>
+          </nav>
+          <div className="flex items-center gap-2.5">
+            {[
+              { icon: XLogo, label: "X (Twitter)" },
+              { icon: InstagramLogo, label: "Instagram" },
+              { icon: YoutubeLogo, label: "YouTube" },
+              { icon: DiscordLogo, label: "Discord" },
+            ].map((s) => (
+              <a
+                key={s.label}
+                href="/contact"
+                aria-label={s.label}
+                title={s.label}
+                className="grid size-9 place-items-center rounded-xl border border-line bg-card text-mute transition hover:border-accent/60 hover:text-ink"
+              >
+                <s.icon size={16} aria-hidden className="ph" />
+              </a>
+            ))}
+          </div>
+        </div>
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-5 text-[11.5px] text-faint">
+          <p>© {new Date().getFullYear()} FilmFolio. All rights reserved.</p>
           <button
             onClick={onAdminLogin}
-            className="mt-3 cursor-pointer text-[11.5px] text-faint underline decoration-line underline-offset-4 transition hover:text-accent"
+            className="cursor-pointer underline decoration-line underline-offset-4 transition hover:text-accent"
           >
-            ورود ادمین (پنل مدیریت)
+            Admin
           </button>
-        </footer>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ═══════════════════════ کامپوننت اصلی ═══════════════════════ */
+
+export default function Landing({
+  me,
+  onOpen,
+  onLogin,
+  onLogout,
+  onDash,
+  onUsers,
+  onAdminLogin,
+  onSite,
+}: Props) {
+  /* کاتالوگ + پوسترهای واقعاً موجود — پایهٔ همهٔ گالری‌ها
+     v6.17.1 — نرمالایزِ مسیر پوستر: کاتالوگ برای برخی عنوان‌ها پسوند .png/.webp یا null دارد
+     ولی فایل محلی همیشه <id>.jpg است؛ همهٔ گالری‌های صفحهٔ اصلی از مسیر نرمال‌شده
+     استفاده می‌کنند تا هرگز تصویر شکسته نشان داده نشود (دادهٔ کاتالوگ دست‌نخورده می‌ماند) */
+  const data = useMemo(() => {
+    const local = (it: Item): Item => (LOCAL_POSTERS.has(it.id) ? { ...it, poster: `/posters/${it.id}.jpg` } : it);
+    const items = catalog();
+    const withPosters = items.filter((it) => LOCAL_POSTERS.has(it.id)).map(local);
+    const popular = withPosters
+      .filter((it) => it.imdb != null)
+      .sort((a, b) => (b.imdb ?? 0) - (a.imdb ?? 0) || (b.imdbVotes ?? 0) - (a.imdbVotes ?? 0))
+      .slice(0, 6);
+    return { items, byId: new Map(items.map((it) => [it.id, local(it)])), withPosters, popular };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* اعضا — فقط پروفایل‌های قابل نمایش؛ مرتب بر اساس شمار فیلم‌ها */
+  const members = useMemo(() => {
+    const users = loadUsers().filter((u) => u.id !== me?.id && isListedIn(u, me));
+    return users
+      .map((u) => ({ u, films: userStats(u.id).total }))
+      .sort((a, b) => b.films - a.films);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* فالو/آنفالو واقعی — رندر با tick تازه می‌شود */
+  const [, setTick] = useState(0);
+  const toggleFollow = () => setTick((t) => t + 1);
+  const doFollow = (targetId: string) => {
+    if (!me) return;
+    if (isFollowing(me.id, targetId)) unfollowUser(me.id, targetId);
+    else followUser(me.id, targetId);
+    toggleFollow();
+  };
+
+  /* اکتیویتی واقعی: آخرین بازخوردهای تأییدشده (کامنت/لایک) روی عنوان‌های کاتالوگ */
+  const realActivities = useMemo<Activity[]>(() => {
+    const out: Activity[] = [];
+    for (const f of loadFeedback()) {
+      if (out.length >= 4) break;
+      const movie = data.byId.get(f.movieId);
+      if (!movie) continue;
+      const name = f.voterName || "A member";
+      if (f.comment && f.approved) {
+        out.push({
+          key: `c-${f.voter}-${f.movieId}-${f.ts}`,
+          name,
+          uid: f.voter,
+          action: "reviewed",
+          time: relTime(f.ts),
+          poster: movie,
+          title: movie.t,
+          sub: f.comment.length > 64 ? `${f.comment.slice(0, 64).trimEnd()}…` : f.comment,
+          star: true,
+        });
+      } else if (f.vote === 1) {
+        out.push({
+          key: `l-${f.voter}-${f.movieId}-${f.ts}`,
+          name,
+          uid: f.voter,
+          action: "liked",
+          time: relTime(f.ts),
+          poster: movie,
+          title: movie.t,
+          sub: "Liked this film",
+          star: true,
+        });
+      }
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
+  /* کارت‌های نمونه — فقط وقتی اکتیویتی واقعی کمتر از چهار کارت است (visual example) */
+  const sampleActivities = useMemo<Activity[]>(() => {
+    const pool = data.withPosters;
+    const pick = (i: number) => pool[(i * 7 + 3) % Math.max(1, pool.length)] ?? null;
+    return [
+      { key: "s1", name: "Sara", uid: null, action: "watched", time: null, poster: pick(1), title: pick(1)?.t ?? "—", sub: "Added to their diary", star: false },
+      { key: "s2", name: "Daniel", uid: null, action: "rated", time: null, poster: pick(2), title: pick(2)?.t ?? "—", sub: "5.0", star: true },
+      { key: "s3", name: "Maya", uid: null, action: "added a list", time: null, poster: pick(3), title: "Sci-Fi Must-Watch", sub: "12 films", star: false },
+      { key: "s4", name: "Alex", uid: null, action: "reviewed", time: null, poster: pick(4), title: pick(4)?.t ?? "—", sub: "A masterpiece…", star: true },
+    ];
+  }, [data]);
+
+  /* لیست‌های عمومی واقعی — async با حالت لودینگ؛ نبود/خطا → کارت نمونه */
+  const [lists, setLists] = useState<ListCardData[]>([]);
+  const [listsLoading, setListsLoading] = useState(true);
+  useEffect(() => {
+    let alive = true;
+    fetchPublicLists(50)
+      .then((rows) => {
+        if (!alive) return;
+        const mapped = rows
+          .filter((l) => l.visibility === "public" && l.items.length > 0)
+          .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1))
+          .slice(0, 2)
+          .map((l) => ({
+            key: l.id,
+            title: l.title,
+            by: handleOf(l.ownerName || "member"),
+            count: l.items.length,
+            posters: l.items
+              .map((it) => data.byId.get(it.movieId))
+              .filter((it): it is Item => Boolean(it) && LOCAL_POSTERS.has((it as Item).id)),
+            real: true,
+          }))
+          .filter((l) => l.posters.length > 0);
+        setLists(mapped);
+        setListsLoading(false);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setLists([]);
+        setListsLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [data]);
+
+  /* لیست‌های نمونه (visual example) — از پوسترهای واقعی کاتالوگ ساخته می‌شود */
+  const sampleLists = useMemo<ListCardData[]>(() => {
+    const pool = data.withPosters;
+    const seg = (i: number) => pool.slice(i, i + 4);
+    return [
+      { key: "sl1", title: "Sci-Fi Must-Watch", by: "@cinephile", count: 12, posters: seg(6), real: false },
+      { key: "sl2", title: "Best Psychological Thrillers", by: "@mysterylover", count: 32, posters: seg(10), real: false },
+    ];
+  }, [data]);
+
+  /* قهرمان هیرو — پرکاربردترین عضو واقعی؛ پوسترها و شمارنده‌هایش از دادهٔ خودش */
+  const [heroListCount, setHeroListCount] = useState<number | null>(null);
+  useEffect(() => {
+    const top = members[0];
+    if (!top) return;
+    let alive = true;
+    fetchPublicLists(50)
+      .then((rows) => {
+        if (alive) setHeroListCount(rows.filter((l) => l.owner === top.u.id && l.visibility === "public").length);
+      })
+      .catch(() => {
+        if (alive) setHeroListCount(0);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [members]);
+
+  const topMember = useMemo(() => {
+    const top = members[0];
+    if (!top) return null;
+    const posters = (deriveItems(loadStore(top.u.id)) as Item[])
+      .filter((it) => it.poster && LOCAL_POSTERS.has(it.id))
+      .map((it) => ({ ...it, poster: `/posters/${it.id}.jpg` }))
+      .sort((a, b) => (b.imdb ?? 0) - (a.imdb ?? 0))
+      .slice(0, 4);
+    return { u: top.u, films: top.films, followers: followersOf(top.u.id).length, lists: 0, posters };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [members]);
+
+  return (
+    <div className="ff-home min-h-dvh overflow-x-hidden" dir="ltr" lang="en">
+      <HomeNav me={me} onLogin={onLogin} onDash={onDash} onLogout={onLogout} onSite={onSite} />
+      <main>
+        <Hero
+          me={me}
+          onLogin={onLogin}
+          onDash={onDash}
+          onUsers={onUsers}
+          onFollow={() => topMember && doFollow(topMember.u.id)}
+          topMember={topMember}
+          heroPosters={data.popular.length >= 4 ? data.popular : data.withPosters}
+          heroListCount={heroListCount}
+          cluster={members.slice(0, 5).map((m) => m.u)}
+        />
+        <Reveal>
+          <HowItWorks />
+        </Reveal>
+        <Reveal>
+          <Community realActivities={realActivities} sampleActivities={sampleActivities} onUsers={onUsers} />
+        </Reveal>
+        <Reveal>
+          <Popular popular={data.popular} />
+        </Reveal>
+        <Reveal>
+          <ListsAndMembers
+            me={me}
+            lists={lists}
+            listsLoading={listsLoading}
+            sampleLists={sampleLists}
+            members={members}
+            sampleMembers={[{ name: "Nadia" }, { name: "Arman" }, { name: "Sophie" }]}
+            onLogin={onLogin}
+            onOpen={onOpen}
+            onUsers={onUsers}
+            toggleFollow={doFollow}
+          />
+        </Reveal>
+        <Reveal>
+          <FinalCta onLogin={onLogin} />
+        </Reveal>
       </main>
+      <SiteFooter onAdminLogin={onAdminLogin} />
     </div>
   );
 }

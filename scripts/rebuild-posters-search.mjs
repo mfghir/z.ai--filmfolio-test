@@ -74,7 +74,7 @@ async function grabOne(it) {
 
 async function main() {
   const report = [];
-  let ok = 0, fail = 0;
+  let ok = 0, fail = 0, failsSinceOk = 0;
   const CONC = 3; // کم‌فشار — سرویس بعد از حجم بالا محدود می‌کند
   let idx = 0;
 
@@ -95,12 +95,20 @@ async function worker() {
     const row = { id: it.id, t: it.t, note: null };
     if (hit && (await download(hit.url, path.join(RAW, `${it.id}.img`)))) {
       ok++;
+      failsSinceOk = 0;
       row.note = `${hit.dims} ← ${hit.q}`;
     } else {
       fail++;
+      failsSinceOk++;
       row.note = "پوستر معتبر پیدا نشد";
     }
     report.push(row);
+    /* محافظ سوخت‌سوز: شکستِ پیاپیِ زیاد یعنی سرویس محدود شده — قطع کن تا
+       حلقهٔ بیرونی استراحت واقعی بدهد، نه اینکه صدها خطا یک‌جا بزند */
+    if (failsSinceOk >= 30) {
+      console.log("سرویس محدود است — قطع زودهنگام");
+      process.exit(2);
+    }
     const done = ok + fail;
     if (done % 40 === 0) console.log(`${done}/${catalog.length} ok=${ok} fail=${fail}`);
   }

@@ -17,6 +17,8 @@ svg.ph {
   --color-faint: var(--faint);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  /* v6.17 — سطح بالاتر کارت برای صفحهٔ اصلی بازطراحی‌شده */
+  --color-elev: var(--elev);
   /* رنگ‌های معنایی متن — در هر تم کنتراست کافی دارند (v4.9) */
   --color-warn: var(--warn);
   --color-danger: var(--danger);
@@ -50,6 +52,8 @@ svg.ph {
   --faint: #7c8199;
   --accent: #c34dff;
   --accent-ink: #1c0634;
+  /* v6.17 — سطح بالاتر کارت (پیش‌فرض تم دارک) */
+  --elev: #1b223a;
   --warn: #ffc85c;
   --danger: #f87171;
   --danger-soft: #f8a1a1;
@@ -429,4 +433,65 @@ details.faq[open] .faq-body {
   details.faq[open] .faq-body {
     animation: none !important;
   }
+}
+
+/* ============================================================================
+   v6.17 — صفحهٔ اصلی بازطراحی‌شده (اسکوپ .ff-home)
+   پالت سینمایی تیرهٔ جدید (سرمه‌ای عمیق + بنفش) فقط داخل این اسکوپ اعمال می‌شود؛
+   بقیهٔ صفحات فارسی با پالت و تم‌های خودشان دست‌نخورده می‌مانند. چون همهٔ
+   یوتیلیتی‌های Tailwind (bg-panel، text-mute، border-line و…) به همین متغیرها
+   اشاره می‌کنند، با یک override رنگ کل صفحهٔ اصلی عوض می‌شود.
+   ============================================================================ */
+.ff-home {
+  --bg: #080b18;
+  --panel: #0e1224;
+  --card: #141a30;
+  --elev: #1b223a;
+  --line: #252d48;
+  --ink: #f5f3fa;
+  --mute: #a5a9bd;
+  --faint: #777f98;
+  --accent: #a855f7;
+  --accent-ink: #ffffff;
+  /* رنگ‌های لوگوی تایپوگرافیک — هماهنگ با پالت جدید */
+  --logo-film: #f5f3fa;
+  --logo-accent: #a855f7;
+  --logo-clapper: #a855f7;
+  --logo-hole: #080b18;
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+/* سطح بالاتر کارت — برای پنل هیرو و بنر نهایی */
+.ff-home .ff-elev {
+  background: var(--color-elev);
+}
+
+/* نوار عمودی فیلم — عنصر دکوراتیو پس‌زمینهٔ هیرو (سوراخ‌های نوار با گرادیان تکرارشونده) */
+.ff-filmstrip {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 7px,
+    rgba(168, 85, 247, 0.22) 7px,
+    rgba(168, 85, 247, 0.22) 15px,
+    transparent 15px,
+    transparent 22px
+  );
+}
+
+/* اسکرول افقی پوسترها در موبایل — بدون نوار اسکرول پیش‌فرض */
+.ff-home .ff-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.ff-home .ff-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* فوکوس‌حلقهٔ یکدست برای دسترس‌پذیری صفحهٔ اصلی */
+.ff-home :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
 }

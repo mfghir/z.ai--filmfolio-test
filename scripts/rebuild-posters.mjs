@@ -173,7 +173,7 @@ async function main() {
   for (const it of catalog) {
     i++;
     /* ازسرگیری — مورد دانلودشده را رد کن */
-    if (fs.existsSync(path.join(RAW, `${it.id}.img`))) continue;
+    if (fs.existsSync(path.join(RAW, `${it.id}.img`)) || fs.existsSync(path.join(ROOT, "..", "public", "posters", `${it.id}.jpg`))) continue;
     const row = { id: it.id, t: it.t, lang: null, article: null, file: null, note: null };
     const lang0 = ORIGIN_WIKI[it.origin] ?? "en";
 

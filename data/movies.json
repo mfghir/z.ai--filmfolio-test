@@ -67,7 +67,7 @@
    "type": "Cinema",
    "state": "",
    "year": 2022,
-   "poster": null,
+   "poster": "/posters/ko-005.jpg",
    "imdb": 6.8,
    "imdbVotes": 12809,
    "genre": "g-action"
@@ -91,7 +91,7 @@
    "type": "Cinema",
    "state": "",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-007.jpg",
    "imdb": 6,
    "imdbVotes": 3714,
    "genre": "g-horror"
@@ -103,7 +103,7 @@
    "type": "Cinema",
    "state": "",
    "year": 2010,
-   "poster": null,
+   "poster": "/posters/ko-008.jpg",
    "imdb": 7.8,
    "imdbVotes": 170866,
    "genre": "g-action"
@@ -115,7 +115,7 @@
    "type": "Cinema",
    "state": "",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-009.jpg",
    "imdb": 6.3,
    "imdbVotes": 1400,
    "genre": "g-action"
@@ -139,7 +139,7 @@
    "type": "Cinema",
    "state": "",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-011.jpg",
    "imdb": 6.2,
    "imdbVotes": 1342,
    "genre": "g-comedy"
@@ -151,7 +151,7 @@
    "type": "Cinema",
    "state": "",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-012.jpg",
    "imdb": 5.5,
    "imdbVotes": 4635,
    "genre": "g-action"
@@ -163,7 +163,7 @@
    "type": "Cinema",
    "state": "",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-013.jpg",
    "imdb": 5.5,
    "imdbVotes": 1405,
    "genre": "g-action"
@@ -175,7 +175,7 @@
    "type": "Cinema",
    "state": "",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-014.jpg",
    "imdb": 6.1,
    "imdbVotes": 904,
    "genre": "g-comedy"
@@ -187,7 +187,7 @@
    "type": "Cinema",
    "state": "",
    "year": 2024,
-   "poster": null
+   "poster": "/posters/ko-015.jpg"
   },
   {
    "id": "ko-016",
@@ -196,7 +196,7 @@
    "type": "Cinema",
    "state": "",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-016.jpg",
    "imdb": 5.8,
    "imdbVotes": 10411,
    "genre": "g-action"
@@ -208,7 +208,7 @@
    "type": "Cinema",
    "state": "",
    "year": 1965,
-   "poster": null,
+   "poster": "/posters/ko-017.jpg",
    "imdb": 7.7,
    "imdbVotes": 737,
    "genre": "g-drama"
@@ -220,7 +220,7 @@
    "type": "Cinema",
    "state": "",
    "year": 2016,
-   "poster": null,
+   "poster": "/posters/ko-018.jpg",
    "imdb": 7.4,
    "imdbVotes": 105167,
    "genre": "g-drama"
@@ -244,7 +244,7 @@
    "type": "Mini series",
    "state": "Good to see",
    "year": 2024,
-   "poster": "/posters/ko-020.png",
+   "poster": "/posters/ko-020.jpg",
    "imdb": 8,
    "imdbVotes": 13314,
    "genre": "g-action"
@@ -256,7 +256,7 @@
    "type": "Mini series",
    "state": "",
    "year": null,
-   "poster": null,
+   "poster": "/posters/ko-021.jpg",
    "imdb": 5.9,
    "imdbVotes": 100,
    "genre": "g-comedy"
@@ -268,7 +268,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-022.jpg",
    "imdb": 6.4,
    "imdbVotes": 266,
    "genre": "g-comedy"
@@ -280,7 +280,7 @@
    "type": "Mini series",
    "state": "Good to see",
    "year": 2026,
-   "poster": null
+   "poster": "/posters/ko-023.jpg"
   },
   {
    "id": "ko-024",
@@ -301,7 +301,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-025.jpg",
    "imdb": 5.7,
    "imdbVotes": 387,
    "genre": "g-drama"
@@ -313,7 +313,7 @@
    "type": "Mini series",
    "state": "Normal",
    "year": 2023,
-   "poster": null
+   "poster": "/posters/ko-026.jpg"
   },
   {
    "id": "ko-027",
@@ -334,7 +334,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2016,
-   "poster": null,
+   "poster": "/posters/ko-028.jpg",
    "imdb": 6,
    "imdbVotes": 198,
    "genre": "g-drama"
@@ -346,7 +346,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2016,
-   "poster": null,
+   "poster": "/posters/ko-029.jpg",
    "imdb": 6,
    "imdbVotes": 265,
    "genre": "g-romance"
@@ -358,7 +358,7 @@
    "type": "Mini series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-030.jpg",
    "genre": ""
   },
   {
@@ -368,7 +368,7 @@
    "type": "Mini series",
    "state": "Normal",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-031.jpg",
    "imdb": 8.2,
    "imdbVotes": 13105,
    "genre": "g-action"
@@ -380,7 +380,7 @@
    "type": "Mini series",
    "state": "Normal",
    "year": 2023,
-   "poster": null
+   "poster": "/posters/ko-032.jpg"
   },
   {
    "id": "ko-033",
@@ -389,7 +389,7 @@
    "type": "Mini series",
    "state": "Definitely Watch",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-033.jpg",
    "imdb": 6.9,
    "imdbVotes": 4180,
    "genre": "g-scifi"
@@ -401,7 +401,7 @@
    "type": "Mini series",
    "state": "Definitely Watch",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-034.jpg",
    "imdb": 6.9,
    "imdbVotes": 4180,
    "genre": "g-scifi"
@@ -413,7 +413,7 @@
    "type": "Mini series",
    "state": "Aweful",
    "year": 2025,
-   "poster": null,
+   "poster": "/posters/ko-035.jpg",
    "imdb": 6.5,
    "imdbVotes": 254,
    "genre": "g-drama"
@@ -425,7 +425,7 @@
    "type": "Mini series",
    "state": "Bad",
    "year": 2025,
-   "poster": null,
+   "poster": "/posters/ko-036.jpg",
    "imdb": 8.7,
    "imdbVotes": 10,
    "genre": ""
@@ -437,7 +437,7 @@
    "type": "Mini series",
    "state": "Normal",
    "year": 2025,
-   "poster": "/posters/ko-037.png",
+   "poster": "/posters/ko-037.jpg",
    "imdb": 6.3,
    "imdbVotes": 137,
    "genre": "g-comedy"
@@ -449,7 +449,7 @@
    "type": "Mini series",
    "state": "Good to see",
    "year": 2026,
-   "poster": "/posters/ko-038.png",
+   "poster": "/posters/ko-038.jpg",
    "imdb": 7,
    "imdbVotes": 11231,
    "genre": "g-drama"
@@ -461,7 +461,7 @@
    "type": "Mini series",
    "state": "Normal",
    "year": 2022,
-   "poster": null,
+   "poster": "/posters/ko-039.jpg",
    "imdb": 7,
    "imdbVotes": 4237,
    "genre": "g-action"
@@ -473,7 +473,7 @@
    "type": "Mini series",
    "state": "Normal",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-040.jpg",
    "imdb": 4.4,
    "imdbVotes": 394,
    "genre": "g-adventure"
@@ -485,7 +485,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-041.jpg",
    "imdb": 6.6,
    "imdbVotes": 9,
    "genre": "g-drama"
@@ -497,7 +497,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-042.jpg",
    "imdb": 7.5,
    "imdbVotes": 774,
    "genre": "g-comedy"
@@ -521,7 +521,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-044.jpg",
    "genre": "g-drama"
   },
   {
@@ -543,7 +543,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-046.jpg",
    "imdb": 6.2,
    "imdbVotes": 178,
    "genre": "g-drama"
@@ -555,7 +555,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-047.jpg",
    "imdb": 7.4,
    "imdbVotes": 3946,
    "genre": "g-drama"
@@ -567,7 +567,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-048.jpg",
    "imdb": 7.4,
    "imdbVotes": 3946,
    "genre": "g-drama"
@@ -579,7 +579,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2022,
-   "poster": null,
+   "poster": "/posters/ko-049.jpg",
    "imdb": 5.7,
    "imdbVotes": 12,
    "genre": "g-drama"
@@ -591,7 +591,7 @@
    "type": "Mini series",
    "state": "",
    "year": null,
-   "poster": null,
+   "poster": "/posters/ko-050.jpg",
    "imdb": 5.8,
    "imdbVotes": 13,
    "genre": "g-drama"
@@ -603,7 +603,7 @@
    "type": "Mini series",
    "state": "",
    "year": null,
-   "poster": null,
+   "poster": "/posters/ko-051.jpg",
    "imdb": 5.8,
    "imdbVotes": 13,
    "genre": "g-drama"
@@ -615,7 +615,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2016,
-   "poster": null,
+   "poster": "/posters/ko-052.jpg",
    "imdb": 6.7,
    "imdbVotes": 798,
    "genre": "g-fantasy"
@@ -627,7 +627,7 @@
    "type": "Mini series",
    "state": "Good to see",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-053.jpg",
    "imdb": 7.1,
    "imdbVotes": 17747,
    "genre": "g-action"
@@ -639,7 +639,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-054.jpg",
    "imdb": 6.5,
    "imdbVotes": 1813,
    "genre": "g-drama"
@@ -651,7 +651,7 @@
    "type": "Mini series",
    "state": "Bad",
    "year": 2026,
-   "poster": null,
+   "poster": "/posters/ko-055.jpg",
    "imdb": 5.2,
    "imdbVotes": 177,
    "genre": "g-drama"
@@ -663,7 +663,7 @@
    "type": "Mini series",
    "state": "Normal",
    "year": 2025,
-   "poster": "/posters/ko-056.png",
+   "poster": "/posters/ko-056.jpg",
    "genre": "g-drama"
   },
   {
@@ -673,7 +673,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2015,
-   "poster": null,
+   "poster": "/posters/ko-057.jpg",
    "imdb": 6.8,
    "imdbVotes": 21,
    "genre": "g-romance"
@@ -685,7 +685,7 @@
    "type": "Mini series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-058.jpg",
    "imdb": 7.3,
    "imdbVotes": 1744,
    "genre": "g-comedy"
@@ -697,7 +697,7 @@
    "type": "Mini series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-059.jpg",
    "imdb": 6.4,
    "imdbVotes": 232,
    "genre": "g-action"
@@ -709,7 +709,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-060.jpg",
    "imdb": 6.9,
    "imdbVotes": 50,
    "genre": "g-comedy"
@@ -721,7 +721,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-061.jpg",
    "imdb": 6.8,
    "imdbVotes": 1665,
    "genre": "g-comedy"
@@ -757,7 +757,7 @@
    "type": "Mini series",
    "state": "Normal",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-064.jpg",
    "imdb": 6,
    "imdbVotes": 33,
    "genre": "g-music"
@@ -769,7 +769,7 @@
    "type": "Mini series",
    "state": "",
    "year": null,
-   "poster": null,
+   "poster": "/posters/ko-065.jpg",
    "genre": "g-drama"
   },
   {
@@ -779,7 +779,7 @@
    "type": "Mini series",
    "state": "Aweful",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-066.jpg",
    "imdb": 4.8,
    "imdbVotes": 42103,
    "genre": "g-horror"
@@ -791,7 +791,7 @@
    "type": "Mini series",
    "state": "Normal",
    "year": 2024,
-   "poster": "/posters/ko-067.png",
+   "poster": "/posters/ko-067.jpg",
    "imdb": 7.2,
    "imdbVotes": 23431,
    "genre": "g-comedy"
@@ -815,7 +815,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-069.jpg",
    "imdb": 6.9,
    "imdbVotes": 9,
    "genre": "g-romance"
@@ -827,7 +827,7 @@
    "type": "Mini series",
    "state": "Bad",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-070.jpg",
    "imdb": 6.8,
    "imdbVotes": 6630,
    "genre": "g-crime"
@@ -839,7 +839,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2015,
-   "poster": null,
+   "poster": "/posters/ko-071.jpg",
    "imdb": 7.1,
    "imdbVotes": 217,
    "genre": "g-comedy"
@@ -860,7 +860,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2016,
-   "poster": null,
+   "poster": "/posters/ko-073.jpg",
    "imdb": 8.1,
    "imdbVotes": 2087,
    "genre": "g-comedy"
@@ -872,7 +872,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2018,
-   "poster": null,
+   "poster": "/posters/ko-074.jpg",
    "imdb": 8.1,
    "imdbVotes": 2087,
    "genre": "g-comedy"
@@ -884,7 +884,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-075.jpg",
    "imdb": 7,
    "imdbVotes": 134,
    "genre": "g-drama"
@@ -896,7 +896,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2015,
-   "poster": null,
+   "poster": "/posters/ko-076.jpg",
    "imdb": 6.1,
    "imdbVotes": 299,
    "genre": "g-comedy"
@@ -908,7 +908,7 @@
    "type": "Mini series",
    "state": "",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-077.jpg",
    "imdb": 5.8,
    "imdbVotes": 176287,
    "genre": "g-crime"
@@ -920,7 +920,7 @@
    "type": "Mini series",
    "state": "Normal",
    "year": 2025,
-   "poster": "/posters/ko-078.png",
+   "poster": "/posters/ko-078.jpg",
    "imdb": 5.3,
    "imdbVotes": 1181,
    "genre": "g-action"
@@ -944,7 +944,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2018,
-   "poster": null,
+   "poster": "/posters/ko-080.jpg",
    "imdb": 7.8,
    "imdbVotes": 5055,
    "genre": "g-action"
@@ -992,7 +992,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-084.jpg",
    "imdb": 7.1,
    "imdbVotes": 11157,
    "genre": "g-comedy"
@@ -1004,7 +1004,7 @@
    "type": "Series",
    "state": "",
    "year": 2024,
-   "poster": "/posters/ko-020.png",
+   "poster": "/posters/ko-085.jpg",
    "imdb": 8,
    "imdbVotes": 13314,
    "genre": "g-action"
@@ -1016,7 +1016,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-086.jpg",
    "imdb": 8,
    "imdbVotes": 8720,
    "genre": "g-drama"
@@ -1028,7 +1028,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-087.jpg",
    "imdb": 7.3,
    "imdbVotes": 1565,
    "genre": "g-comedy"
@@ -1040,7 +1040,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2018,
-   "poster": null,
+   "poster": "/posters/ko-088.jpg",
    "imdb": 6.9,
    "imdbVotes": 977,
    "genre": "g-drama"
@@ -1076,7 +1076,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2017,
-   "poster": "/posters/ko-090.jpg",
+   "poster": "/posters/ko-091.jpg",
    "imdb": 8.2,
    "imdbVotes": 3437,
    "genre": "g-comedy"
@@ -1100,7 +1100,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-093.jpg",
    "imdb": 7.1,
    "imdbVotes": 1610,
    "genre": "g-drama"
@@ -1124,7 +1124,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2022,
-   "poster": "/posters/ko-094.jpg",
+   "poster": "/posters/ko-095.jpg",
    "imdb": 7.6,
    "imdbVotes": 97062,
    "genre": "g-action"
@@ -1136,7 +1136,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": "/posters/ko-096.png",
+   "poster": "/posters/ko-096.jpg",
    "imdb": 7.1,
    "imdbVotes": 305,
    "genre": "g-comedy"
@@ -1148,7 +1148,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-097.jpg",
    "imdb": 7.7,
    "imdbVotes": 4870,
    "genre": "g-comedy"
@@ -1160,7 +1160,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2016,
-   "poster": null
+   "poster": "/posters/ko-098.jpg"
   },
   {
    "id": "ko-099",
@@ -1169,7 +1169,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2012,
-   "poster": null
+   "poster": "/posters/ko-099.jpg"
   },
   {
    "id": "ko-100",
@@ -1190,7 +1190,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": "/posters/ko-100.jpg",
+   "poster": "/posters/ko-101.jpg",
    "imdb": 8.2,
    "imdbVotes": 7365,
    "genre": "g-action"
@@ -1202,7 +1202,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": null
+   "poster": "/posters/ko-102.jpg"
   },
   {
    "id": "ko-103",
@@ -1211,7 +1211,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null
+   "poster": "/posters/ko-103.jpg"
   },
   {
    "id": "ko-104",
@@ -1220,7 +1220,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-104.jpg",
    "imdb": 7.5,
    "imdbVotes": 7194,
    "genre": "g-action"
@@ -1262,7 +1262,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": "/posters/ko-108.png",
+   "poster": "/posters/ko-108.jpg",
    "imdb": 7.4,
    "imdbVotes": 4403,
    "genre": "g-comedy"
@@ -1286,7 +1286,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": null
+   "poster": "/posters/ko-110.jpg"
   },
   {
    "id": "ko-111",
@@ -1295,7 +1295,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-111.jpg",
    "imdb": 6.7,
    "imdbVotes": 1394,
    "genre": "g-drama"
@@ -1307,7 +1307,7 @@
    "type": "Series",
    "state": "Bad",
    "year": 2024,
-   "poster": "/posters/ko-112.png",
+   "poster": "/posters/ko-112.jpg",
    "imdb": 6.7,
    "imdbVotes": 219,
    "genre": "g-comedy"
@@ -1331,7 +1331,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-114.jpg",
    "imdb": 7.6,
    "imdbVotes": 335,
    "genre": "g-drama"
@@ -1343,7 +1343,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/ko-115.jpg",
    "imdb": 6.6,
    "imdbVotes": 732,
    "genre": "g-fantasy"
@@ -1355,7 +1355,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-116.jpg",
    "imdb": 7,
    "imdbVotes": 1025,
    "genre": "g-scifi"
@@ -1367,7 +1367,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-117.jpg",
    "imdb": 8.2,
    "imdbVotes": 32995,
    "genre": "g-action"
@@ -1379,7 +1379,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/ko-118.jpg",
    "imdb": 6.7,
    "imdbVotes": 42,
    "genre": "g-comedy"
@@ -1403,7 +1403,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": "/posters/ko-120.png",
+   "poster": "/posters/ko-120.jpg",
    "imdb": 7,
    "imdbVotes": 1481,
    "genre": "g-comedy"
@@ -1415,7 +1415,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2014,
-   "poster": null,
+   "poster": "/posters/ko-121.jpg",
    "imdb": 7.1,
    "imdbVotes": 688,
    "genre": "g-drama"
@@ -1427,7 +1427,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2021,
-   "poster": null
+   "poster": "/posters/ko-122.jpg"
   },
   {
    "id": "ko-123",
@@ -1484,7 +1484,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": "/posters/ko-127.webp",
+   "poster": "/posters/ko-127.jpg",
    "imdb": 7.4,
    "imdbVotes": 8401,
    "genre": "g-drama"
@@ -1508,7 +1508,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-129.jpg",
    "imdb": 6.7,
    "imdbVotes": 1129,
    "genre": "g-history"
@@ -1532,7 +1532,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-131.jpg",
    "genre": "g-drama"
   },
   {
@@ -1542,7 +1542,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": "/posters/ko-132.png",
+   "poster": "/posters/ko-132.jpg",
    "imdb": 7.5,
    "imdbVotes": 2076,
    "genre": "g-drama"
@@ -1554,7 +1554,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2017,
-   "poster": "/posters/ko-133.png",
+   "poster": "/posters/ko-133.jpg",
    "imdb": 7.9,
    "imdbVotes": 628,
    "genre": "g-mystery"
@@ -1566,7 +1566,7 @@
    "type": "Series",
    "state": "Definitely Watch",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-134.jpg",
    "imdb": 7.6,
    "imdbVotes": 1287,
    "genre": "g-crime"
@@ -1578,7 +1578,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2022,
-   "poster": null,
+   "poster": "/posters/ko-135.jpg",
    "imdb": 6.9,
    "imdbVotes": 153,
    "genre": "g-comedy"
@@ -1590,7 +1590,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2018,
-   "poster": null,
+   "poster": "/posters/ko-136.jpg",
    "imdb": 5.8,
    "imdbVotes": 16,
    "genre": "g-romance"
@@ -1602,7 +1602,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-137.jpg",
    "imdb": 6.2,
    "imdbVotes": 224,
    "genre": "g-comedy"
@@ -1614,7 +1614,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-138.jpg",
    "imdb": 7.7,
    "imdbVotes": 1747,
    "genre": "g-action"
@@ -1638,7 +1638,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-140.jpg",
    "imdb": 8.7,
    "imdbVotes": 62552,
    "genre": "g-adventure"
@@ -1650,7 +1650,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2022,
-   "poster": null,
+   "poster": "/posters/ko-141.jpg",
    "imdb": 7.4,
    "imdbVotes": 2700,
    "genre": "g-comedy"
@@ -1662,7 +1662,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": null
+   "poster": "/posters/ko-142.jpg"
   },
   {
    "id": "ko-143",
@@ -1671,7 +1671,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": null,
+   "poster": "/posters/ko-143.jpg",
    "imdb": 6.5,
    "imdbVotes": 651,
    "genre": "g-comedy"
@@ -1707,7 +1707,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": null,
+   "poster": "/posters/ko-146.jpg",
    "imdb": 7.6,
    "imdbVotes": 4281,
    "genre": "g-drama"
@@ -1728,7 +1728,7 @@
    "type": "Series",
    "state": "Aweful",
    "year": 2025,
-   "poster": null,
+   "poster": "/posters/ko-148.jpg",
    "imdb": 7.6,
    "imdbVotes": 3875,
    "genre": "g-crime"
@@ -1752,7 +1752,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-150.jpg",
    "imdb": 7.1,
    "imdbVotes": 1086,
    "genre": "g-crime"
@@ -1764,7 +1764,7 @@
    "type": "Series",
    "state": "",
    "year": 2017,
-   "poster": null
+   "poster": "/posters/ko-151.jpg"
   },
   {
    "id": "ko-152",
@@ -1773,7 +1773,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-152.jpg",
    "imdb": 8,
    "imdbVotes": 2328,
    "genre": "g-drama"
@@ -1785,7 +1785,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-153.jpg",
    "imdb": 7.6,
    "imdbVotes": 10009,
    "genre": "g-comedy"
@@ -1797,7 +1797,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-154.jpg",
    "imdb": 7.4,
    "imdbVotes": 869,
    "genre": "g-comedy"
@@ -1809,7 +1809,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2015,
-   "poster": null,
+   "poster": "/posters/ko-155.jpg",
    "imdb": 6.8,
    "imdbVotes": 159,
    "genre": "g-comedy"
@@ -1821,7 +1821,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-156.jpg",
    "imdb": 7.3,
    "imdbVotes": 3497,
    "genre": "g-comedy"
@@ -1833,7 +1833,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-157.jpg",
    "imdb": 7.5,
    "imdbVotes": 1929,
    "genre": "g-drama"
@@ -1857,7 +1857,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-159.jpg",
    "imdb": 8,
    "imdbVotes": 3225,
    "genre": "g-drama"
@@ -1881,7 +1881,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-161.jpg",
    "imdb": 7.5,
    "imdbVotes": 8275,
    "genre": "g-comedy"
@@ -1893,7 +1893,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": "/posters/ko-162.png",
+   "poster": "/posters/ko-162.jpg",
    "imdb": 7.8,
    "imdbVotes": 84,
    "genre": "g-comedy"
@@ -1905,7 +1905,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-163.jpg",
    "imdb": 7.4,
    "imdbVotes": 233,
    "genre": "g-drama"
@@ -1929,7 +1929,7 @@
    "type": "Series",
    "state": "Aweful",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-165.jpg",
    "imdb": 7,
    "imdbVotes": 8662,
    "genre": "g-comedy"
@@ -1941,7 +1941,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2017,
-   "poster": null
+   "poster": "/posters/ko-166.jpg"
   },
   {
    "id": "ko-167",
@@ -1974,7 +1974,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": "/posters/ko-169.png",
+   "poster": "/posters/ko-169.jpg",
    "imdb": 6.8,
    "imdbVotes": 1113,
    "genre": "g-comedy"
@@ -1986,7 +1986,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-170.jpg",
    "imdb": 6.6,
    "imdbVotes": 116,
    "genre": "g-comedy"
@@ -2010,7 +2010,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-172.jpg",
    "imdb": 7.5,
    "imdbVotes": 12458,
    "genre": "g-crime"
@@ -2022,7 +2022,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-173.jpg",
    "imdb": 7.7,
    "imdbVotes": 8070,
    "genre": "g-comedy"
@@ -2034,7 +2034,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": "/posters/ko-174.png",
+   "poster": "/posters/ko-174.jpg",
    "imdb": 6.7,
    "imdbVotes": 1268,
    "genre": "g-mystery"
@@ -2046,7 +2046,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2015,
-   "poster": null,
+   "poster": "/posters/ko-175.jpg",
    "imdb": 7.6,
    "imdbVotes": 1070,
    "genre": "g-comedy"
@@ -2070,7 +2070,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-177.jpg",
    "imdb": 7.2,
    "imdbVotes": 319,
    "genre": "g-comedy"
@@ -2082,7 +2082,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-178.jpg",
    "imdb": 7.8,
    "imdbVotes": 3387,
    "genre": "g-action"
@@ -2106,7 +2106,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-180.jpg",
    "imdb": 7.2,
    "imdbVotes": 1097,
    "genre": "g-comedy"
@@ -2130,7 +2130,7 @@
    "type": "Series",
    "state": "",
    "year": 2016,
-   "poster": null
+   "poster": "/posters/ko-182.jpg"
   },
   {
    "id": "ko-183",
@@ -2139,7 +2139,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2015,
-   "poster": null
+   "poster": "/posters/ko-183.jpg"
   },
   {
    "id": "ko-184",
@@ -2148,7 +2148,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-184.jpg",
    "imdb": 6.5,
    "imdbVotes": 1016,
    "genre": "g-comedy"
@@ -2160,7 +2160,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-185.jpg",
    "imdb": 7.1,
    "imdbVotes": 2598,
    "genre": "g-action"
@@ -2172,7 +2172,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2022,
-   "poster": null,
+   "poster": "/posters/ko-186.jpg",
    "imdb": 7.9,
    "imdbVotes": 3821,
    "genre": "g-comedy"
@@ -2208,7 +2208,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-189.jpg",
    "imdb": 6.9,
    "imdbVotes": 235,
    "genre": "g-crime"
@@ -2220,7 +2220,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2018,
-   "poster": null,
+   "poster": "/posters/ko-190.jpg",
    "imdb": 7.3,
    "imdbVotes": 284,
    "genre": "g-drama"
@@ -2256,7 +2256,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": "/posters/ko-192.jpg",
+   "poster": "/posters/ko-193.jpg",
    "imdb": 7.4,
    "imdbVotes": 17743,
    "genre": "g-action"
@@ -2280,7 +2280,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": null
+   "poster": "/posters/ko-195.jpg"
   },
   {
    "id": "ko-196",
@@ -2301,7 +2301,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-197.jpg",
    "imdb": 6.6,
    "imdbVotes": 33964,
    "genre": "g-crime"
@@ -2313,7 +2313,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2024,
-   "poster": "/posters/ko-198.png",
+   "poster": "/posters/ko-198.jpg",
    "genre": ""
   },
   {
@@ -2323,7 +2323,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-199.jpg",
    "imdb": 7.9,
    "imdbVotes": 2978,
    "genre": "g-comedy"
@@ -2335,7 +2335,7 @@
    "type": "Series",
    "state": "",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-200.jpg",
    "imdb": 6.3,
    "imdbVotes": 302,
    "genre": "g-crime"
@@ -2347,7 +2347,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2018,
-   "poster": null,
+   "poster": "/posters/ko-201.jpg",
    "imdb": 5.6,
    "imdbVotes": 10,
    "genre": "g-thriller"
@@ -2359,7 +2359,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2024,
-   "poster": "/posters/ko-202.png",
+   "poster": "/posters/ko-202.jpg",
    "imdb": 6.1,
    "imdbVotes": 5620,
    "genre": "g-drama"
@@ -2380,7 +2380,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2011,
-   "poster": null
+   "poster": "/posters/ko-204.jpg"
   },
   {
    "id": "ko-205",
@@ -2389,7 +2389,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": "/posters/ko-205.png",
+   "poster": "/posters/ko-205.jpg",
    "imdb": 7.7,
    "imdbVotes": 3108,
    "genre": "g-fantasy"
@@ -2413,7 +2413,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-207.jpg",
    "imdb": 8.3,
    "imdbVotes": 31279,
    "genre": "g-comedy"
@@ -2437,7 +2437,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-209.jpg",
    "imdb": 8.7,
    "imdbVotes": 11463,
    "genre": "g-comedy"
@@ -2449,7 +2449,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-210.jpg",
    "imdb": 8.7,
    "imdbVotes": 11463,
    "genre": "g-comedy"
@@ -2482,7 +2482,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": null
+   "poster": "/posters/ko-213.jpg"
   },
   {
    "id": "ko-214",
@@ -2491,7 +2491,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-214.jpg",
    "imdb": 7.6,
    "imdbVotes": 1527,
    "genre": "g-drama"
@@ -2503,7 +2503,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-215.jpg",
    "imdb": 6.3,
    "imdbVotes": 72,
    "genre": "g-romance"
@@ -2515,7 +2515,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2013,
-   "poster": null,
+   "poster": "/posters/ko-216.jpg",
    "imdb": 8,
    "imdbVotes": 5745,
    "genre": "g-comedy"
@@ -2539,7 +2539,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-218.jpg",
    "imdb": 7.4,
    "imdbVotes": 182,
    "genre": "g-drama"
@@ -2572,7 +2572,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-221.jpg",
    "imdb": 6.7,
    "imdbVotes": 1237,
    "genre": "g-comedy"
@@ -2584,7 +2584,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2014,
-   "poster": null
+   "poster": "/posters/ko-222.jpg"
   },
   {
    "id": "ko-223",
@@ -2593,7 +2593,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-223.jpg",
    "imdb": 8.5,
    "imdbVotes": 48045,
    "genre": "g-comedy"
@@ -2617,7 +2617,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-225.jpg",
    "imdb": 6.2,
    "imdbVotes": 237,
    "genre": "g-fantasy"
@@ -2629,7 +2629,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-226.jpg",
    "imdb": 8.3,
    "imdbVotes": 2170,
    "genre": "g-drama"
@@ -2653,7 +2653,7 @@
    "type": "Series",
    "state": "",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/ko-228.jpg",
    "imdb": 7.1,
    "imdbVotes": 403,
    "genre": "g-comedy"
@@ -2665,7 +2665,7 @@
    "type": "Series",
    "state": "",
    "year": 2022,
-   "poster": null,
+   "poster": "/posters/ko-229.jpg",
    "imdb": 7.2,
    "imdbVotes": 175,
    "genre": "g-drama"
@@ -2677,7 +2677,7 @@
    "type": "Series",
    "state": "",
    "year": 2022,
-   "poster": null,
+   "poster": "/posters/ko-230.jpg",
    "imdb": 7.2,
    "imdbVotes": 175,
    "genre": "g-drama"
@@ -2701,7 +2701,7 @@
    "type": "Series",
    "state": "",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-232.jpg",
    "imdb": 7.8,
    "imdbVotes": 1235,
    "genre": "g-fantasy"
@@ -2713,7 +2713,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": "/posters/ko-233.png",
+   "poster": "/posters/ko-233.jpg",
    "imdb": 6.7,
    "imdbVotes": 49,
    "genre": "g-comedy"
@@ -2737,7 +2737,7 @@
    "type": "Series",
    "state": "",
    "year": 2014,
-   "poster": null
+   "poster": "/posters/ko-235.jpg"
   },
   {
    "id": "ko-236",
@@ -2746,7 +2746,7 @@
    "type": "Series",
    "state": "",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-236.jpg",
    "imdb": 5.9,
    "imdbVotes": 144299,
    "genre": "g-comedy"
@@ -2758,7 +2758,7 @@
    "type": "Series",
    "state": "",
    "year": 2012,
-   "poster": null
+   "poster": "/posters/ko-237.jpg"
   },
   {
    "id": "ko-238",
@@ -2767,7 +2767,7 @@
    "type": "Series",
    "state": "Definitely Watch",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-238.jpg",
    "imdb": 8.3,
    "imdbVotes": 65951,
    "genre": "g-action"
@@ -2779,7 +2779,7 @@
    "type": "Series",
    "state": "Definitely Watch",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-239.jpg",
    "imdb": 8.3,
    "imdbVotes": 65951,
    "genre": "g-action"
@@ -2803,7 +2803,7 @@
    "type": "Series",
    "state": "",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-241.jpg",
    "imdb": 7.6,
    "imdbVotes": 1023,
    "genre": "g-action"
@@ -2851,7 +2851,7 @@
    "type": "Series",
    "state": "",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-245.jpg",
    "imdb": 7.2,
    "imdbVotes": 338,
    "genre": "g-comedy"
@@ -2863,7 +2863,7 @@
    "type": "Series",
    "state": "",
    "year": 2006,
-   "poster": "/posters/ko-246.png",
+   "poster": "/posters/ko-246.jpg",
    "imdb": 6.1,
    "imdbVotes": 25,
    "genre": "g-comedy"
@@ -2875,7 +2875,7 @@
    "type": "Series",
    "state": "",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-247.jpg",
    "imdb": 7.7,
    "imdbVotes": 7804,
    "genre": "g-drama"
@@ -2887,7 +2887,7 @@
    "type": "Series",
    "state": "",
    "year": 1989,
-   "poster": null,
+   "poster": "/posters/ko-248.jpg",
    "imdb": 7.2,
    "imdbVotes": 846,
    "genre": "g-drama"
@@ -2899,7 +2899,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/ko-249.jpg",
    "imdb": 7.9,
    "imdbVotes": 2409,
    "genre": "g-comedy"
@@ -2947,7 +2947,7 @@
    "type": "Series",
    "state": "",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-253.jpg",
    "imdb": 7.1,
    "imdbVotes": 955,
    "genre": "g-comedy"
@@ -2959,7 +2959,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null
+   "poster": "/posters/ko-254.jpg"
   },
   {
    "id": "ko-255",
@@ -2968,7 +2968,7 @@
    "type": "Series",
    "state": "",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-255.jpg",
    "imdb": 8.5,
    "imdbVotes": 18421,
    "genre": "g-comedy"
@@ -2992,7 +2992,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-257.jpg",
    "imdb": 7.1,
    "imdbVotes": 323,
    "genre": "g-drama"
@@ -3028,7 +3028,7 @@
    "type": "Series",
    "state": "",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-260.jpg",
    "imdb": 7.3,
    "imdbVotes": 11539,
    "genre": "g-comedy"
@@ -3052,7 +3052,7 @@
    "type": "Series",
    "state": "",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-262.jpg",
    "imdb": 6.9,
    "imdbVotes": 3341,
    "genre": "g-comedy"
@@ -3064,7 +3064,7 @@
    "type": "Series",
    "state": "",
    "year": 2020,
-   "poster": null
+   "poster": "/posters/ko-263.jpg"
   },
   {
    "id": "ko-264",
@@ -3085,7 +3085,7 @@
    "type": "Series",
    "state": "",
    "year": 2020,
-   "poster": null
+   "poster": "/posters/ko-265.jpg"
   },
   {
    "id": "ko-266",
@@ -3094,7 +3094,7 @@
    "type": "Series",
    "state": "",
    "year": 2020,
-   "poster": null
+   "poster": "/posters/ko-266.jpg"
   },
   {
    "id": "ko-267",
@@ -3103,7 +3103,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": "/posters/ko-267.png",
+   "poster": "/posters/ko-267.jpg",
    "imdb": 7.5,
    "imdbVotes": 12330,
    "genre": "g-action"
@@ -3115,7 +3115,7 @@
    "type": "Series",
    "state": "",
    "year": 2024,
-   "poster": null
+   "poster": "/posters/ko-268.jpg"
   },
   {
    "id": "ko-269",
@@ -3124,7 +3124,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-269.jpg",
    "imdb": 7.5,
    "imdbVotes": 1019,
    "genre": "g-drama"
@@ -3136,7 +3136,7 @@
    "type": "Series",
    "state": "",
    "year": 2018,
-   "poster": null
+   "poster": "/posters/ko-270.jpg"
   },
   {
    "id": "ko-271",
@@ -3155,7 +3155,7 @@
    "type": "Series",
    "state": "",
    "year": 2024,
-   "poster": "/posters/ko-272.png",
+   "poster": "/posters/ko-272.jpg",
    "imdb": 7.2,
    "imdbVotes": 509,
    "genre": "g-comedy"
@@ -3179,7 +3179,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2022,
-   "poster": null
+   "poster": "/posters/ko-274.jpg"
   },
   {
    "id": "ko-275",
@@ -3222,7 +3222,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": null,
+   "poster": "/posters/ko-278.jpg",
    "imdb": 6.5,
    "imdbVotes": 781,
    "genre": "g-drama"
@@ -3244,7 +3244,7 @@
    "type": "Series",
    "state": "",
    "year": 2023,
-   "poster": "/posters/ko-280.png",
+   "poster": "/posters/ko-280.jpg",
    "imdb": 8.4,
    "imdbVotes": 17751,
    "genre": "g-action"
@@ -3256,7 +3256,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-281.jpg",
    "imdb": 8.1,
    "imdbVotes": 10779,
    "genre": "g-comedy"
@@ -3268,7 +3268,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-282.jpg",
    "imdb": 8.5,
    "imdbVotes": 16864,
    "genre": "g-comedy"
@@ -3280,7 +3280,7 @@
    "type": "Series",
    "state": "Definitely Watch",
    "year": 2023,
-   "poster": "/posters/ko-283.png",
+   "poster": "/posters/ko-283.jpg",
    "imdb": 8.9,
    "imdbVotes": 6119,
    "genre": "g-drama"
@@ -3304,7 +3304,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-285.jpg",
    "imdb": 5.5,
    "imdbVotes": 648,
    "genre": "g-comedy"
@@ -3328,7 +3328,7 @@
    "type": "Series",
    "state": "",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-287.jpg",
    "imdb": 7.3,
    "imdbVotes": 3704,
    "genre": "g-comedy"
@@ -3352,7 +3352,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2026,
-   "poster": "/posters/ko-289.png",
+   "poster": "/posters/ko-289.jpg",
    "imdb": 7.5,
    "imdbVotes": 5391,
    "genre": "g-comedy"
@@ -3364,7 +3364,7 @@
    "type": "Series",
    "state": "",
    "year": 2018,
-   "poster": null,
+   "poster": "/posters/ko-290.jpg",
    "imdb": 7.3,
    "imdbVotes": 1794,
    "genre": "g-comedy"
@@ -3376,7 +3376,7 @@
    "type": "Series",
    "state": "",
    "year": 2024,
-   "poster": "/posters/ko-291.png",
+   "poster": "/posters/ko-291.jpg",
    "imdb": 7.6,
    "imdbVotes": 2038,
    "genre": "g-comedy"
@@ -3412,7 +3412,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null
+   "poster": "/posters/ko-294.jpg"
   },
   {
    "id": "ko-295",
@@ -3421,7 +3421,7 @@
    "type": "Series",
    "state": "",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-295.jpg",
    "imdb": 7,
    "imdbVotes": 14355,
    "genre": "g-drama"
@@ -3445,7 +3445,7 @@
    "type": "Series",
    "state": "",
    "year": 2023,
-   "poster": "/posters/ko-297.png",
+   "poster": "/posters/ko-297.jpg",
    "imdb": 7.3,
    "imdbVotes": 4775,
    "genre": "g-drama"
@@ -3457,7 +3457,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2025,
-   "poster": null,
+   "poster": "/posters/ko-298.jpg",
    "imdb": 7.6,
    "imdbVotes": 5108,
    "genre": "g-crime"
@@ -3481,7 +3481,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-300.jpg",
    "imdb": 4.4,
    "imdbVotes": 2865,
    "genre": "g-horror"
@@ -3505,7 +3505,7 @@
    "type": "Series",
    "state": "",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-302.jpg",
    "imdb": 7,
    "imdbVotes": 459,
    "genre": "g-drama"
@@ -3517,7 +3517,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": "/posters/ko-303.png",
+   "poster": "/posters/ko-303.jpg",
    "imdb": 7.3,
    "imdbVotes": 1334,
    "genre": "g-comedy"
@@ -3529,7 +3529,7 @@
    "type": "Series",
    "state": "Aweful",
    "year": 2023,
-   "poster": null
+   "poster": "/posters/ko-304.jpg"
   },
   {
    "id": "ko-305",
@@ -3574,7 +3574,7 @@
    "type": "Series",
    "state": "",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-308.jpg",
    "imdb": 7.8,
    "imdbVotes": 271,
    "genre": "g-comedy"
@@ -3586,7 +3586,7 @@
    "type": "Series",
    "state": "",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-309.jpg",
    "genre": ""
   },
   {
@@ -3596,7 +3596,7 @@
    "type": "Series",
    "state": "",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-310.jpg",
    "genre": ""
   },
   {
@@ -3606,7 +3606,7 @@
    "type": "Series",
    "state": "",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-311.jpg",
    "genre": ""
   },
   {
@@ -3616,7 +3616,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2026,
-   "poster": null,
+   "poster": "/posters/ko-312.jpg",
    "imdb": 7.8,
    "imdbVotes": 7232,
    "genre": "g-comedy"
@@ -3640,7 +3640,7 @@
    "type": "Series",
    "state": "",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-314.jpg",
    "imdb": 7,
    "imdbVotes": 342,
    "genre": "g-comedy"
@@ -3652,7 +3652,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2026,
-   "poster": "/posters/ko-315.png",
+   "poster": "/posters/ko-315.jpg",
    "imdb": 7.6,
    "imdbVotes": 2552,
    "genre": "g-comedy"
@@ -3664,7 +3664,7 @@
    "type": "Series",
    "state": "",
    "year": 2022,
-   "poster": null,
+   "poster": "/posters/ko-316.jpg",
    "imdb": 7.1,
    "imdbVotes": 695,
    "genre": "g-comedy"
@@ -3676,7 +3676,7 @@
    "type": "Series",
    "state": "",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-317.jpg",
    "imdb": 7.1,
    "imdbVotes": 695,
    "genre": "g-comedy"
@@ -3688,7 +3688,7 @@
    "type": "Series",
    "state": "",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/ko-318.jpg",
    "imdb": 8.3,
    "imdbVotes": 6562,
    "genre": "g-comedy"
@@ -3700,7 +3700,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": "/posters/ko-319.png",
+   "poster": "/posters/ko-319.jpg",
    "imdb": 7,
    "imdbVotes": 860,
    "genre": "g-comedy"
@@ -3712,7 +3712,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-320.jpg",
    "imdb": 7.5,
    "imdbVotes": 3598,
    "genre": "g-action"
@@ -3724,7 +3724,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2012,
-   "poster": null
+   "poster": "/posters/ko-321.jpg"
   },
   {
    "id": "ko-322",
@@ -3733,7 +3733,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-322.jpg",
    "imdb": 8.2,
    "imdbVotes": 29695,
    "genre": "g-comedy"
@@ -3745,7 +3745,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-323.jpg",
    "imdb": 6.7,
    "imdbVotes": 1146,
    "genre": "g-action"
@@ -3757,7 +3757,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-324.jpg",
    "imdb": 7.8,
    "imdbVotes": 4514,
    "genre": "g-drama"
@@ -3781,7 +3781,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2022,
-   "poster": null,
+   "poster": "/posters/ko-326.jpg",
    "imdb": 7.5,
    "imdbVotes": 1717,
    "genre": "g-drama"
@@ -3793,7 +3793,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2021,
-   "poster": null
+   "poster": "/posters/ko-327.jpg"
   },
   {
    "id": "ko-328",
@@ -3823,7 +3823,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-330.jpg",
    "imdb": 6.3,
    "imdbVotes": 1678,
    "genre": "g-action"
@@ -3835,7 +3835,7 @@
    "type": "Series",
    "state": "I like it",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-331.jpg",
    "imdb": 7.3,
    "imdbVotes": 7105,
    "genre": "g-drama"
@@ -3847,7 +3847,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2026,
-   "poster": "/posters/ko-332.png",
+   "poster": "/posters/ko-332.jpg",
    "imdb": 8.1,
    "imdbVotes": 1873,
    "genre": "g-crime"
@@ -3859,7 +3859,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": null
+   "poster": "/posters/ko-333.jpg"
   },
   {
    "id": "ko-334",
@@ -3868,7 +3868,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-334.jpg",
    "imdb": 7.7,
    "imdbVotes": 2412,
    "genre": "g-drama"
@@ -3904,7 +3904,7 @@
    "type": "Series",
    "state": "",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-337.jpg",
    "imdb": 7.7,
    "imdbVotes": 12610,
    "genre": "g-comedy"
@@ -3952,7 +3952,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-341.jpg",
    "imdb": 7,
    "imdbVotes": 6398,
    "genre": "g-action"
@@ -3964,7 +3964,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-342.jpg",
    "imdb": 5.8,
    "imdbVotes": 1150,
    "genre": "g-comedy"
@@ -4009,7 +4009,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-346.jpg",
    "imdb": 7.9,
    "imdbVotes": 785730,
    "genre": "g-action"
@@ -4021,7 +4021,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": "/posters/ko-347.png",
+   "poster": "/posters/ko-347.jpg",
    "imdb": 7.9,
    "imdbVotes": 785730,
    "genre": "g-action"
@@ -4033,7 +4033,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": null,
+   "poster": "/posters/ko-348.jpg",
    "imdb": 7.9,
    "imdbVotes": 785730,
    "genre": "g-action"
@@ -4045,7 +4045,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null
+   "poster": "/posters/ko-349.jpg"
   },
   {
    "id": "ko-350",
@@ -4054,7 +4054,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-350.jpg",
    "imdb": 6.7,
    "imdbVotes": 294,
    "genre": "g-action"
@@ -4066,7 +4066,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": "/posters/ko-211.jpg",
+   "poster": "/posters/ko-351.jpg",
    "imdb": 8.2,
    "imdbVotes": 2591,
    "genre": "g-drama"
@@ -4078,7 +4078,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-352.jpg",
    "imdb": 6.5,
    "imdbVotes": 372,
    "genre": "g-drama"
@@ -4090,7 +4090,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2019,
-   "poster": null
+   "poster": "/posters/ko-353.jpg"
   },
   {
    "id": "ko-354",
@@ -4099,7 +4099,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-354.jpg",
    "imdb": 6.6,
    "imdbVotes": 4616,
    "genre": "g-action"
@@ -4111,7 +4111,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2025,
-   "poster": null,
+   "poster": "/posters/ko-355.jpg",
    "imdb": 8.2,
    "imdbVotes": 8427,
    "genre": "g-action"
@@ -4123,7 +4123,7 @@
    "type": "Series",
    "state": "",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-356.jpg",
    "imdb": 7.2,
    "imdbVotes": 44212,
    "genre": "g-drama"
@@ -4135,7 +4135,7 @@
    "type": "Series",
    "state": "",
    "year": 2020,
-   "poster": "/posters/ko-357.png",
+   "poster": "/posters/ko-357.jpg",
    "imdb": 7.2,
    "imdbVotes": 44212,
    "genre": "g-drama"
@@ -4147,7 +4147,7 @@
    "type": "Series",
    "state": "",
    "year": 2020,
-   "poster": "/posters/ko-357.png",
+   "poster": "/posters/ko-358.jpg",
    "imdb": 7.2,
    "imdbVotes": 44212,
    "genre": "g-drama"
@@ -4159,7 +4159,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-359.jpg",
    "imdb": 6.4,
    "imdbVotes": 160,
    "genre": "g-comedy"
@@ -4171,7 +4171,7 @@
    "type": "Series",
    "state": "",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-360.jpg",
    "imdb": 7.9,
    "imdbVotes": 13923,
    "genre": "g-drama"
@@ -4183,7 +4183,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-361.jpg",
    "imdb": 7.9,
    "imdbVotes": 13923,
    "genre": "g-drama"
@@ -4195,7 +4195,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-362.jpg",
    "imdb": 7.9,
    "imdbVotes": 13923,
    "genre": "g-drama"
@@ -4207,7 +4207,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": "/posters/ko-363.png",
+   "poster": "/posters/ko-363.jpg",
    "imdb": 7.3,
    "imdbVotes": 4777,
    "genre": "g-comedy"
@@ -4243,7 +4243,7 @@
    "type": "Series",
    "state": "Definitely Watch",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-366.jpg",
    "imdb": 7.6,
    "imdbVotes": 1768,
    "genre": "g-mystery"
@@ -4255,7 +4255,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2021,
-   "poster": null
+   "poster": "/posters/ko-367.jpg"
   },
   {
    "id": "ko-368",
@@ -4264,7 +4264,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": "/posters/ko-368.png",
+   "poster": "/posters/ko-368.jpg",
    "imdb": 7.8,
    "imdbVotes": 843,
    "genre": "g-crime"
@@ -4276,7 +4276,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-369.jpg",
    "imdb": 8.2,
    "imdbVotes": 6571,
    "genre": "g-crime"
@@ -4288,7 +4288,7 @@
    "type": "Series",
    "state": "Bad",
    "year": 2023,
-   "poster": "/posters/ko-370.png",
+   "poster": "/posters/ko-370.jpg",
    "imdb": 6.2,
    "imdbVotes": 741,
    "genre": "g-drama"
@@ -4300,7 +4300,7 @@
    "type": "Series",
    "state": "Bad",
    "year": 2024,
-   "poster": "/posters/ko-370.png",
+   "poster": "/posters/ko-371.jpg",
    "imdb": 6.2,
    "imdbVotes": 741,
    "genre": "g-drama"
@@ -4312,7 +4312,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2019,
-   "poster": "/posters/ko-372.png",
+   "poster": "/posters/ko-372.jpg",
    "imdb": 8,
    "imdbVotes": 3075,
    "genre": "g-action"
@@ -4324,7 +4324,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2024,
-   "poster": "/posters/ko-372.png",
+   "poster": "/posters/ko-373.jpg",
    "imdb": 8,
    "imdbVotes": 3075,
    "genre": "g-action"
@@ -4336,7 +4336,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": "/posters/ko-374.png",
+   "poster": "/posters/ko-374.jpg",
    "imdb": 7.2,
    "imdbVotes": 1531,
    "genre": "g-comedy"
@@ -4372,7 +4372,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-377.jpg",
    "imdb": 7.8,
    "imdbVotes": 5639,
    "genre": "g-crime"
@@ -4384,7 +4384,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": "/posters/ko-378.png",
+   "poster": "/posters/ko-378.jpg",
    "imdb": 7.5,
    "imdbVotes": 943,
    "genre": "g-drama"
@@ -4408,7 +4408,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": "/posters/ko-380.png",
+   "poster": "/posters/ko-380.jpg",
    "imdb": 7.1,
    "imdbVotes": 2358,
    "genre": "g-drama"
@@ -4420,7 +4420,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-381.jpg",
    "imdb": 8.1,
    "imdbVotes": 20555,
    "genre": "g-fantasy"
@@ -4432,7 +4432,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-382.jpg",
    "imdb": 8,
    "imdbVotes": 9213,
    "genre": "g-drama"
@@ -4456,7 +4456,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2025,
-   "poster": "/posters/ko-384.png",
+   "poster": "/posters/ko-384.jpg",
    "imdb": 7.7,
    "imdbVotes": 6060,
    "genre": "g-action"
@@ -4468,7 +4468,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-385.jpg",
    "imdb": 7.5,
    "imdbVotes": 1029,
    "genre": "g-comedy"
@@ -4480,7 +4480,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null,
+   "poster": "/posters/ko-386.jpg",
    "imdb": 7.3,
    "imdbVotes": 944,
    "genre": "g-drama"
@@ -4492,7 +4492,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": null
+   "poster": "/posters/ko-387.jpg"
   },
   {
    "id": "ko-388",
@@ -4510,7 +4510,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": "/posters/ko-389.png",
+   "poster": "/posters/ko-389.jpg",
    "imdb": 7.6,
    "imdbVotes": 344,
    "genre": "g-drama"
@@ -4522,7 +4522,7 @@
    "type": "Series",
    "state": "Bad",
    "year": 2025,
-   "poster": null
+   "poster": "/posters/ko-390.jpg"
   },
   {
    "id": "ko-391",
@@ -4567,7 +4567,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": null,
+   "poster": "/posters/ko-394.jpg",
    "imdb": 8.1,
    "imdbVotes": 1198,
    "genre": "g-drama"
@@ -4591,7 +4591,7 @@
    "type": "Series",
    "state": "Definitely Watch",
    "year": 2025,
-   "poster": null,
+   "poster": "/posters/ko-396.jpg",
    "imdb": 8.3,
    "imdbVotes": 12326,
    "genre": "g-comedy"
@@ -4615,7 +4615,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2023,
-   "poster": "/posters/ko-397.jpg",
+   "poster": "/posters/ko-398.jpg",
    "imdb": 8,
    "imdbVotes": 15890,
    "genre": "g-action"
@@ -4651,7 +4651,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2026,
-   "poster": "/posters/ko-401.png",
+   "poster": "/posters/ko-401.jpg",
    "imdb": 7.7,
    "imdbVotes": 748,
    "genre": "g-comedy"
@@ -4675,7 +4675,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-403.jpg",
    "imdb": 6.5,
    "imdbVotes": 144,
    "genre": "g-comedy"
@@ -4699,7 +4699,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2025,
-   "poster": null,
+   "poster": "/posters/ko-405.jpg",
    "imdb": 7.2,
    "imdbVotes": 7466,
    "genre": "g-action"
@@ -4757,7 +4757,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": "/posters/ko-410.png",
+   "poster": "/posters/ko-410.jpg",
    "imdb": 7.7,
    "imdbVotes": 4969,
    "genre": "g-action"
@@ -4769,7 +4769,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2025,
-   "poster": "/posters/ko-411.png",
+   "poster": null,
    "imdb": 7,
    "imdbVotes": 698,
    "genre": "g-action"
@@ -4781,7 +4781,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-412.jpg",
    "imdb": 8.1,
    "imdbVotes": 15537,
    "genre": "g-action"
@@ -4793,7 +4793,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2023,
-   "poster": "/posters/ko-413.png",
+   "poster": "/posters/ko-413.jpg",
    "imdb": 7.7,
    "imdbVotes": 5560,
    "genre": "g-action"
@@ -4805,7 +4805,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-414.jpg",
    "imdb": 8.4,
    "imdbVotes": 43183,
    "genre": "g-action"
@@ -4817,7 +4817,7 @@
    "type": "Series",
    "state": "Definitely Watch",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/ko-415.jpg",
    "imdb": 7.6,
    "imdbVotes": 3222,
    "genre": "g-action"
@@ -4841,7 +4841,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": "/posters/ko-416.jpg",
+   "poster": "/posters/ko-417.jpg",
    "imdb": 7.4,
    "imdbVotes": 96,
    "genre": "g-thriller"
@@ -4853,7 +4853,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2021,
-   "poster": "/posters/ko-416.jpg",
+   "poster": "/posters/ko-418.jpg",
    "genre": "g-mystery"
   },
   {
@@ -4863,7 +4863,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-419.jpg",
    "imdb": 7.7,
    "imdbVotes": 865,
    "genre": "g-crime"
@@ -4875,7 +4875,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": "/posters/ko-420.png",
+   "poster": "/posters/ko-420.jpg",
    "imdb": 6.9,
    "imdbVotes": 1696,
    "genre": "g-comedy"
@@ -4899,7 +4899,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2023,
-   "poster": null,
+   "poster": "/posters/ko-422.jpg",
    "imdb": 8,
    "imdbVotes": 11314,
    "genre": "g-comedy"
@@ -4923,7 +4923,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2025,
-   "poster": "/posters/ko-424.png",
+   "poster": "/posters/ko-424.jpg",
    "imdb": 9,
    "imdbVotes": 44888,
    "genre": "g-drama"
@@ -4947,7 +4947,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-426.jpg",
    "imdb": 7.8,
    "imdbVotes": 4186,
    "genre": "g-comedy"
@@ -4959,7 +4959,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/ko-427.jpg",
    "imdb": 7.3,
    "imdbVotes": 333,
    "genre": "g-drama"
@@ -4983,7 +4983,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-429.jpg",
    "imdb": 7.7,
    "imdbVotes": 3559,
    "genre": "g-drama"
@@ -5007,7 +5007,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/ko-431.jpg",
    "imdb": 8.2,
    "imdbVotes": 13486,
    "genre": "g-comedy"
@@ -5019,7 +5019,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2024,
-   "poster": "/posters/ko-432.png",
+   "poster": "/posters/ko-432.jpg",
    "imdb": 6.2,
    "imdbVotes": 123,
    "genre": "g-comedy"
@@ -5031,7 +5031,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null
+   "poster": "/posters/ko-433.jpg"
   },
   {
    "id": "ko-434",
@@ -5040,7 +5040,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2018,
-   "poster": null,
+   "poster": "/posters/ko-434.jpg",
    "imdb": 7.5,
    "imdbVotes": 2067,
    "genre": "g-comedy"
@@ -5064,7 +5064,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2017,
-   "poster": null
+   "poster": "/posters/ko-436.jpg"
   },
   {
    "id": "ko-437",
@@ -5073,7 +5073,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2026,
-   "poster": "/posters/ko-437.png"
+   "poster": "/posters/ko-437.jpg"
   },
   {
    "id": "ko-438",
@@ -5094,7 +5094,7 @@
    "type": "Series",
    "state": "",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-439.jpg",
    "imdb": 7.7,
    "imdbVotes": 835,
    "genre": "g-comedy"
@@ -5106,7 +5106,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-440.jpg",
    "imdb": 7.7,
    "imdbVotes": 835,
    "genre": "g-comedy"
@@ -5118,7 +5118,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-441.jpg",
    "imdb": 7.7,
    "imdbVotes": 835,
    "genre": "g-comedy"
@@ -5130,7 +5130,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null
+   "poster": "/posters/ko-442.jpg"
   },
   {
    "id": "ko-443",
@@ -5151,7 +5151,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2026,
-   "poster": null
+   "poster": "/posters/ko-444.jpg"
   },
   {
    "id": "ko-445",
@@ -5160,7 +5160,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/ko-445.jpg",
    "imdb": 8.1,
    "imdbVotes": 3970,
    "genre": "g-comedy"
@@ -5172,7 +5172,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2022,
-   "poster": null,
+   "poster": "/posters/ko-446.jpg",
    "imdb": 8.1,
    "imdbVotes": 3970,
    "genre": "g-comedy"
@@ -5184,7 +5184,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/ko-447.jpg",
    "imdb": 7.3,
    "imdbVotes": 1379,
    "genre": "g-comedy"
@@ -5208,7 +5208,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/hw-449.jpg",
    "imdb": 4.9,
    "imdbVotes": 13321,
    "genre": "g-mystery"
@@ -5220,7 +5220,7 @@
    "type": "Cinema",
    "state": "Good to see",
    "year": 2013,
-   "poster": null,
+   "poster": "/posters/hw-450.jpg",
    "imdb": 7.8,
    "imdbVotes": 447921,
    "genre": "g-comedy"
@@ -5232,7 +5232,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/hw-451.jpg",
    "imdb": 5.7,
    "imdbVotes": 5041,
    "genre": "g-mystery"
@@ -5268,7 +5268,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2017,
-   "poster": "/posters/hw-454.png",
+   "poster": "/posters/hw-454.jpg",
    "imdb": 5.6,
    "imdbVotes": 15925,
    "genre": "g-action"
@@ -5304,7 +5304,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2013,
-   "poster": null,
+   "poster": "/posters/hw-457.jpg",
    "imdb": 7.1,
    "imdbVotes": 182330,
    "genre": "g-mystery"
@@ -5316,7 +5316,7 @@
    "type": "Cinema",
    "state": "Aweful",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/hw-458.jpg",
    "imdb": 6.1,
    "imdbVotes": 66988,
    "genre": "g-horror"
@@ -5328,7 +5328,7 @@
    "type": "Cinema",
    "state": "Good to see",
    "year": 1997,
-   "poster": null,
+   "poster": "/posters/hw-459.jpg",
    "imdb": 7.5,
    "imdbVotes": 319650,
    "genre": "g-drama"
@@ -5352,7 +5352,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2018,
-   "poster": null,
+   "poster": "/posters/hw-461.jpg",
    "imdb": 5.1,
    "imdbVotes": 15782,
    "genre": "g-drama"
@@ -5388,7 +5388,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/hw-464.jpg",
    "imdb": 6.4,
    "imdbVotes": 163621,
    "genre": "g-action"
@@ -5424,7 +5424,7 @@
    "type": "Cinema",
    "state": "Good to see",
    "year": 2022,
-   "poster": "/posters/hw-467.png",
+   "poster": "/posters/hw-467.jpg",
    "imdb": 6.2,
    "imdbVotes": 197914,
    "genre": "g-adventure"
@@ -5436,7 +5436,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/hw-468.jpg",
    "imdb": 7.8,
    "imdbVotes": 849165,
    "genre": "g-horror"
@@ -5448,7 +5448,7 @@
    "type": "Cinema",
    "state": "Good to see",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/hw-469.jpg",
    "imdb": 7.6,
    "imdbVotes": 164414,
    "genre": "g-drama"
@@ -5460,7 +5460,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2014,
-   "poster": null,
+   "poster": "/posters/hw-470.jpg",
    "imdb": 8.1,
    "imdbVotes": 1199004,
    "genre": "g-drama"
@@ -5472,7 +5472,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/hw-471.jpg",
    "imdb": 6.7,
    "imdbVotes": 108122,
    "genre": "g-drama"
@@ -5484,7 +5484,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/hw-472.jpg",
    "imdb": 6.2,
    "imdbVotes": 69465,
    "genre": "g-action"
@@ -5496,7 +5496,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/hw-473.jpg",
    "imdb": 5.5,
    "imdbVotes": 76264,
    "genre": "g-horror"
@@ -5520,7 +5520,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/hw-475.jpg",
    "imdb": 5.6,
    "imdbVotes": 9417,
    "genre": "g-action"
@@ -5544,7 +5544,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/hw-477.jpg",
    "imdb": 4.8,
    "imdbVotes": 38497,
    "genre": "g-adventure"
@@ -5580,7 +5580,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/hw-480.jpg",
    "imdb": 7.4,
    "imdbVotes": 371982,
    "genre": "g-comedy"
@@ -5592,7 +5592,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2016,
-   "poster": null,
+   "poster": "/posters/hw-481.jpg",
    "imdb": 6.3,
    "imdbVotes": 156684,
    "genre": "g-horror"
@@ -5604,7 +5604,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/hw-482.jpg",
    "genre": "g-documentary"
   },
   {
@@ -5614,7 +5614,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/hw-483.jpg",
    "imdb": 8.1,
    "imdbVotes": 950143,
    "genre": "g-action"
@@ -5626,7 +5626,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2012,
-   "poster": null,
+   "poster": "/posters/hw-484.jpg",
    "imdb": 7.4,
    "imdbVotes": 636125,
    "genre": "g-action"
@@ -5650,7 +5650,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/hw-486.jpg",
    "imdb": 6.7,
    "imdbVotes": 52671,
    "genre": "g-drama"
@@ -5662,7 +5662,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/hw-487.jpg",
    "imdb": 6.4,
    "imdbVotes": 12030,
    "genre": "g-comedy"
@@ -5674,7 +5674,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 1990,
-   "poster": null,
+   "poster": "/posters/hw-488.jpg",
    "imdb": 7.8,
    "imdbVotes": 272987,
    "genre": "g-drama"
@@ -5686,7 +5686,7 @@
    "type": "Cinema",
    "state": "Definitely Watch",
    "year": 2022,
-   "poster": null,
+   "poster": "/posters/hw-489.jpg",
    "imdb": 5.2,
    "imdbVotes": 117024,
    "genre": "g-action"
@@ -5722,7 +5722,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/hw-492.jpg",
    "imdb": 6.8,
    "imdbVotes": 102934,
    "genre": "g-action"
@@ -5746,7 +5746,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/hw-494.jpg",
    "imdb": 6.2,
    "imdbVotes": 18267,
    "genre": "g-crime"
@@ -5758,7 +5758,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/hw-495.jpg",
    "imdb": 5.3,
    "imdbVotes": 18994,
    "genre": "g-fantasy"
@@ -5770,7 +5770,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2016,
-   "poster": null,
+   "poster": "/posters/hw-496.jpg",
    "imdb": 7,
    "imdbVotes": 509657,
    "genre": "g-drama"
@@ -5794,7 +5794,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/hw-498.jpg",
    "imdb": 3.2,
    "imdbVotes": 1412,
    "genre": "g-horror"
@@ -5806,7 +5806,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2014,
-   "poster": null,
+   "poster": "/posters/hw-499.jpg",
    "imdb": 7.4,
    "imdbVotes": 344815,
    "genre": "g-action"
@@ -5830,7 +5830,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/hw-501.jpg",
    "imdb": 4.8,
    "imdbVotes": 5978,
    "genre": "g-drama"
@@ -5866,7 +5866,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2013,
-   "poster": null,
+   "poster": "/posters/hw-504.jpg",
    "imdb": 7,
    "imdbVotes": 207771,
    "genre": "g-crime"
@@ -5878,7 +5878,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2018,
-   "poster": null,
+   "poster": "/posters/hw-505.jpg",
    "imdb": 5.8,
    "imdbVotes": 148522,
    "genre": "g-action"
@@ -5890,7 +5890,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/hw-506.jpg",
    "imdb": 6.6,
    "imdbVotes": 65788,
    "genre": "g-crime"
@@ -5902,7 +5902,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2013,
-   "poster": null,
+   "poster": "/posters/hw-507.jpg",
    "imdb": 5.5,
    "imdbVotes": 7662,
    "genre": "g-adventure"
@@ -5914,7 +5914,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/hw-508.jpg",
    "imdb": 7.3,
    "imdbVotes": 44428,
    "genre": "g-biography"
@@ -5926,7 +5926,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/hw-509.jpg",
    "imdb": 3.8,
    "imdbVotes": 2018,
    "genre": "g-action"
@@ -5938,7 +5938,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/hw-510.jpg",
    "imdb": 6.5,
    "imdbVotes": 59719,
    "genre": "g-horror"
@@ -5950,7 +5950,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2014,
-   "poster": null,
+   "poster": "/posters/hw-511.jpg",
    "imdb": 7.6,
    "imdbVotes": 430352,
    "genre": "g-drama"
@@ -5962,7 +5962,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2006,
-   "poster": null,
+   "poster": "/posters/hw-512.jpg",
    "imdb": 7.1,
    "imdbVotes": 260630,
    "genre": "g-drama"
@@ -5974,7 +5974,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2018,
-   "poster": null,
+   "poster": "/posters/hw-513.jpg",
    "imdb": 5.4,
    "imdbVotes": 5284,
    "genre": "g-scifi"
@@ -5998,7 +5998,7 @@
    "type": "Cinema",
    "state": "Good to see",
    "year": 2012,
-   "poster": null,
+   "poster": "/posters/hw-515.jpg",
    "imdb": 7.2,
    "imdbVotes": 1115419,
    "genre": "g-action"
@@ -6010,7 +6010,7 @@
    "type": "Cinema",
    "state": "Good to see",
    "year": 2013,
-   "poster": null,
+   "poster": "/posters/hw-516.jpg",
    "imdb": 7.2,
    "imdbVotes": 1115419,
    "genre": "g-action"
@@ -6034,7 +6034,7 @@
    "type": "Cinema",
    "state": "Good to see",
    "year": 2015,
-   "poster": null,
+   "poster": "/posters/hw-518.jpg",
    "imdb": 7.2,
    "imdbVotes": 1115419,
    "genre": "g-action"
@@ -6046,7 +6046,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/hw-519.jpg",
    "imdb": 7.1,
    "imdbVotes": 294158,
    "genre": "g-drama"
@@ -6058,7 +6058,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2019,
-   "poster": null
+   "poster": "/posters/hw-520.jpg"
   },
   {
    "id": "hw-521",
@@ -6067,7 +6067,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2018,
-   "poster": null,
+   "poster": "/posters/hw-521.jpg",
    "imdb": 5.7,
    "imdbVotes": 234493,
    "genre": "g-action"
@@ -6139,7 +6139,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2022,
-   "poster": null,
+   "poster": "/posters/hw-527.jpg",
    "imdb": 7.2,
    "imdbVotes": 89407,
    "genre": "g-crime"
@@ -6151,7 +6151,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/hw-528.jpg",
    "imdb": 6.8,
    "imdbVotes": 246238,
    "genre": "g-drama"
@@ -6163,7 +6163,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2019,
-   "poster": null
+   "poster": "/posters/hw-529.jpg"
   },
   {
    "id": "hw-530",
@@ -6172,7 +6172,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2014,
-   "poster": null,
+   "poster": "/posters/hw-530.jpg",
    "imdb": 6,
    "imdbVotes": 73996,
    "genre": "g-drama"
@@ -6184,7 +6184,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2018,
-   "poster": null
+   "poster": "/posters/hw-531.jpg"
   },
   {
    "id": "hw-532",
@@ -6193,7 +6193,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2012,
-   "poster": null,
+   "poster": "/posters/hw-532.jpg",
    "imdb": 5.9,
    "imdbVotes": 45437,
    "genre": "g-horror"
@@ -6205,7 +6205,7 @@
    "type": "Cinema",
    "state": "Good to see",
    "year": 2011,
-   "poster": null,
+   "poster": "/posters/hw-533.jpg",
    "imdb": 6.3,
    "imdbVotes": 157043,
    "genre": "g-horror"
@@ -6217,7 +6217,7 @@
    "type": "Cinema",
    "state": "Good to see",
    "year": 2018,
-   "poster": "/posters/hw-534.png",
+   "poster": "/posters/hw-534.jpg",
    "imdb": 6.3,
    "imdbVotes": 246135,
    "genre": "g-action"
@@ -6253,7 +6253,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2011,
-   "poster": null,
+   "poster": "/posters/hw-537.jpg",
    "imdb": 6.8,
    "imdbVotes": 278777,
    "genre": "g-action"
@@ -6277,7 +6277,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2006,
-   "poster": null,
+   "poster": "/posters/hw-539.jpg",
    "imdb": 8.1,
    "imdbVotes": 1263987,
    "genre": "g-action"
@@ -6313,7 +6313,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2021,
-   "poster": null,
+   "poster": "/posters/hw-542.jpg",
    "imdb": 5.9,
    "imdbVotes": 315460,
    "genre": "g-action"
@@ -6337,7 +6337,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/hw-544.jpg",
    "imdb": 6.8,
    "imdbVotes": 147345,
    "genre": "g-action"
@@ -6349,7 +6349,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2015,
-   "poster": null,
+   "poster": "/posters/hw-545.jpg",
    "imdb": 6,
    "imdbVotes": 35103,
    "genre": "g-drama"
@@ -6373,7 +6373,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2019,
-   "poster": null,
+   "poster": "/posters/hw-547.jpg",
    "imdb": 7.1,
    "imdbVotes": 337,
    "genre": "g-adventure"
@@ -6385,7 +6385,7 @@
    "type": "Series",
    "state": "Good to see",
    "year": 2017,
-   "poster": null,
+   "poster": "/posters/hw-548.jpg",
    "imdb": 8.2,
    "imdbVotes": 625283,
    "genre": "g-action"
@@ -6397,7 +6397,7 @@
    "type": "Series",
    "state": "Aweful",
    "year": 2015,
-   "poster": null,
+   "poster": "/posters/hw-549.jpg",
    "imdb": 8.5,
    "imdbVotes": 478996,
    "genre": "g-crime"
@@ -6409,7 +6409,7 @@
    "type": "Teenage",
    "state": "Normal",
    "year": 2016,
-   "poster": null,
+   "poster": "/posters/hw-550.jpg",
    "imdb": 4.8,
    "imdbVotes": 420,
    "genre": "g-family"
@@ -6421,7 +6421,7 @@
    "type": "Cinema",
    "state": "Normal",
    "year": 2014,
-   "poster": null,
+   "poster": "/posters/cn-551.jpg",
    "imdb": 5.3,
    "imdbVotes": 535,
    "genre": "g-drama"
@@ -6445,7 +6445,7 @@
    "type": "Mini series",
    "state": "Normal",
    "year": 2021,
-   "poster": null
+   "poster": "/posters/cn-553.jpg"
   },
   {
    "id": "cn-554",
@@ -6502,7 +6502,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2020,
-   "poster": null,
+   "poster": "/posters/cn-558.jpg",
    "imdb": 7.6,
    "imdbVotes": 222,
    "genre": "g-comedy"
@@ -6514,7 +6514,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2016,
-   "poster": "/posters/cn-559.jpg",
+   "poster": null,
    "imdb": 7,
    "imdbVotes": 301,
    "genre": "g-comedy"
@@ -6526,7 +6526,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2016,
-   "poster": "/posters/cn-559.jpg",
+   "poster": null,
    "imdb": 7,
    "imdbVotes": 301,
    "genre": "g-comedy"
@@ -6562,7 +6562,7 @@
    "type": "Series",
    "state": "Normal",
    "year": 2022,
-   "poster": "/posters/cn-563.jpg",
+   "poster": null,
    "imdb": 4.2,
    "imdbVotes": 33,
    "genre": "g-documentary"
@@ -6610,7 +6610,7 @@
    "type": "Anime",
    "state": "Normal",
    "year": 2006,
-   "poster": "/posters/jp-567.jpg",
+   "poster": null,
    "imdb": 7.5,
    "imdbVotes": 33807,
    "genre": "g-crime"
@@ -6622,7 +6622,7 @@
    "type": "Anime",
    "state": "Definitely Watch",
    "year": 2014,
-   "poster": "/posters/jp-568.jpg",
+   "poster": null,
    "imdb": 7.7,
    "imdbVotes": 87355,
    "genre": "g-action"
@@ -6658,7 +6658,7 @@
    "type": "Series",
    "state": "Definitely Watch",
    "year": 2022,
-   "poster": null,
+   "poster": "/posters/jp-571.jpg",
    "imdb": 7.4,
    "imdbVotes": 3190,
    "genre": "g-crime"
@@ -6670,7 +6670,7 @@
    "type": "Series",
    "state": "Definitely Watch",
    "year": 2025,
-   "poster": null,
+   "poster": "/posters/jp-572.jpg",
    "imdb": 7.4,
    "imdbVotes": 3190,
    "genre": "g-crime"

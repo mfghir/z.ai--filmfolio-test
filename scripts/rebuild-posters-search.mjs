@@ -75,14 +75,14 @@ async function grabOne(it) {
 async function main() {
   const report = [];
   let ok = 0, fail = 0, failsSinceOk = 0;
-  const CONC = 3; // کم‌فشار — سرویس بعد از حجم بالا محدود می‌کند
+  const CONC = 1; // v6.18.1 — سریالی: CLI جدید با نمونه‌های موازی تداخل دارد
   let idx = 0;
 
 async function worker() {
   while (idx < catalog.length) {
     const it = catalog[idx++];
     /* ازسرگیری: موردی که خام‌اش هست رد می‌شود (اجراهای مکرر بعد از محدودیت سرویس) */
-    if (fs.existsSync(path.join(RAW, `${it.id}.img`))) continue;
+    if (fs.existsSync(path.join(RAW, `${it.id}.img`)) || fs.existsSync(path.join(ROOT, "..", "public", "posters", `${it.id}.jpg`))) continue;
     let hit = await grabOne(it);
     if (!hit) {
       await new Promise((r) => setTimeout(r, 1500));

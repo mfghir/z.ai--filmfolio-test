@@ -1,11 +1,11 @@
 "use client";
 
-import { Bell, Cards, ChatCircleText, ClipboardText, MegaphoneSimple, ThumbsDown, ThumbsUp, Ticket } from "@phosphor-icons/react"; // v6.14 — فسفر
+import { Bell, Cards, ChatCircleText, ClipboardText, MegaphoneSimple, ThumbsDown, ThumbsUp, Ticket, Users } from "@phosphor-icons/react"; // v6.14 — فسفر
 
 import { useEffect, useMemo, useState } from "react";
 import Avatar from "./Avatar";
 import { faNum } from "@/lib/constants";
-import { fetchMyNotifications, markNotificationRead, type NotificationRow } from "@/lib/notifications";
+import { fetchMyNotifications, markAllNotificationsRead, markNotificationRead, type NotificationRow } from "@/lib/notifications";
 import { renderWithMentions } from "@/lib/mentions";
 import { deriveItems, loadStore, loadUsers, markInboxSeen, ownerInbox, inboxSeenTs, type AppUser } from "@/lib/storage";
 import type { Item } from "@/lib/types";
@@ -50,9 +50,10 @@ export default function Notifications({ me }: { me: AppUser }) {
     }
   };
   const markAllDb = async () => {
-    if (!dbRows) return;
-    for (const r of dbRows.filter((x) => !x.read)) await markNotificationRead(r.id);
-    setDbRows((rows) => rows?.map((r) => ({ ...r, read: true })) ?? null);
+    /* v6.19 — یک کوئری واحد «همه خوانده شد» به‌جای حلقهٔ تکی */
+    if (await markAllNotificationsRead(me.id)) {
+      setDbRows((rows) => rows?.map((r) => ({ ...r, read: true })) ?? null);
+    }
   };
 
   /* شمار هر دسته — یک ردیف با رأی و کامنت در هر دو دستهٔ خودش می‌آید */
@@ -133,14 +134,29 @@ export default function Notifications({ me }: { me: AppUser }) {
               const p = (r.payload ?? {}) as {
                 voter_name?: string;
                 by_name?: string;
+                by?: string;
                 movie_id?: string;
                 text?: string;
                 room_code?: string;
                 movie_title?: string;
               };
-              /* v6.4/6.5 — سه نوع اعلان: منشن، دعوت به اتاق تماشا و کامنت جدید */
+              /* v6.4/6.5/6.19 — انواع اعلان: منشن، دعوت به اتاق تماشا، کامنت جدید و فالو */
               const body =
-                r.type === "mention" ? (
+                r.type === "follow" ? (
+                  <>
+                    <b dir="auto">{p.by_name ?? "یک عضو"}</b> تو را فالو کرد <Users size={15} aria-hidden className="ph" />
+                    {p.by && (
+                      <button
+                        onClick={() => {
+                          window.location.hash = `#/u/${encodeURIComponent(p.by as string)}`;
+                        }}
+                        className="ms-2 rounded-lg border border-line px-2.5 py-1 text-[11.5px] text-mute transition hover:border-accent/60 hover:text-accent"
+                      >
+                        دیدن پروفایل
+                      </button>
+                    )}
+                  </>
+                ) : r.type === "mention" ? (
                   <>
                     <b dir="auto">{p.by_name ?? "یک عضو"}</b> در کامنتش تو را منشن کرد <MegaphoneSimple size={15} aria-hidden className="ph" />
                     {p.text && (

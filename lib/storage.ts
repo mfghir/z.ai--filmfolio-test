@@ -19,6 +19,8 @@ import {
   clearAvatarRow,
   ensureProfile,
   updateListPrivacyRow,
+  authSignOut,
+  type CatalogEditRow,
   type ProfileRow,
   type FeedbackRow,
   type FetchAllData,
@@ -34,6 +36,9 @@ export const SEED: Item[] = (seedData as { items: Item[] }).items;
    و هر نوشتن بلافاصله در کِش اعمال و به‌صورت async در دیتابیس ذخیره می‌شود.
    ============================================================================ */
 
+/* v6.19 — ترجیحات اعلان هر کاربر — در profiles.notif_prefs (jsonb)؛ نبود کلید = روشن */
+export type NotifPrefs = { comments?: boolean; likes?: boolean; follows?: boolean; party?: boolean };
+
 export type AppUser = {
   id: string;
   name: string;
@@ -42,6 +47,21 @@ export type AppUser = {
   role: "user" | "moderator" | "admin";
   createdAt: number;
   listPrivacy: ListPrivacy; // v6.16 — حالت قفل لیست شخصی
+  /* v6.19 — وضعیت اکانت (تعلیق فقط توسط ادمین — trigger روی سرور هم محافظت می‌کند) */
+  status: "active" | "suspended";
+  /* v6.19 — پروفایل عمومی کامل */
+  bio: string | null;
+  location: string | null;
+  favGenres: string[];
+  favMovies: string[];
+  notifPrefs: NotifPrefs;
+};
+
+/* آیا اعلانِ این نوع برای این گیرنده باز است؟ نبود ترجیح = روشن */
+export const notifAllowed = (uid: string, kind: keyof NotifPrefs): boolean => {
+  const u = Mem.users.find((x) => x.id === uid);
+  const v = u?.notifPrefs[kind];
+  return v === undefined ? true : !!v;
 };
 
 /* قدیمی: ادمین با آی‌دی ثابت بود؛ الان با role در پروفایل مشخص می‌شود */
@@ -71,6 +91,11 @@ type Mem = {
   booted: boolean;
   setupMissing: boolean; // جداول Supabase هنوز ساخته نشده‌اند
   offline: boolean; // اتصال به دیتابیس برقرار نشد
+  /* v6.19 — حساب من توسط ادمین تعلیق شده؛ نشست بسته شده و پیام تعلیق نمایش داده می‌شود */
+  suspendedMe: boolean;
+  /* v6.19 — overlay کاتالوگ ادمین + تنظیمات سایت (از catalog_edits و site_settings) */
+  catalogEdits: Record<string, { data: Partial<Item> | null; deleted: boolean }>;
+  siteSettings: Record<string, unknown>;
 };
 
 const Mem: Mem = {
@@ -84,6 +109,9 @@ const Mem: Mem = {
   booted: false,
   setupMissing: false,
   offline: false,
+  suspendedMe: false,
+  catalogEdits: {},
+  siteSettings: {},
 };
 
 let listeners: (() => void)[] = [];
@@ -105,6 +133,7 @@ export const dbState = () => ({
   booted: Mem.booted,
   setupMissing: Mem.setupMissing,
   offline: Mem.offline,
+  suspendedMe: Mem.suspendedMe, // v6.19 — اکانت تعلیق‌شده توسط ادمین
 });
 
 /* ---------- تبدیل ردیف دیتابیس ← اپ ---------- */
@@ -120,6 +149,12 @@ const toAppUser = (p: ProfileRow): AppUser => ({
   listPrivacy: PRIVACIES.includes(p.list_privacy as ListPrivacy)
     ? (p.list_privacy as ListPrivacy)
     : "public",
+  status: p.status === "suspended" ? "suspended" : "active",
+  bio: p.bio ?? null,
+  location: p.location ?? null,
+  favGenres: Array.isArray(p.fav_genres) ? (p.fav_genres as string[]) : [],
+  favMovies: Array.isArray(p.fav_movies) ? (p.fav_movies as string[]) : [],
+  notifPrefs: (p.notif_prefs as NotifPrefs) ?? {},
 });
 
 /* ---------- لاگ فعالیت سایت ---------- */
@@ -155,14 +190,29 @@ export async function bootApp(): Promise<{ ok: boolean; setupMissing: boolean; o
     for (const r of res.follows) (Mem.follows[r.follower] ??= []).push(r.followee);
     Mem.activity = res.activity.map(toActivity);
     Mem.feedback = (res.feedback ?? []).map(toFeedback);
+    /* v6.19 — overlay کاتالوگ ادمین + تنظیمات سایت از دیتابیس */
+    Mem.catalogEdits = {};
+    for (const r of res.catalogEdits as CatalogEditRow[]) {
+      Mem.catalogEdits[r.id] = { data: (r.data as Partial<Item> | null) ?? null, deleted: r.deleted };
+    }
+    Mem.siteSettings = {};
+    for (const r of res.siteSettings) Mem.siteSettings[r.key] = r.value;
 
     // پروفایل من — اگر بعد از ثبت‌نام ساخته نشده بود، همین‌جا ساخته می‌شود (self-heal)
     const prof = await ensureProfile();
     if (prof) {
-      Mem.me = toAppUser(prof);
-      if (!Mem.users.some((u) => u.id === prof.id)) {
-        Mem.users.push(Mem.me);
-        Mem.users.sort((a, b) => a.createdAt - b.createdAt);
+      /* v6.19 — اکانت تعلیق‌شده: نشست بسته می‌شود و صفحهٔ تعلیق نشان داده می‌شود */
+      if (prof.status === "suspended") {
+        Mem.suspendedMe = true;
+        Mem.me = null;
+        void authSignOut();
+      } else {
+        Mem.suspendedMe = false;
+        Mem.me = toAppUser(prof);
+        if (!Mem.users.some((u) => u.id === prof.id)) {
+          Mem.users.push(Mem.me);
+          Mem.users.sort((a, b) => a.createdAt - b.createdAt);
+        }
       }
     } else {
       Mem.me = null;
@@ -182,6 +232,49 @@ export async function bootApp(): Promise<{ ok: boolean; setupMissing: boolean; o
   return { ok: res.ok, setupMissing: res.setupMissing, offline: res.offline };
 }
 
+/* ---------- کاتالوگ پایه + overlay ویرایش‌های ادمین (v6.19) ----------
+
+   کاتالوگ پایه (۵۷۳ عنوان) در build اپ است؛ ویرایش/افزودن/آرشیو ادمین در جدول
+   catalog_edits ذخیره می‌شود و همین‌جا روی کاتالوگ اعمال می‌شود — بدون تغییر
+   دادهٔ اصلی. صفحات عمومی (discover/جست‌وجو) و لیست ادمین همگی از این خوانده می‌شوند. */
+export function catalogBase(): Item[] {
+  const out: Item[] = [];
+  for (const it of SEED) {
+    const e = Mem.catalogEdits[it.id];
+    if (e?.deleted) continue;
+    out.push(e?.data ? { ...it, ...e.data } : it);
+  }
+  /* عنوان‌های اضافه‌شدهٔ ادمین — در کاتالوگ پایه نیستند */
+  for (const [id, e] of Object.entries(Mem.catalogEdits)) {
+    if (SEED.some((s) => s.id === id) || e?.deleted || !e?.data) continue;
+    out.push({ id, origin: "", type: "", state: "", year: null, poster: null, ...e.data, t: e.data.t ?? id });
+  }
+  return out;
+}
+
+/* دسترسی کِش برای پنل‌ها */
+export const catalogEditOf = (id: string) => Mem.catalogEdits[id] ?? null;
+
+export function siteSetting<T>(key: string): T | null {
+  return (Mem.siteSettings[key] as T | undefined) ?? null;
+}
+
+/* به‌روزرسانی کِش بعد از نوشتن موفق در دیتابیس (فراخوان: AdminCatalog) */
+export function applyCatalogEdit(id: string, data: Partial<Item> | null, deleted: boolean) {
+  Mem.catalogEdits[id] = { data, deleted };
+  notify();
+}
+
+export function removeCatalogEdit(id: string) {
+  delete Mem.catalogEdits[id];
+  notify();
+}
+
+export function setSettingValue(key: string, value: unknown) {
+  Mem.siteSettings[key] = value;
+  notify();
+}
+
 /* ---------- کاربران ---------- */
 
 export function loadUsers(): AppUser[] {
@@ -198,6 +291,23 @@ export function saveUsers(users: AppUser[]): boolean {
 /* v6.2 — تغییر نقش در کِش محلی، بعد از موفقیت updateProfileRole در db.ts */
 export function setUserRole(uid: string, role: AppUser["role"]): void {
   Mem.users = Mem.users.map((u) => (u.id === uid ? { ...u, role } : u));
+  notify();
+}
+
+/* v6.19 — تعلیق/بازفعال‌سازی در کِش، بعد از موفقیت updateProfileStatusRow در lib/admin.ts */
+export function setUserStatus(uid: string, status: AppUser["status"]): void {
+  Mem.users = Mem.users.map((u) => (u.id === uid ? { ...u, status } : u));
+  notify();
+}
+
+/* v6.19 — ویرایش پروفایل (bio/location/محبوب‌ها/ترجیحات اعلان) در کِش،
+   بعد از موفقیت updateProfileMetaRow — فقط فیلدهای ارسالی عوض می‌شوند */
+export function setUserMeta(
+  uid: string,
+  patch: Partial<Pick<AppUser, "bio" | "location" | "favGenres" | "favMovies" | "notifPrefs">>
+): void {
+  Mem.users = Mem.users.map((u) => (u.id === uid ? { ...u, ...patch } : u));
+  if (Mem.me?.id === uid) Mem.me = { ...Mem.me, ...patch };
   notify();
 }
 
@@ -244,6 +354,7 @@ export const activityFa: Record<string, string> = {
   "reset-password": "درخواست بازیابی رمز عبور",
   "password-change": "تغییر رمز عبور",
   "name-change": "تغییر نام",
+  "profile-meta": "به‌روزرسانی پروفایل عمومی",
   "role-change": "تغییر نقش",
   "account-deleted": "حذف اکانت توسط کاربر",
   avatar: "تغییر تصویر پروفایل",
@@ -284,6 +395,8 @@ export const activityFa: Record<string, string> = {
   import: "ورودی JSON",
   "reset-data": "بازگشت به دادهٔ اولیه",
   "user-deleted": "حذف کاربر توسط ادمین",
+  "user-suspend": "تعلیق اکانت توسط ادمین",
+  "user-reactivate": "بازفعال‌سازی اکانت",
   "admin-open": "بازدید پنل ادمین",
 };
 
@@ -315,6 +428,15 @@ export function followUser(uid: string, target: string) {
     Mem.follows[uid] = [...list, target];
     notify();
     void insertFollowRow(uid, target);
+    /* v6.19 — اعلان «فالو شدن» — اگر ترجیح گیرنده باز باشد (spec §۳٫۶) */
+    if (notifAllowed(target, "follows")) {
+      const byName = Mem.users.find((u) => u.id === uid)?.name ?? "یک عضو";
+      void insertNotificationRow({
+        userId: target,
+        type: "follow",
+        payload: { by: uid, by_name: byName },
+      });
+    }
   }
 }
 
@@ -460,19 +582,34 @@ export function setFeedback(
     approved,
   });
   /* v6.0 — اعلان «کامنت جدید روی فیلم من» در جدول notifications (§۵٫۱۱ سند)؛
-     فقط کامنت روی فیلم دیگران — لایک اعلان نمی‌سازد */
-  if (row.comment && voter !== movieUid) {
-    void insertNotificationRow({
-      userId: movieUid,
-      type: "comment",
-      payload: {
-        movie_uid: movieUid,
-        movie_id: movieId,
-        voter,
-        voter_name: voterName,
-        text: (row.comment ?? "").slice(0, 120),
-      },
-    });
+     v6.19 — اعلان لایک/دیس‌لایک هم اضافه شد؛ هر دو فقط با ترجیحات گیرنده (spec §۳٫۶) */
+  if (voter !== movieUid) {
+    if (row.comment && notifAllowed(movieUid, "comments")) {
+      void insertNotificationRow({
+        userId: movieUid,
+        type: "comment",
+        payload: {
+          movie_uid: movieUid,
+          movie_id: movieId,
+          voter,
+          voter_name: voterName,
+          text: (row.comment ?? "").slice(0, 120),
+        },
+      });
+    }
+    if (vote && notifAllowed(movieUid, "likes")) {
+      void insertNotificationRow({
+        userId: movieUid,
+        type: vote === 1 ? "like" : "dislike",
+        payload: {
+          movie_uid: movieUid,
+          movie_id: movieId,
+          voter,
+          voter_name: voterName,
+          vote,
+        },
+      });
+    }
   }
   logActivity(
     vote === 1 ? "like" : vote === -1 ? "dislike" : "comment",
@@ -735,11 +872,11 @@ export function withAddedLabel(
   return { store: ns, key };
 }
 
-/* دادهٔ نهایی = (کاتالوگ فقط برای ادمین) − حذف‌شده‌ها + ویرایش‌ها + افزوده‌های کاربر */
+/* دادهٔ نهایی = (کاتالوگ پایه با overlay ادمین — فقط برای ادمین) − حذف‌شده‌ها + ویرایش‌ها + افزوده‌های کاربر */
 export function deriveItems(store: Store): Item[] {
   const added = [...store.added];
   if (!store.useCatalog) return added;
-  const seed = SEED.filter((it) => !store.removed.includes(it.id)).map(
+  const seed = catalogBase().filter((it) => !store.removed.includes(it.id)).map(
     (it) => {
       const e = store.edits[it.id];
       return e ? { ...it, ...e } : it;
@@ -765,3 +902,5 @@ export function clearAvatar(uid: string) {
   notify();
   void clearAvatarRow(uid);
 }
+
+

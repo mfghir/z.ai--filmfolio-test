@@ -4,13 +4,14 @@ import { CalendarBlank, CheckCircle, Flag, Target, Timer, TrendUp, X } from "@ph
 
 import { useEffect, useMemo, useState } from "react";
 import { faNum } from "@/lib/constants";
+import { logAudit } from "@/lib/admin";
 import { fetchReports, resolveReportRow, type ReportRow, type ReportStatus } from "@/lib/reports";
 import { loadUsers, type AppUser } from "@/lib/storage";
 
 /* ============================================================================
-   صف گزارش‌های ادمین (v6.0 — §۶٫۹ سند design.me)
-   گزارش‌هایی که اعضا از FeedbackModal ثبت کرده‌اند؛ رسیدگی: resolved (اقدام شد)
-   یا dismissed (بی‌اساس). خواندن جدول reports با RLS فقط برای ادمین باز است.
+   صف گزارش‌های ادمین/ناظر (v6.0 → v6.19 طبق §۴٫۶ spec پنل ادمین)
+   رسیدگی: open → reviewing (در حال بررسی) → resolved / dismissed — با یادداشت
+   اختیاری که در جدول append-only audit_log ثبت می‌شود. دسترسی با RLS تضمین شده.
    ============================================================================ */
 
 const TYPE_FA: Record<string, string> = {
@@ -22,6 +23,7 @@ const TYPE_FA: Record<string, string> = {
 
 const STATUS_FA: Record<ReportStatus, { label: string; cls: string }> = {
   open: { label: "در انتظار رسیدگی", cls: "bg-warn/12 text-warn" },
+  reviewing: { label: "در حال بررسی", cls: "bg-accent/12 text-accent" },
   resolved: { label: "رسیدگی شد", cls: "bg-success/12 text-success" },
   dismissed: { label: "بی‌اساس", cls: "bg-card text-faint" },
 };
@@ -34,6 +36,8 @@ export default function AdminReports({ me }: { me: AppUser }) {
   const [filter, setFilter] = useState<"all" | ReportStatus>("all");
   const [busyId, setBusyId] = useState<number | null>(null);
   const [err, setErr] = useState("");
+  /* v6.19 — یادداشت رسیدگی برای هر گزارش (اختیاری) → audit_log */
+  const [notes, setNotes] = useState<Record<number, string>>({});
 
   const reload = async () => {
     const r = await fetchReports();
@@ -52,19 +56,31 @@ export default function AdminReports({ me }: { me: AppUser }) {
     [rows, filter]
   );
 
-  const resolve = async (id: number, status: "resolved" | "dismissed") => {
+  const resolve = async (id: number, status: "resolved" | "dismissed" | "reviewing", before: ReportRow) => {
     setBusyId(id);
     const ok = await resolveReportRow(id, status);
     setBusyId(null);
-    if (!ok) setErr("ثبت رسیدگی ممکن نشد");
-    else await reload();
+    if (!ok) {
+      setErr("ثبت رسیدگی ممکن نشد");
+      return;
+    }
+    /* v6.19 — حسابرسی: گزارش‌دهنده، وضعیت قبل/بعد و یادداشت رسیدگی */
+    await logAudit({
+      actor: me.id,
+      actorName: me.name,
+      action: "report-resolve",
+      target: `${TYPE_FA[before.targetType] ?? before.targetType} — ${before.reason} (گزارش #${id})`,
+      before: { status: before.status, reporter: before.reporterName },
+      after: { status, note: notes[id] ?? null },
+    });
+    await reload();
   };
 
   const nameOf = (uid: string | null) =>
     uid ? loadUsers().find((u) => u.id === uid)?.name ?? "کاربر ناشناس" : "—";
 
   const counts = useMemo(() => {
-    const c = { all: rows?.length ?? 0, open: 0, resolved: 0, dismissed: 0 };
+    const c = { all: rows?.length ?? 0, open: 0, reviewing: 0, resolved: 0, dismissed: 0 };
     for (const r of rows ?? []) c[r.status] += 1;
     return c;
   }, [rows]);
@@ -153,6 +169,9 @@ export default function AdminReports({ me }: { me: AppUser }) {
         <button onClick={() => setFilter("open")} className={tabCls(filter === "open")}>
           ⏳ باز ({faNum(counts.open)})
         </button>
+        <button onClick={() => setFilter("reviewing")} className={tabCls(filter === "reviewing")}>
+          🔍 در حال بررسی ({faNum(counts.reviewing)})
+        </button>
         <button onClick={() => setFilter("resolved")} className={tabCls(filter === "resolved")}>
           ✓ رسیدگی‌شده ({faNum(counts.resolved)})
         </button>
@@ -199,17 +218,35 @@ export default function AdminReports({ me }: { me: AppUser }) {
                   {faDate(r.createdAt)}
                   {r.resolvedAt && ` · رسیدگی: ${faDate(r.resolvedAt)}`}
                 </span>
-                {r.status === "open" && (
-                  <div className="flex gap-2">
+                {r.status !== "resolved" && r.status !== "dismissed" && (
+                  <div className="flex w-full flex-wrap items-center gap-2">
+                    {/* v6.19 — یادداشت اختیاری رسیدگی → حسابرسی */}
+                    <input
+                      value={notes[r.id] ?? ""}
+                      onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
+                      placeholder="یادداشت رسیدگی (اختیاری — در حسابرسی ثبت می‌شود)…"
+                      aria-label="یادداشت رسیدگی"
+                      className="min-w-[180px] flex-1 rounded-xl border border-line bg-card px-3 py-2 text-[12px] text-ink outline-none focus:border-accent"
+                      dir="auto"
+                    />
+                    {r.status === "open" && (
+                      <button
+                        onClick={() => void resolve(r.id, "reviewing", r)}
+                        disabled={busyId === r.id}
+                        className="rounded-xl bg-accent px-3.5 py-2 text-[12.5px] font-bold text-accent-ink transition hover:brightness-110 disabled:opacity-50"
+                      >
+                        🔍 شروع بررسی
+                      </button>
+                    )}
                     <button
-                      onClick={() => void resolve(r.id, "resolved")}
+                      onClick={() => void resolve(r.id, "resolved", r)}
                       disabled={busyId === r.id}
                       className="rounded-xl bg-success px-3.5 py-2 text-[12.5px] font-bold text-success-ink transition hover:brightness-110 disabled:opacity-50"
                     >
                       ✓ رسیدگی شد
                     </button>
                     <button
-                      onClick={() => void resolve(r.id, "dismissed")}
+                      onClick={() => void resolve(r.id, "dismissed", r)}
                       disabled={busyId === r.id}
                       className="rounded-xl border border-line bg-card px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent disabled:opacity-50"
                     >

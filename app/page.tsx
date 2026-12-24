@@ -1,6 +1,6 @@
 "use client";
 
-import { FilmSlate, Broadcast, Wrench } from "@phosphor-icons/react"; // v6.14 — فسفر
+import { FilmSlate, Broadcast, Wrench, Prohibit } from "@phosphor-icons/react"; // v6.14 — فسفر
 
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
@@ -29,14 +29,21 @@ import {
    ssr:false مجاز است چون کل اپ کلاینتی است (مسیریابی هش) و خروجی استاتیک است.
    ============================================================================ */
 const AdminActivity = dynamic(() => import("@/components/AdminActivity"), { ssr: false, loading: () => <Splash /> });
+const AdminAudit = dynamic(() => import("@/components/AdminAudit"), { ssr: false, loading: () => <Splash /> }); // v6.19
+const AdminCatalog = dynamic(() => import("@/components/AdminCatalog"), { ssr: false, loading: () => <Splash /> }); // v6.19
+const AdminFeedback = dynamic(() => import("@/components/AdminFeedback"), { ssr: false, loading: () => <Splash /> }); // v6.19
+const AdminFeatured = dynamic(() => import("@/components/AdminFeatured"), { ssr: false, loading: () => <Splash /> }); // v6.19
+const AdminLists = dynamic(() => import("@/components/AdminLists"), { ssr: false, loading: () => <Splash /> }); // v6.19
 const AdminLogin = dynamic(() => import("@/components/AdminLogin"), { ssr: false, loading: () => <Splash /> });
 const AdminOverview = dynamic(() => import("@/components/AdminOverview"), { ssr: false, loading: () => <Splash /> });
 const AdminReports = dynamic(() => import("@/components/AdminReports"), { ssr: false, loading: () => <Splash /> });
+const AdminRoles = dynamic(() => import("@/components/AdminRoles"), { ssr: false, loading: () => <Splash /> }); // v6.19
 const AdminUsers = dynamic(() => import("@/components/AdminUsers"), { ssr: false, loading: () => <Splash /> });
 const AuthScreen = dynamic(() => import("@/components/AuthScreen"), { ssr: false, loading: () => <Splash /> });
 const ChangePass = dynamic(() => import("@/components/ChangePass"), { ssr: false, loading: () => <Splash /> });
 const Follows = dynamic(() => import("@/components/Follows"), { ssr: false, loading: () => <Splash /> });
 const ListsManager = dynamic(() => import("@/components/ListsManager"), { ssr: false, loading: () => <Splash /> });
+const MyReviews = dynamic(() => import("@/components/MyReviews"), { ssr: false, loading: () => <Splash /> }); // v6.19
 const NewComments = dynamic(() => import("@/components/NewComments"), { ssr: false, loading: () => <Splash /> });
 const Notifications = dynamic(() => import("@/components/Notifications"), { ssr: false, loading: () => <Splash /> });
 const PartyPage = dynamic(() => import("@/components/PartyPage"), { ssr: false, loading: () => <Splash /> });
@@ -57,6 +64,7 @@ type View =
   | { kind: "dash" }
   | { kind: "my-list" }
   | { kind: "lists" } // لیست‌های کاربری (v6.0)
+  | { kind: "reviews" } // نقد و نظرهای من (v6.19)
   | { kind: "follows" }
   | { kind: "notifications" } // اعلان‌های بازخورد فیلم‌های من
   | { kind: "comments" } // کامنت‌های جدید بینندگان
@@ -66,11 +74,17 @@ type View =
   /* صفحات ادمین */
   | { kind: "site" }
   | { kind: "site-users" }
+  | { kind: "site-catalog" } // کاتالوگ فیلم‌ها (v6.19)
+  | { kind: "site-feedback" } // نقد و بازخوردها (v6.19)
+  | { kind: "site-lists" } // لیست‌های اعضا (v6.19)
   | { kind: "site-reports" } // صف گزارش‌های تخلف (v6.0)
+  | { kind: "site-featured" } // برگزیدهٔ صفحهٔ اصلی (v6.19)
+  | { kind: "site-roles" } // نقش‌ها و دسترسی (v6.19)
+  | { kind: "site-audit" } // حسابرسی مدیریتی (v6.19)
   | { kind: "site-activity" };
 
-const APP_KINDS = ["dash", "my-list", "lists", "party", "follows", "notifications", "comments", "password", "settings"];
-const ADMIN_KINDS = ["site", "site-users", "site-reports", "site-activity"];
+const APP_KINDS = ["dash", "my-list", "lists", "reviews", "party", "follows", "notifications", "comments", "password", "settings"];
+const ADMIN_KINDS = ["site", "site-users", "site-catalog", "site-feedback", "site-lists", "site-reports", "site-featured", "site-roles", "site-audit", "site-activity"];
 /* v6.2 — بخش‌های مدیریتی که «ناظر محتوا» (moderator) هم به آن‌ها دسترسی دارد */
 const MOD_KINDS = ["site-reports"];
 /* صفحهٔ اول پنل بر اساس نقش — ادمین: نمای کلی، ناظر: گزارش‌ها، کاربر: داشبورد */
@@ -205,6 +219,9 @@ export default function FilmFolio() {
 
   /* دیتابیس آماده نیست — راهنمای راه‌اندازی */
   if (setupMissing || offline) return <SetupNotice offline={offline} />;
+
+  /* v6.19 — اکانت توسط ادمین تعلیق شده: نشست بسته شده و پیام تعلیق نشان داده می‌شود */
+  if (dbState().suspendedMe) return <SuspendedNotice />;
 
   /* ---------- صفحات عمومی ---------- */
   if (view.kind === "auth") return <AuthScreen onAuth={handleAuth} />;
@@ -397,6 +414,30 @@ function SetupNotice({ offline }: { offline: boolean }) {
   );
 }
 
+/* v6.19 — اکانت توسط ادمین تعلیق شده — نشست بسته شده و این صفحه نشان داده می‌شود */
+function SuspendedNotice() {
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 py-10 min-[480px]:px-6">
+      <div className="rounded-2xl border border-danger/30 bg-panel p-6 text-center">
+        <div className="text-4xl"><Prohibit size={40} aria-hidden className="ph" /></div>
+        <h1 className="mt-3 text-[clamp(1.15rem,4.5vw,1.5rem)] font-extrabold leading-relaxed">
+          اکانتت تعلیق شده است
+        </h1>
+        <p className="mt-2.5 text-[13px] leading-7 text-mute">
+          دسترسی این اکانت توسط ادمین سایت موقتاً بسته شده است. اگر فکر می‌کنی اشتباهی رخ داده،
+          با ادمین سایت تماس بگیر. داده‌های لیستت حفظ شده‌اند و بعد از بازفعال‌سازی در دسترس خواهند بود.
+        </p>
+        <button
+          onClick={() => window.location.reload()}
+          className="mt-5 rounded-xl border border-line bg-card px-5 py-2.5 text-[13px] font-bold text-mute transition hover:border-accent hover:text-ink"
+        >
+          تلاش دوباره
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /* لندینگ عمومی — معرفی + کاربران */
 function LandingView({
   me,
@@ -444,6 +485,7 @@ function UserShell({
   return (
     <AppLayout me={me} active={kind} onNav={nav} onLogout={onLogout}>
       {kind === "dash" && <UserDash me={me} onNav={nav} onOpenProfile={openProfile} />}
+      {kind === "reviews" && <MyReviews me={me} onNav={nav} />}
       {kind === "my-list" && (
         <Watchlist
           key={"own-" + me.id}
@@ -496,8 +538,14 @@ function AdminShell({
     <AppLayout me={me} active={kind} onNav={nav} onLogout={onLogout}>
       {kind === "site" && <AdminOverview me={me} onNav={nav} onOpenProfile={openProfile} />}
       {kind === "site-users" && <AdminUsers me={me} onOpenProfile={openProfile} />}
+      {kind === "site-catalog" && <AdminCatalog me={me} />}
+      {kind === "site-feedback" && <AdminFeedback me={me} />}
+      {kind === "site-lists" && <AdminLists me={me} />}
       {kind === "site-reports" && <AdminReports me={me} />}
+      {kind === "site-featured" && <AdminFeatured me={me} />}
+      {kind === "site-roles" && <AdminRoles me={me} />}
       {kind === "site-activity" && <AdminActivity />}
+      {kind === "site-audit" && <AdminAudit me={me} />}
       {/* صفحات کاربر هم برای ادمین در دسترس است */}
       {kind === "dash" && <UserDash me={me} onNav={nav} onOpenProfile={openProfile} />}
       {kind === "my-list" && (

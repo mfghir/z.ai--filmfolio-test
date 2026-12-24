@@ -4,11 +4,21 @@ import { CalendarBlank, Cards, FilmSlate, FilmStrip, User, Users } from "@phosph
 
 import { useEffect, useState, type ReactNode } from "react";
 import Avatar from "@/components/Avatar";
-import { faNum } from "@/lib/constants";
+import { faNum, genreFa } from "@/lib/constants";
 import { fetchUserOpenRoom, type PartyRoom } from "@/lib/party";
 import { fetchListsForOwner } from "@/lib/lists";
-import { followersOf, followingOf, followUser, isFollowing, logActivity, unfollowUser, type AppUser } from "@/lib/storage";
-import type { MovieList } from "@/lib/types";
+import {
+  deriveItems,
+  followersOf,
+  followingOf,
+  followUser,
+  isFollowing,
+  loadStore,
+  logActivity,
+  unfollowUser,
+  type AppUser,
+} from "@/lib/storage";
+import type { Item, MovieList } from "@/lib/types";
 
 /* ============================================================================
    هدر اختصاصی پروفایل عمومی + تب‌ها (v6.2 — §۴٫۳ سند design.me)
@@ -104,7 +114,37 @@ export default function ProfilePublicTabs({
             <span className="rounded-full bg-card px-3 py-1 text-mute">
               <CalendarBlank size={15} aria-hidden className="ph" /> عضویت از {faJoinDate(target.createdAt)}
             </span>
+            {target.location && (
+              <span className="rounded-full bg-card px-3 py-1 text-mute" dir="auto">📍 {target.location}</span>
+            )}
           </div>
+          {/* v6.19 — بایو + ژانرهای محبوب (spec §۳٫۷) */}
+          {target.bio && (
+            <p className="mt-2.5 max-w-[60ch] text-[12.5px] leading-6 text-mute" dir="auto">
+              {target.bio}
+            </p>
+          )}
+          {target.favGenres.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {target.favGenres.slice(0, 8).map((g) => (
+                <span key={g} className="rounded-full bg-accent/12 px-2.5 py-1 text-[11px] font-bold text-accent">
+                  {genreFa(g)}
+                </span>
+              ))}
+            </div>
+          )}
+          {target.favMovies.length > 0 && (
+            <div className="mt-2">
+              <b className="text-[11.5px] text-faint">محبوب‌هایش:</b>
+              <span className="ms-1 text-[12px] text-mute" dir="auto">
+                {(deriveItems(loadStore(target.id)) as Item[])
+                  .filter((it) => target.favMovies.includes(it.id))
+                  .slice(0, 6)
+                  .map((it) => it.t)
+                  .join(" · ") || "—"}
+              </span>
+            </div>
+          )}
         </div>
         {/* فالو/آنفالو برای بینندهٔ لاگین‌شده */}
         {viewer && !own && (

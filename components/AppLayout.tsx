@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Cards, ChartBar, ChatCircleText, Eye, FilmStrip, Flag, Gear, Globe, House, Key, LockSimple, MegaphoneSimple, Moon, Scroll, SignOut, Sun, UsersThree, Ticket, UserCircle, Users, X } from "@phosphor-icons/react"; // v6.14 — فسفر
+import { Bell, Cards, ChartBar, ChatCircleText, ClipboardText, Database, Eye, FilmStrip, Flag, Gear, Globe, House, Key, LockSimple, MegaphoneSimple, Moon, Scroll, ShieldCheck, SignOut, Sun, UsersThree, Ticket, UserCircle, Users, X } from "@phosphor-icons/react"; // v6.14 — فسفر
 
 import { useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
@@ -36,12 +36,18 @@ const ACCOUNT: { key: string; icon: React.ReactNode; label: string; hash: string
   { key: "settings", icon: <Gear size={15} aria-hidden className="ph" />, label: "تنظیمات", hash: "#/settings" },
 ];
 
-/* پنل مدیریت — فقط ادمین */
+/* پنل مدیریت — فقط ادمین (v6.19 — بخش‌های کامل شد) */
 const ADMIN: { key: string; icon: React.ReactNode; label: string; hash: string }[] = [
   { key: "site", icon: <ChartBar size={15} aria-hidden className="ph" />, label: "نمای کلی سایت", hash: "#/site" },
   { key: "site-users", icon: <UserCircle size={15} aria-hidden className="ph" />, label: "مدیریت کاربران", hash: "#/site-users" },
-  { key: "site-reports", icon: <Flag size={15} aria-hidden className="ph" />, label: "گزارش‌ها", hash: "#/site-reports" }, // v6.0
+  { key: "site-catalog", icon: <FilmStrip size={15} aria-hidden className="ph" />, label: "کاتالوگ فیلم‌ها", hash: "#/site-catalog" }, // v6.19
+  { key: "site-feedback", icon: <ChatCircleText size={15} aria-hidden className="ph" />, label: "نقد و بازخوردها", hash: "#/site-feedback" }, // v6.19
+  { key: "site-lists", icon: <Cards size={15} aria-hidden className="ph" />, label: "لیست‌های اعضا", hash: "#/site-lists" }, // v6.19
+  { key: "site-reports", icon: <Flag size={15} aria-hidden className="ph" />, label: "گزارش‌ها", hash: "#/site-reports" },
+  { key: "site-featured", icon: <MegaphoneSimple size={15} aria-hidden className="ph" />, label: "برگزیدهٔ صفحهٔ اصلی", hash: "#/site-featured" }, // v6.19
+  { key: "site-roles", icon: <ShieldCheck size={15} aria-hidden className="ph" />, label: "نقش‌ها و دسترسی", hash: "#/site-roles" }, // v6.19
   { key: "site-activity", icon: <Scroll size={15} aria-hidden className="ph" />, label: "فعالیت سایت", hash: "#/site-activity" },
+  { key: "site-audit", icon: <ClipboardText size={15} aria-hidden className="ph" />, label: "حسابرسی مدیریتی", hash: "#/site-audit" }, // v6.19
 ];
 
 /* چیدمان پنل: نوبار بالای سایت (برند + آواتار با ساب‌منوی مختصر)
@@ -279,19 +285,40 @@ export default function AppLayout({
                 <span aria-hidden><House size={17} aria-hidden className="ph" /></span> داشبورد
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => go(target(ACCOUNT[0]))}>
-                <span aria-hidden><Eye size={17} aria-hidden className="ph" /></span> مشاهده پروفایل من
+                <span aria-hidden><Eye size={17} aria-hidden className="ph" /></span> پروفایل من
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => go("#/my-list")}>
+                <span aria-hidden><FilmStrip size={17} aria-hidden className="ph" /></span> دیاری من
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => go("#/lists")}>
+                <span aria-hidden><Cards size={17} aria-hidden className="ph" /></span> لیست‌های من
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => go("#/reviews")}>
+                <span aria-hidden><ChatCircleText size={17} aria-hidden className="ph" /></span> نقد و نظرهای من
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => go("#/settings")}>
                 <span aria-hidden><Gear size={17} aria-hidden className="ph" /></span> تنظیمات
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              {/* v6.19 — پنل مدیریت: فقط برای ادمین، با ظاهر متمایز (بنفش + نشان نقش) */}
               {me.role === "admin" && (
-                <DropdownMenuItem onSelect={() => go("#/site")}>
-                  <span aria-hidden><LockSimple size={17} aria-hidden className="ph" /></span> پنل مدیریت
+                <DropdownMenuItem
+                  onSelect={() => go("#/site")}
+                  className="bg-accent/10 text-accent font-bold focus:bg-accent/20 focus:text-accent"
+                >
+                  <span aria-hidden><ShieldCheck size={17} aria-hidden className="ph" /></span>
+                  <span className="flex-1">پنل مدیریت</span>
+                  <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-extrabold">ADMIN</span>
                 </DropdownMenuItem>
               )}
               {me.role === "moderator" && (
-                <DropdownMenuItem onSelect={() => go("#/site-reports")}>
-                  <span aria-hidden><Flag size={17} aria-hidden className="ph" /></span> گزارش‌ها
+                <DropdownMenuItem
+                  onSelect={() => go("#/site-reports")}
+                  className="bg-warn/10 text-warn font-bold focus:bg-warn/20 focus:text-warn"
+                >
+                  <span aria-hidden><Flag size={17} aria-hidden className="ph" /></span>
+                  <span className="flex-1">گزارش‌ها</span>
+                  <span className="rounded-full bg-warn/20 px-2 py-0.5 text-[10px] font-extrabold">MOD</span>
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />

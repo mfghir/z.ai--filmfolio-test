@@ -47,6 +47,7 @@ import {
   loadFeedback,
   loadStore,
   loadUsers,
+  siteSetting,
   unfollowUser,
   userStats,
   type AppUser,
@@ -698,6 +699,43 @@ function Popular({ popular }: { popular: Item[] }) {
   );
 }
 
+/* ═══════════════════════ سکشن ۵٫۵ — برگزیدهٔ ادمین (v6.19) ═══════════════════════ */
+/* فقط وقتی ادمین در پنل مدیریت لیست «برگزیده‌ها» را چیده باشد رندر می‌شود
+   (site_settings.featured_movies) — محتوای داینامیک، نه هاردکد */
+
+function Featured({ items }: { items: Item[] }) {
+  return (
+    <section aria-labelledby="featured-heading">
+      <div className="mx-auto max-w-6xl px-4 pt-10 min-[480px]:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className={EYEBROW}>
+              <span className="h-1 w-1 rounded-full bg-warn" aria-hidden />
+              انتخاب ادمین
+            </span>
+            <h2 id="featured-heading" className={`${H2} mt-3`}>
+              برگزیدهٔ این هفتهٔ FilmFolio
+            </h2>
+          </div>
+          <a
+            href="/discover"
+            className="inline-flex items-center gap-1 text-[13px] font-bold text-accent transition hover:brightness-110"
+          >
+            کشف عنوان‌ها <ArrowLeft size={14} aria-hidden className="ph" />
+          </a>
+        </div>
+        <div className="ff-scroll mt-6 flex snap-x gap-3.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-6">
+          {items.map((it) => (
+            <div key={it.id} className="w-36 shrink-0 snap-start sm:w-auto sm:shrink">
+              <PosterCard item={it} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ═══════════════════════ سکشن ۶ — لیست‌ها و اعضا ═══════════════════════ */
 
 type ListCardData = { key: string; title: string; by: string; count: number; posters: Item[]; real: boolean };
@@ -1005,7 +1043,14 @@ export default function Landing({
       .filter((it) => it.imdb != null)
       .sort((a, b) => (b.imdb ?? 0) - (a.imdb ?? 0) || (b.imdbVotes ?? 0) - (a.imdbVotes ?? 0))
       .slice(0, 6);
-    return { items, byId: new Map(items.map((it) => [it.id, local(it)])), withPosters, popular };
+    /* v6.19 — «برگزیدهٔ ادمین» از site_settings — اگر ادمین چیده باشد این‌جا نشان داده می‌شود */
+    const byId = new Map(items.map((it) => [it.id, local(it)]));
+    const featuredIds = siteSetting<string[]>("featured_movies") ?? [];
+    const featured = featuredIds
+      .map((id) => byId.get(id))
+      .filter((it): it is Item => !!it && LOCAL_POSTERS.has(it.id))
+      .slice(0, 6);
+    return { items, byId, withPosters, popular, featured };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -1177,6 +1222,7 @@ export default function Landing({
         </Reveal>
         <Reveal>
           <Popular popular={data.popular} />
+          {data.featured.length > 0 && <Featured items={data.featured} />}
         </Reveal>
         <Reveal>
           <ListsAndMembers

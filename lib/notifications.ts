@@ -60,6 +60,17 @@ export async function markNotificationRead(id: number): Promise<boolean> {
   return !error;
 }
 
+/* v6.19 — «همه خوانده شد» — فقط اعلان‌های خودِ کاربر (RLS محافظت می‌کند) */
+export async function markAllNotificationsRead(uid: string): Promise<boolean> {
+  const { error } = await supabase
+    .from("notifications")
+    .update({ read: true })
+    .eq("user_id", uid)
+    .eq("read", false);
+  if (error) console.warn("notification-read-all:", error.message);
+  return !error;
+}
+
 /* v6.3 — اعلان زنده: INSERTهای جدول notifications برای همین کاربر لحظه‌ای می‌رسند.
    نیازمند مهاجرت v6.2 (افزودن جدول به پابلیکیشن supabase_realtime)؛
    اگر فعال نشده باشد فقط هیچ رویدادی نمی‌رسد — چیزی نمی‌شکند. */

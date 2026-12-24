@@ -47,7 +47,8 @@ export type Filter = {
   state: string; // "all" | StateKey | "none" (بدون نظر)
   genre: string; // "all" یا کلید ژانر (v5.0)
   q: string;
-  sort: "alpha" | "year" | "yearOld" | "added" | "imdb"; // imdb = امتیاز IMDb از بالا؛ yearOld = سال (قدیمی‌ترین) (v5.1)
+  sort: "alpha" | "year" | "yearOld" | "added" | "imdb" | "watched"; // v6.19 + watched = آخرین تماشا
+  rateMin?: string; // v6.19 — حداقل «امتیاز من»: "all" | "7" | "8" | "9"
 };
 
 /* ---------- لیست‌های کاربری (v6.0 — §۵٫۴ سند design.me) ---------- */

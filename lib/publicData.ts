@@ -1,6 +1,6 @@
 "use client";
 
-import { bootApp, dbState, deriveItems, loadFeedback, loadStore, loadUsers, presenceVisible, SEED } from "./storage";
+import { bootApp, catalogBase, dbState, deriveItems, loadFeedback, loadStore, loadUsers, presenceVisible } from "./storage";
 import { supabase } from "./db";
 import type { AppUser } from "./storage";
 import type { Item } from "./types";
@@ -94,5 +94,5 @@ export function ownerCounts(): Record<string, number> {
   return c;
 }
 
-/* کاتالوگ رسمی سایت — همان دیتاست IMDb که ادمین شروع می‌شود */
-export const catalog = (): Item[] => SEED;
+/* کاتالوگ رسمی سایت — دیتاست IMDb پایه + overlay ویرایش‌های ادمین (v6.19) */
+export const catalog = (): Item[] => catalogBase();

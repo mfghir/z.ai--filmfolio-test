@@ -8,7 +8,8 @@ import { supabase } from "./db";
    ============================================================================ */
 
 export type ReportTargetType = "movie" | "list" | "member" | "comment";
-export type ReportStatus = "open" | "resolved" | "dismissed";
+/* v6.19 — وضعیت «reviewing» اضافه شد: ادمین/ناظر بررسی را شروع کرده و هنوز به نتیجه نرسیده */
+export type ReportStatus = "open" | "reviewing" | "resolved" | "dismissed";
 
 export type ReportRow = {
   id: number;
@@ -73,11 +74,18 @@ export async function fetchReports(): Promise<ReportRow[]> {
   return (data ?? []).map((r) => toReport(r as Record<string, unknown>));
 }
 
-/* رسیدگی ادمین: resolved = تخلف تأیید شد و اقدام شد؛ dismissed = گزارش بی‌اساس بود */
-export async function resolveReportRow(id: number, status: "resolved" | "dismissed"): Promise<boolean> {
+/* v6.19 — رسیدگی: resolved = تخلف تأیید شد و اقدام شد؛ dismissed = بی‌اساس؛
+   reviewing = بررسی شروع شد (resolved_at خالی می‌ماند).
+   یادداشت رسیدگی در جدول append-only audit_log ثبت می‌شود (توسط فراخوان). */
+export async function resolveReportRow(
+  id: number,
+  status: "resolved" | "dismissed" | "reviewing"
+): Promise<boolean> {
+  const body: Record<string, unknown> = { status };
+  body.resolved_at = status === "reviewing" ? null : new Date().toISOString();
   const { error } = await supabase
     .from("reports")
-    .update({ status, resolved_at: new Date().toISOString() })
+    .update(body)
     .eq("id", id);
   if (error) console.warn("report-resolve:", error.message);
   return !error;

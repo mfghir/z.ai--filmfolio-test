@@ -145,6 +145,26 @@ export default function Watchlist({
     setStore(loadStore(uid));
   }, [uid]);
 
+  /* v6.19 — پرچم‌های ناوبری از داشبورد و «نقد و نظرهای من»:
+     افزودن سریع (ff-quick-add) و بازکردن مستقیم ویرایش یک عنوان (ff-open-item) */
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("ff-quick-add") === "1") {
+        sessionStorage.removeItem("ff-quick-add");
+        openNew();
+      }
+      const openId = sessionStorage.getItem("ff-open-item");
+      if (openId) {
+        sessionStorage.removeItem("ff-open-item");
+        const target = deriveItems(loadStore(uid)).find((x) => x.id === openId);
+        if (target) openEdit(target);
+      }
+    } catch {
+      /* حافظهٔ خصوصی مرورگر — بی‌اهمیت */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid]);
+
   const say = (msg: string) => {
     setToast(msg);
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -200,6 +220,9 @@ export default function Watchlist({
           normText(it.genre ?? "").includes(q) ||
           String(it.year ?? "").includes(q)
       );
+    /* v6.19 — فیلتر حداقل «امتیاز من» (spec §۳٫۲) */
+    if (filter.rateMin && filter.rateMin !== "all")
+      list = list.filter((it) => (it.myRating ?? -1) >= Number(filter.rateMin));
     if (filter.sort === "alpha")
       list = [...list].sort((a, b) => a.t.localeCompare(b.t, "en"));
     else if (filter.sort === "year")
@@ -209,6 +232,11 @@ export default function Watchlist({
     else if (filter.sort === "yearOld")
       list = [...list].sort(
         (a, b) => (a.year ?? 9999) - (b.year ?? 9999) || a.t.localeCompare(b.t, "en")
+      );
+    /* v6.19 — ترتیب «آخرین تماشا» بر اساس تاریخ تماشا (spec §۳٫۲) */
+    else if (filter.sort === "watched")
+      list = [...list].sort(
+        (a, b) => (b.watchedDate ?? "").localeCompare(a.watchedDate ?? "") || a.t.localeCompare(b.t, "en")
       );
     else if (filter.sort === "imdb")
       // امتیاز IMDb از بالا — عنوان‌های بی‌امتیاز ته لیست
@@ -674,9 +702,32 @@ export default function Watchlist({
               <SelectItem value="yearOld">سال (قدیمی‌ترین)</SelectItem>
               <SelectItem value="added">ترتیب افزودن</SelectItem>
               <SelectItem value="imdb">امتیاز IMDb</SelectItem>
+              <SelectItem value="watched">تاریخ تماشا</SelectItem> {/* v6.19 */}
             </SelectContent>
           </Select>
         </div>
+        {/* v6.19 — فیلتر حداقل «امتیاز من» (spec §۳٫۲) */}
+        {isOwn && (
+          <div className="min-w-0 grow basis-[140px]">
+            <Select
+              value={filter.rateMin ?? "all"}
+              onValueChange={(v) => setF({ rateMin: v === "all" ? undefined : v })}
+            >
+              <SelectTrigger aria-label="حداقل امتیاز من">
+                <span className="truncate">
+                  امتیاز من:{" "}
+                  <SelectValue />
+                </span>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">همه</SelectItem>
+                <SelectItem value="7">۷ و بالاتر</SelectItem>
+                <SelectItem value="8">۸ و بالاتر</SelectItem>
+                <SelectItem value="9">۹ و بالاتر</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
         <Button variant="outline" onClick={dice}><DiceFive size={15} aria-hidden className="ph" /> شانسی</Button>
         <Button variant="outline" onClick={share}><LinkSimple size={15} aria-hidden className="ph" /> اشتراک‌گذاری</Button>
         {isOwn && <Button onClick={openNew}><Plus size={15} aria-hidden className="ph" /> افزودن</Button>}

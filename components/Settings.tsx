@@ -8,17 +8,22 @@ import ConfirmModal from "@/components/ConfirmModal";
 import LabelManager from "@/components/LabelManager"; // v6.15 — مدیر گزینه‌های فیلترها
 import { getTheme, setTheme, type Theme } from "@/lib/theme";
 import { exportJsonData, exportPdfData, importJsonFile } from "@/lib/exporters";
+import { updateProfileMetaRow } from "@/lib/admin";
+import { DEFAULT_GENRES } from "@/lib/constants";
 import {
   catalogStore,
   clearAvatar,
   deleteUser,
+  deriveItems,
   emptyStore,
   getAvatar,
+  loadStore,
   logActivity,
   renameUser,
   saveStore,
   setAvatar,
   setListPrivacy,
+  setUserMeta,
   type AppUser,
 } from "@/lib/storage";
 import type { ListPrivacy } from "@/lib/types";
@@ -58,6 +63,52 @@ export default function Settings({
   /* v6.16 — حالت قفل لیست شخصی */
   const [privacy, setPrivacyState] = useState<ListPrivacy>(me.listPrivacy ?? "public");
   const [privacyMsg, setPrivacyMsg] = useState("");
+  /* v6.19 — پروفایل عمومی کامل (bio/location/محبوب‌ها) */
+  const [bio, setBio] = useState(me.bio ?? "");
+  const [loc, setLoc] = useState(me.location ?? "");
+  const [favGenres, setFavGenres] = useState<string[]>(me.favGenres ?? []);
+  const [favMovies, setFavMovies] = useState<string[]>(me.favMovies ?? []);
+  const [metaMsg, setMetaMsg] = useState("");
+  /* v6.19 — ترجیحات اعلان (profiles.notif_prefs) — نبود کلید = روشن */
+  const [prefs, setPrefs] = useState<Record<string, boolean>>({
+    comments: true,
+    likes: true,
+    follows: true,
+    party: true,
+    ...(me.notifPrefs ?? {}),
+  });
+  const [prefsMsg, setPrefsMsg] = useState("");
+
+  /* عنوان‌های دیاری من — برای انتخاب «فیلم‌های محبوب» */
+  const myItems = deriveItems(loadStore(me.id));
+
+  const saveMeta = async () => {
+    setMetaMsg("");
+    const ok = await updateProfileMetaRow(me.id, {
+      bio,
+      location: loc,
+      fav_genres: favGenres,
+      fav_movies: favMovies,
+    });
+    if (!ok) {
+      setMetaMsg("ذخیره در دیتابیس ناموفق بود — مهاجرت v6.19 را در Supabase اجرا کرده‌ای؟");
+      return;
+    }
+    setUserMeta(me.id, { bio, location: loc, favGenres, favMovies });
+    logActivity("profile-meta", me.id, me.name);
+    setMetaMsg("پروفایل عمومی به‌روز شد ✔");
+  };
+
+  const savePrefs = async (next: Record<string, boolean>) => {
+    setPrefs(next);
+    const ok = await updateProfileMetaRow(me.id, { notif_prefs: next });
+    if (!ok) {
+      setPrefsMsg("ذخیره در دیتابیس ناموفق بود — مهاجرت v6.19 را اجرا کرده‌ای؟");
+      return;
+    }
+    setUserMeta(me.id, { notifPrefs: next });
+    setPrefsMsg("ترجیحات اعلان ذخیره شد ✔");
+  };
 
   /* v6.16 — چهار حالت حریم خصوصی لیست شخصی */
   const PRIVACY_OPTS: { key: ListPrivacy; icon: React.ReactNode; title: string; desc: string }[] = [
@@ -313,6 +364,103 @@ export default function Settings({
         </form>
         {nameMsg && <p className="mt-2 text-[12px] text-danger-soft">{nameMsg}</p>}
       </section>
+
+      {/* v6.19 — پروفایل عمومی کامل: بایو، موقعیت، ژانرها و فیلم‌های محبوب (spec §۳٫۷) */}
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+        <h2 className="text-[14.5px] font-extrabold">پروفایل عمومی</h2>
+        <p className="mt-1 text-[12px] text-faint">
+          این اطلاعات در پروفایل عمومی‌ات، داشبورد و کارت کاربران دیده می‌شود — همه اختیاری است.
+        </p>
+        <div className="mt-3 grid grid-cols-1 gap-3 min-[620px]:grid-cols-2">
+          <label className="text-[12.5px] text-mute">
+            بایو (معرفی کوتاه خودت)
+            <textarea
+              dir="auto"
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              maxLength={280}
+              rows={3}
+              placeholder="مثلاً: عاشق سینمای کره و نوآر…"
+              className={`${inputCls} resize-y`}
+            />
+          </label>
+          <label className="text-[12.5px] text-mute">
+            موقعیت (شهر/کشور)
+            <input
+              dir="auto"
+              value={loc}
+              onChange={(e) => setLoc(e.target.value)}
+              maxLength={60}
+              placeholder="مثلاً: تهران، ایران"
+              className={inputCls}
+            />
+          </label>
+        </div>
+
+        {/* ژانرهای محبوب */}
+        <div className="mt-3.5">
+          <b className="text-[12.5px] text-mute">ژانرهای محبوب</b>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {DEFAULT_GENRES.map((g) => {
+              const on = favGenres.includes(g.key);
+              return (
+                <button
+                  key={g.key}
+                  onClick={() => setFavGenres((s) => (on ? s.filter((x) => x !== g.key) : [...s, g.key]))}
+                  aria-pressed={on}
+                  className={`rounded-full px-3 py-1.5 text-[11.5px] transition ${
+                    on ? "bg-accent font-bold text-accent-ink" : "bg-card text-mute hover:text-ink"
+                  }`}
+                >
+                  {on ? "✓ " : "+ "}
+                  {g.fa}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* فیلم‌های محبوب — از دیاری خودم */}
+        {myItems.length > 0 && (
+          <div className="mt-3.5">
+            <b className="text-[12.5px] text-mute">فیلم‌ها و سریال‌های محبوب من</b>
+            <p className="mt-0.5 text-[11px] text-faint">از عنوان‌های دیاری‌ات انتخاب کن (حداکثر ۶ تا).</p>
+            <div className="mt-2 flex max-h-[150px] flex-wrap gap-1.5 overflow-y-auto rounded-xl border border-line bg-card p-2.5 thin-scroll">
+              {myItems.map((it) => {
+                const on = favMovies.includes(it.id);
+                return (
+                  <button
+                    key={it.id}
+                    onClick={() =>
+                      setFavMovies((s) =>
+                        on ? s.filter((x) => x !== it.id) : s.length >= 6 ? s : [...s, it.id]
+                      )
+                    }
+                    aria-pressed={on}
+                    className={`max-w-[220px] truncate rounded-full px-3 py-1.5 text-[11.5px] transition ${
+                      on ? "bg-accent font-bold text-accent-ink" : "bg-panel text-mute hover:text-ink"
+                    }`}
+                    dir="auto"
+                  >
+                    {on ? "✓ " : "+ "}
+                    {it.t}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <div className="mt-3.5 flex items-center gap-2.5">
+          <button
+            onClick={() => void saveMeta()}
+            className="rounded-xl bg-accent px-4 py-2.5 text-[13px] font-bold text-accent-ink transition hover:brightness-110"
+          >
+            <Check size={15} aria-hidden className="ph" /> ذخیرهٔ پروفایل
+          </button>
+          {metaMsg && <p className="text-[12px] text-success">{metaMsg}</p>}
+        </div>
+      </section>
       </>
       )}
 
@@ -451,6 +599,51 @@ export default function Settings({
             </>
           )}
         </div>
+      </section>
+      )}
+
+      {/* v6.19 — ترجیحات اعلان‌های درون‌برنامه‌ای (spec §۳٫۶) — ذخیره در profiles.notif_prefs */}
+      {tab === "display" && (
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+        <h2 className="text-[14.5px] font-extrabold"><Bell size={15} aria-hidden className="ph" /> ترجیحات اعلان‌ها</h2>
+        <p className="mt-1 text-[12px] leading-6 text-faint">
+          تعیین کن کدام رخدادها برایت اعلان بسازند. اعلان‌های خاموش‌شده به‌کل ساخته نمی‌شوند — نه توست زنده، نه صندوق اعلان‌ها.
+        </p>
+        <div className="mt-3 grid grid-cols-1 gap-2 min-[620px]:grid-cols-2">
+          {(
+            [
+              { key: "comments", label: "کامنت روی فیلم‌های من", desc: "کسی روی عنوان‌های لیستت کامنت بنویسد" },
+              { key: "likes", label: "لایک و دیس‌لایک", desc: "کسی به عنوان‌هایت رأی بدهد" },
+              { key: "follows", label: "فالو شدن", desc: "کسی تو را فالو کند" },
+              { key: "party", label: "دعوت به تماشای گروهی", desc: "کسی تو را به اتاق تماشا دعوت کند" },
+            ] as const
+          ).map((o) => (
+            <button
+              key={o.key}
+              onClick={() => void savePrefs({ ...prefs, [o.key]: !prefs[o.key] })}
+              aria-pressed={prefs[o.key] !== false}
+              className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 text-right transition ${
+                prefs[o.key] !== false ? "border-accent bg-accent/8" : "border-line bg-card"
+              }`}
+            >
+              <span
+                className={`relative h-5 w-9 shrink-0 rounded-full transition ${prefs[o.key] !== false ? "bg-accent" : "bg-line"}`}
+                aria-hidden
+              >
+                <span
+                  className={`absolute top-0.5 size-4 rounded-full bg-panel transition-all ${
+                    prefs[o.key] !== false ? "right-0.5" : "right-[18px]"
+                  }`}
+                />
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-[13px] text-ink">{o.label}</b>
+                <span className="mt-0.5 block text-[11px] text-faint">{o.desc}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+        {prefsMsg && <p className="mt-2 text-[12px] text-success">{prefsMsg}</p>}
       </section>
       )}
 

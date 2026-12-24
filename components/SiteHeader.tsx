@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Gear, House, LockSimple, MagnifyingGlass, Moon, SignOut, Sun } from "@phosphor-icons/react"; // v6.14 — فسفر
+import { Cards, Eye, FilmStrip, Gear, House, ShieldCheck, SignOut, MagnifyingGlass, Moon, Sun, ChatCircleText, Flag } from "@phosphor-icons/react"; // v6.14 — فسفر
 
 import { useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
@@ -146,14 +146,40 @@ export default function SiteHeader({
                   <span aria-hidden><House size={17} aria-hidden className="ph" /></span> داشبورد
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => onSite(`#/u/${encodeURIComponent(me.id)}`)}>
-                  <span aria-hidden><Eye size={17} aria-hidden className="ph" /></span> مشاهده پروفایل من
+                  <span aria-hidden><Eye size={17} aria-hidden className="ph" /></span> پروفایل من
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onSite("#/my-list")}>
+                  <span aria-hidden><FilmStrip size={17} aria-hidden className="ph" /></span> دیاری من
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onSite("#/lists")}>
+                  <span aria-hidden><Cards size={17} aria-hidden className="ph" /></span> لیست‌های من
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onSite("#/reviews")}>
+                  <span aria-hidden><ChatCircleText size={17} aria-hidden className="ph" /></span> نقد و نظرهای من
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => onSite("#/settings")}>
                   <span aria-hidden><Gear size={17} aria-hidden className="ph" /></span> تنظیمات
                 </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                {/* v6.19 — پنل مدیریت: فقط ادمین، با ظاهر متمایز — ناظر: گزارش‌ها */}
                 {me.role === "admin" && (
-                  <DropdownMenuItem onSelect={() => onSite("#/site")}>
-                    <span aria-hidden><LockSimple size={17} aria-hidden className="ph" /></span> پنل مدیریت
+                  <DropdownMenuItem
+                    onSelect={() => onSite("#/site")}
+                    className="bg-accent/10 text-accent font-bold focus:bg-accent/20 focus:text-accent"
+                  >
+                    <span aria-hidden><ShieldCheck size={17} aria-hidden className="ph" /></span>
+                    <span className="flex-1">پنل مدیریت</span>
+                    <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-extrabold">ADMIN</span>
+                  </DropdownMenuItem>
+                )}
+                {me.role === "moderator" && (
+                  <DropdownMenuItem
+                    onSelect={() => onSite("#/site-reports")}
+                    className="bg-warn/10 text-warn font-bold focus:bg-warn/20 focus:text-warn"
+                  >
+                    <span aria-hidden><Flag size={17} aria-hidden className="ph" /></span>
+                    <span className="flex-1">گزارش‌ها</span>
+                    <span className="rounded-full bg-warn/20 px-2 py-0.5 text-[10px] font-extrabold">MOD</span>
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />

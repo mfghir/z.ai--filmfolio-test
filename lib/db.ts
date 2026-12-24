@@ -28,10 +28,28 @@ export type ProfileRow = {
   provider: string;
   created_at: string;
   list_privacy?: string | null; // v6.16 — حالت قفل لیست شخصی: public | followers | link | private
+  /* v6.19 — پروفایل کامل + وضعیت اکانت (تغییر role/status فقط از مسیر ادمین + trigger) */
+  status?: string | null; // 'active' | 'suspended'
+  bio?: string | null;
+  location?: string | null;
+  fav_genres?: unknown; // string[] به‌صورت jsonb
+  fav_movies?: unknown; // string[] به‌صورت jsonb
+  notif_prefs?: unknown; // Record<string, boolean> به‌صورت jsonb
 };
 type UserDataRow = { uid: string; store: Store };
 type AvatarRow = { uid: string; image_url: string | null };
 type FollowRow = { follower: string; followee: string };
+
+/* v6.19 — overlay کاتالوگ ادمین + تنظیمات سایت */
+export type CatalogEditRow = {
+  id: string;
+  data: Record<string, unknown> | null;
+  deleted: boolean;
+  updated_by: string | null;
+  updated_at: string;
+};
+export type SettingRow = { key: string; value: unknown; updated_at: string };
+
 type ActivityRow = {
   id: number;
   uid: string | null;
@@ -61,6 +79,8 @@ export type FetchAllData = BootResult & {
   follows: FollowRow[];
   activity: ActivityRow[];
   feedback: FeedbackRow[];
+  catalogEdits: CatalogEditRow[]; // v6.19 — اگر مهاجرت اجرا نشده باشد خالی می‌ماند
+  siteSettings: SettingRow[];
 };
 
 const emptyData = (): Omit<FetchAllData, keyof BootResult> => ({
@@ -70,6 +90,8 @@ const emptyData = (): Omit<FetchAllData, keyof BootResult> => ({
   follows: [],
   activity: [],
   feedback: [],
+  catalogEdits: [],
+  siteSettings: [],
 });
 
 const isMissingTable = (msg?: string) =>
@@ -103,6 +125,24 @@ export async function fetchAll(): Promise<FetchAllData> {
     } catch {
       /* جدول هنوز ساخته نشده — بی‌اهمیت */
     }
+    // v6.19 — کاتالوگ overlay + تنظیمات سایت: اگر مهاجرت v6.19 اجرا نشده باشد boot
+    // نمی‌شکند و فقط خالی می‌مانند (همهٔ قابلیت‌های وابسته خودشان degrade می‌کنند)
+    let catalogEdits: CatalogEditRow[] = [];
+    let siteSettings: SettingRow[] = [];
+    try {
+      const ce = await supabase.from("catalog_edits").select("*").limit(2000);
+      if (!ce.error) catalogEdits = (ce.data ?? []) as CatalogEditRow[];
+      else console.warn("catalog_edits:", ce.error.message);
+    } catch {
+      /* مهاجرت v6.19 هنوز اجرا نشده */
+    }
+    try {
+      const ss = await supabase.from("site_settings").select("key,value,updated_at");
+      if (!ss.error) siteSettings = (ss.data ?? []) as SettingRow[];
+      else console.warn("site_settings:", ss.error.message);
+    } catch {
+      /* مهاجرت v6.19 هنوز اجرا نشده */
+    }
     return {
       ok: true,
       setupMissing: false,
@@ -113,6 +153,8 @@ export async function fetchAll(): Promise<FetchAllData> {
       follows: (follows.data ?? []) as FollowRow[],
       activity: (activity.data ?? []) as ActivityRow[],
       feedback,
+      catalogEdits,
+      siteSettings,
     };
   } catch {
     return { ok: false, setupMissing: false, offline: true, ...emptyData() };

@@ -114,6 +114,22 @@ export default function MovieCard({
         </span>
       </div>
 
+      {/* v6.19 — امتیاز شخصی و تاریخ تماشا روی کارت (spec §۳٫۲) */}
+      {(item.myRating != null || item.watchedDate) && (
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          {item.myRating != null && (
+            <span className="rounded-full bg-warn/12 px-2 py-0.5 font-bold text-warn" title="امتیاز شخصی من">
+              ★ من {faRate(item.myRating)}
+            </span>
+          )}
+          {item.watchedDate && (
+            <span className="rounded-full bg-panel px-2 py-0.5 text-faint" title="تاریخ تماشا">
+              📅 {faNum(item.watchedDate)}
+            </span>
+          )}
+        </div>
+      )}
+
       {st ? (
         <button
           onClick={(e) => {

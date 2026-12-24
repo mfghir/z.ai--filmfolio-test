@@ -1,5 +1,7 @@
 "use client";
 
+import { MagnifyingGlass } from "@phosphor-icons/react"; // v6.14 — فسفر
+
 import { useState } from "react";
 import Avatar from "@/components/Avatar";
 import { faNum } from "@/lib/constants";
@@ -16,7 +18,8 @@ import {
 
 type Tab = "following" | "followers" | "all";
 
-/* صفحهٔ فالوها — دنبال‌شده‌ها، فالوکننده‌ها و همهٔ کاربران با دکمهٔ فالو */
+/* صفحهٔ فالوها — دنبال‌شده‌ها، فالوکننده‌ها و همهٔ کاربران با دکمهٔ فالو
+   v6.19 — جست‌وجوی کاربر (نام) طبق §۳٫۵ spec */
 export default function Follows({
   me,
   onOpenProfile,
@@ -26,14 +29,25 @@ export default function Follows({
 }) {
   const [tab, setTab] = useState<Tab>("following");
   const [tick, setTick] = useState(0); // بعد از فالو/آنفالو دوباره محاسبه شود
+  const [q, setQ] = useState("");
 
   const users = loadUsers().filter((u) => u.id !== me.id); // خودم در لیست‌ها نیست
   const following = followingOf(me.id);
   const followers = followersOf(me.id);
 
-  const shown = users.filter((u) =>
-    tab === "following" ? following.includes(u.id) : tab === "followers" ? followers.includes(u.id) : true
-  );
+  /* فیلتر تب + جست‌وجو */
+  const shown = users.filter((u) => {
+    if (tab === "following" ? !following.includes(u.id) : tab === "followers" ? !followers.includes(u.id) : false)
+      return false;
+    const query = q.trim().toLowerCase();
+    if (query) {
+      return (
+        u.name.toLowerCase().includes(query) ||
+        (u.email ?? "").toLowerCase().includes(query)
+      );
+    }
+    return true;
+  });
 
   const toggle = (u: AppUser) => {
     if (isFollowing(me.id, u.id)) {
@@ -69,6 +83,24 @@ export default function Follows({
         {tabBtn("following", "دنبال‌شده‌ها", following.length)}
         {tabBtn("followers", "فالوکننده‌ها", followers.length)}
         {tabBtn("all", "همهٔ کاربران", users.length)}
+      </div>
+
+      {/* v6.19 — جست‌وجو */}
+      <div className="mt-3 flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-2">
+        <MagnifyingGlass size={15} aria-hidden className="ph text-faint" />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="جست‌وجوی کاربر بر اساس نام…"
+          aria-label="جست‌وجوی کاربر"
+          className="min-w-0 flex-1 bg-transparent text-[12.5px] text-ink outline-none"
+          dir="auto"
+        />
+        {q && (
+          <button onClick={() => setQ("")} className="text-[11.5px] text-faint hover:text-mute" aria-label="پاک‌کردن جست‌وجو">
+            ✕
+          </button>
+        )}
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 min-[860px]:grid-cols-3">
@@ -111,11 +143,13 @@ export default function Follows({
           })
         ) : (
           <p className="col-span-full rounded-2xl border border-line bg-panel px-4 py-8 text-center text-[13px] text-mute">
-            {tab === "following"
-              ? "هنوز کسی را فالو نکردی — از تب «همهٔ کاربران» شروع کن."
-              : tab === "followers"
-                ? "هنوز کسی تو را فالو نکرده."
-                : "کاربر دیگری ثبت‌نام نکرده."}
+            {q
+              ? "کاربری با این نام پیدا نشد."
+              : tab === "following"
+                ? "هنوز کسی را فالو نکردی — از تب «همهٔ کاربران» شروع کن."
+                : tab === "followers"
+                  ? "هنوز کسی تو را فالو نکرده."
+                  : "کاربر دیگری ثبت‌نام نکرده."}
           </p>
         )}
       </div>

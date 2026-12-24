@@ -3,7 +3,7 @@
 import { getAvatar } from "@/lib/storage";
 
 /* رنگ آواتار — از نام کاربر به‌صورت پایدار (وقتی تصویری آپلود نشده) */
-export const AVATAR_COLORS = ["#a78bfa", "#c34dff", "#2dd4a8", "#f472b6", "#38bdf8", "#ffc85c"];
+export const AVATAR_COLORS = ["#a78bfa", "#a855f7", "#2dd4a8", "#f472b6", "#38bdf8", "#ffc85c"];
 export const avatarColor = (name: string) => {
   let h = 0;
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;

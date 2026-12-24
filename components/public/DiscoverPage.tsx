@@ -152,7 +152,7 @@ export default function DiscoverPage() {
               <div className="relative">
                 <Poster src={it.poster} title={it.t} origin={it.origin} />
                 {(counts[it.id] ?? 0) > 0 && (
-                  <span className="absolute bottom-2 left-2 rounded-full bg-[#0d1220d9] px-2 py-0.5 text-[10.5px] font-bold text-warn backdrop-blur-sm">
+                  <span className="absolute bottom-2 left-2 rounded-full bg-[#080b18d9] px-2 py-0.5 text-[10.5px] font-bold text-warn backdrop-blur-sm">
                     <Users size={15} aria-hidden className="ph" /> {faNum(counts[it.id])} عضو
                   </span>
                 )}

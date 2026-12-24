@@ -371,7 +371,7 @@ function SetupNotice({ offline }: { offline: boolean }) {
           <div className="mt-2.5 text-right">
             <p className="text-[13px] leading-7 text-mute">
               جداول Supabase ساخته نشده‌اند. فقط یک‌بار لازم است: فایل{" "}
-              <code dir="ltr" className="rounded bg-[#0d1220] px-2 py-0.5 text-[12px] text-[#93c5fd]">supabase-setup.sql</code>{" "}
+              <code dir="ltr" className="rounded bg-[#080b18] px-2 py-0.5 text-[12px] text-[#93c5fd]">supabase-setup.sql</code>{" "}
               را در پنل Supabase اجرا کن:
             </p>
             <ol className="mt-2.5 list-decimal space-y-1.5 ps-5 text-[12.5px] leading-7 text-mute">

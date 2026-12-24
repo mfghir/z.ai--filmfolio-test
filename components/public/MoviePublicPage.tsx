@@ -101,7 +101,7 @@ export default function MoviePublicPage({ id }: { id: string }) {
             {agg?.avgMyRating != null && (
               <span
                 className="chip-tint inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-extrabold"
-                style={{ "--c": "#c34dff", background: "#c34dff1f" } as CSSProperties}
+                style={{ "--c": "#a855f7", background: "#a855f71f" } as CSSProperties}
                 title="میانگین «امتیاز من»ی اعضایی که این عنوان را ثبت کرده‌اند"
               >
                 <span aria-hidden>★</span> {faRate(agg.avgMyRating)}

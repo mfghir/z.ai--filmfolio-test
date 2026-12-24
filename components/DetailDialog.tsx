@@ -400,11 +400,11 @@ export default function DetailDialog({
           {/* کارت نظر شخصی — رنگ و جای جدا؛ این دیگر با اطلاعات فیلم قاطی نمی‌شود */}
           <section
             className="rounded-2xl border p-3.5"
-            style={{ borderColor: "#c34dff40", background: "#c34dff0d" } as CSSProperties}
+            style={{ borderColor: "#a855f740", background: "#a855f70d" } as CSSProperties}
           >
             <h3
               className="mb-2.5 flex items-center gap-1.5 border-b pb-2 text-[12.5px] font-extrabold"
-              style={{ borderColor: "#c34dff30", color: "#d599ff" } as CSSProperties}
+              style={{ borderColor: "#a855f730", color: "#d8b4fe" } as CSSProperties}
             >
               <ChatCircleText size={15} aria-hidden className="ph" /> {readOnly ? "نظر صاحب لیست" : "نظر من"}
             </h3>
@@ -422,7 +422,7 @@ export default function DetailDialog({
               {item.myRating != null && (
                 <span
                   className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-extrabold"
-                  style={{ background: "#c34dff1f", color: "#d599ff" } as CSSProperties}
+                  style={{ background: "#a855f71f", color: "#d8b4fe" } as CSSProperties}
                   title="امتیاز شخصی من برای این عنوان"
                 >
                   <Star size={14} weight="fill" aria-hidden className="ph" />

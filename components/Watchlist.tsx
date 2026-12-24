@@ -53,7 +53,7 @@ import { normText, trailerSearchUrl } from "@/lib/utils"; // v6.16 — جست‌
 const PER_PAGE = 24;
 
 /* ذرات کاغذرنگی مودال «شانسی» — با هر انتخاب، مجموعهٔ تازه‌ای ساخته می‌شود (v5.1) */
-const CONFETTI_COLORS = ["#c34dff", "#ffc85c", "#34d399", "#38bdf8", "#a78bfa", "#f472b6", "#c084fc", "#4ade80", "#22d3ee", "#fb7185"];
+const CONFETTI_COLORS = ["#a855f7", "#ffc85c", "#34d399", "#38bdf8", "#a78bfa", "#f472b6", "#c084fc", "#4ade80", "#22d3ee", "#fb7185"];
 const makeConfetti = (n: number) =>
   Array.from({ length: n }, () => {
     const circle = Math.random() < 0.3;

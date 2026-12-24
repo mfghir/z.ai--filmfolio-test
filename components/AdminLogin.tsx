@@ -37,7 +37,7 @@ export default function AdminLogin({
           </p>
           <p>
             <b className="text-ink">۲.</b> اگر خواستی کاربر دیگری هم ادمین شود، در پنل Supabase (SQL Editor) اجرا کن:
-            <code dir="ltr" className="mt-1 block rounded-lg bg-[#0d1220] px-3 py-2 text-[11.5px] text-[#93c5fd]">
+            <code dir="ltr" className="mt-1 block rounded-lg bg-[#080b18] px-3 py-2 text-[11.5px] text-[#93c5fd]">
               update profiles set role = &apos;admin&apos; where username = &apos;NAME&apos;;
             </code>
           </p>

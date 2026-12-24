@@ -81,7 +81,7 @@ export default function MovieCard({
         )}
         {item.imdb != null && (
           <span
-            className="absolute bottom-2 left-2 rounded-full bg-[#0d1220d9] px-2 py-0.5 text-[10.5px] font-bold text-[#facc15] backdrop-blur-sm"
+            className="absolute bottom-2 left-2 rounded-full bg-[#080b18d9] px-2 py-0.5 text-[10.5px] font-bold text-[#facc15] backdrop-blur-sm"
             title="امتیاز IMDb"
           >
             ★ {faRate(item.imdb)}

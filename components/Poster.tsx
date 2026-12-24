@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { posterUrl } from "@/lib/utils";
 
 const GRADS: Record<string, [string, string]> = {
-  ko: ["#2c2670", "#0d1220"],
-  hw: ["#5a3a17", "#0d1220"],
-  cn: ["#5a2320", "#0d1220"],
-  jp: ["#1b4a41", "#0d1220"],
+  ko: ["#2c2670", "#080b18"],
+  hw: ["#5a3a17", "#080b18"],
+  cn: ["#5a2320", "#080b18"],
+  jp: ["#1b4a41", "#080b18"],
 };
 
 function initials(t: string) {

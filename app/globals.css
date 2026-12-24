@@ -33,27 +33,25 @@ svg.ph {
   --font-sans: "Manrope", "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
 }
 
-/* پالت سایت v6 — بر اساس سند design.me:
-   #0D1220  شبِ سینمایی (پس‌زمینهٔ اصلی تم دارک)
-   #111827  سطح دوم (پنل) · #161F31 کارت · #233047 خط‌ها
-   #C34DFF  بنفش امضای FilmFolio (رنگ کنش — دکمه‌ها و هایلایت‌ها؛ فقط برای کنش، نه متن بدنه)
-   #FFC85C  زرد گرم (تأکید دوم — لوگو و هشدارها)
+/* پالت سایت v6.18 — هماهنگ با بازطراحی سینمایی صفحهٔ اصلی (به‌جای اسکوپ، روی ریشه):
+   #080B18  شبِ عمیق‌تر سینمایی (پس‌زمینهٔ اصلی تم دارک)
+   #0E1224  سطح دوم (پنل) · #141A30 کارت · #1B223A سطح بالاتر کارت · #252D48 خط‌ها
+   #A855F7  بنفش امضای FilmFolio (رنگ کنش — دکمه‌ها و هایلایت‌ها؛ فقط برای کنش، نه متن بدنه)
+   #FFC85C  زرد گرم (تأکید دوم — ستارهٔ امتیاز و هشدارها)
    متن بدنه در دارک #F5F3FA است؛ بنفش اکسنت روی پس‌زمینهٔ تیره برای متن بلند کنتراست کافی
-   ندارد، بنابراین فقط دکمه‌ها و حالت فعال را رنگ می‌کند (توصیهٔ گزارش تحلیل شکاف). */
+   ندارد، بنابراین فقط دکمه‌ها و حالت فعال را رنگ می‌کند. */
 
 /* تم دارک — پیش‌فرض */
 :root {
-  --bg: #0d1220;
-  --panel: #111827;
-  --card: #161f31;
-  --line: #233047;
+  --bg: #080b18;
+  --panel: #0e1224;
+  --card: #141a30;
+  --line: #252d48;
   --ink: #f5f3fa;
-  --mute: #a6abc0;
-  --faint: #7c8199;
-  --accent: #c34dff;
-  --accent-ink: #1c0634;
-  /* v6.17 — سطح بالاتر کارت (پیش‌فرض تم دارک) */
-  --elev: #1b223a;
+  --mute: #a5a9bd;
+  --faint: #777f98;
+  --accent: #a855f7;
+  --accent-ink: #ffffff;
   --warn: #ffc85c;
   --danger: #f87171;
   --danger-soft: #f8a1a1;
@@ -62,12 +60,12 @@ svg.ph {
   --success-ink: #06342a;
   --danger-ink: #2b0a0a;
   --admin: #ff8a63;
-  --backdrop: rgba(4, 7, 16, 0.78);
-  /* رنگ‌های لوگوی تایپوگرافیک — روی دارک */
+  --backdrop: rgba(2, 4, 10, 0.82);
+  /* رنگ‌های لوگوی تایپوگرافیک — روی دارک (clapper هم‌رنگ اکسنت بنفش، v6.18) */
   --logo-film: #f5f3fa;
-  --logo-accent: #c34dff;
-  --logo-clapper: #ffc85c;
-  --logo-hole: #0d1220;
+  --logo-accent: #a855f7;
+  --logo-clapper: #a855f7;
+  --logo-hole: #080b18;
   color-scheme: dark;
 }
 
@@ -80,7 +78,7 @@ html[data-theme="light"] {
   --ink: #171233;
   --mute: #54507a;
   --faint: #6e6a8f;
-  --accent: #c34dff;
+  --accent: #a855f7;
   /* متن روی دکمهٔ بنفش: تیره — کنتراست روی هر دو تم حفظ می‌شود */
   --accent-ink: #1c0634;
   /* نسخه‌های تیرهٔ رنگ‌های معنایی — خوانا روی سفید (کنتراست ≥ ۴.۵) */
@@ -93,10 +91,10 @@ html[data-theme="light"] {
   --danger-ink: #ffffff;
   --admin: #b04a12;
   --backdrop: rgba(13, 18, 32, 0.45);
-  /* رنگ‌های لوگو — روی لایت */
+  /* رنگ‌های لوگو — روی لایت (هماهنگ با اکسنت بنفش جدید) */
   --logo-film: #171233;
-  --logo-accent: #a21cd6;
-  --logo-clapper: #ffc85c;
+  --logo-accent: #9333ea;
+  --logo-clapper: #9333ea;
   --logo-hole: #f6f5fb;
   color-scheme: light;
 }
@@ -114,7 +112,7 @@ body {
 }
 
 ::selection {
-  background: rgba(195, 77, 255, 0.3);
+  background: rgba(168, 85, 247, 0.3);
 }
 
 dialog::backdrop {
@@ -393,9 +391,9 @@ button:not(:disabled):active { scale: 0.97; }
 
 /* درخشش کنش اصلی هیرو — نبض ظریف حلقه دور دکمه */
 @keyframes ctaPulse {
-  0% { box-shadow: 0 0 0 0 rgba(195, 77, 255, 0.45); }
-  70% { box-shadow: 0 0 0 10px rgba(195, 77, 255, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(195, 77, 255, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.45); }
+  70% { box-shadow: 0 0 0 10px rgba(168, 85, 247, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0); }
 }
 .cta-pulse {
   animation: ctaPulse 2.4s ease-out infinite;
@@ -436,34 +434,17 @@ details.faq[open] .faq-body {
 }
 
 /* ============================================================================
-   v6.17 — صفحهٔ اصلی بازطراحی‌شده (اسکوپ .ff-home)
-   پالت سینمایی تیرهٔ جدید (سرمه‌ای عمیق + بنفش) فقط داخل این اسکوپ اعمال می‌شود؛
-   بقیهٔ صفحات فارسی با پالت و تم‌های خودشان دست‌نخورده می‌مانند. چون همهٔ
-   یوتیلیتی‌های Tailwind (bg-panel، text-mute، border-line و…) به همین متغیرها
-   اشاره می‌کنند، با یک override رنگ کل صفحهٔ اصلی عوض می‌شود.
+   v6.18 — هماهنگی سراسری با بازطراحی سینمایی صفحهٔ اصلی
+   پالت جدید (#080B18 / #A855F7 و…) از اسکوپِ اختصاصی صفحهٔ اصلی به :root منتقل شد؛
+   یعنی همهٔ صفحات و پنل‌ها با همان دیزاین کار می‌کنند. آنچه این‌جا می‌ماند فقط
+   یوتیلیتی‌های دکوراتیو/رفتاری اختصاصی صفحهٔ اصلی است.
    ============================================================================ */
 .ff-home {
-  --bg: #080b18;
-  --panel: #0e1224;
-  --card: #141a30;
-  --elev: #1b223a;
-  --line: #252d48;
-  --ink: #f5f3fa;
-  --mute: #a5a9bd;
-  --faint: #777f98;
-  --accent: #a855f7;
-  --accent-ink: #ffffff;
-  /* رنگ‌های لوگوی تایپوگرافیک — هماهنگ با پالت جدید */
-  --logo-film: #f5f3fa;
-  --logo-accent: #a855f7;
-  --logo-clapper: #a855f7;
-  --logo-hole: #080b18;
-  background: var(--color-bg);
-  color: var(--color-ink);
+  /* رنگ‌ها حالا از ریشه می‌آیند — این کلاس فقط نشانهٔ صفحهٔ اصلی برای یوتیلیتی‌هاست */
 }
 
 /* سطح بالاتر کارت — برای پنل هیرو و بنر نهایی */
-.ff-home .ff-elev {
+.ff-elev {
   background: var(--color-elev);
 }
 
@@ -481,16 +462,16 @@ details.faq[open] .faq-body {
 }
 
 /* اسکرول افقی پوسترها در موبایل — بدون نوار اسکرول پیش‌فرض */
-.ff-home .ff-scroll {
+.ff-scroll {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
-.ff-home .ff-scroll::-webkit-scrollbar {
+.ff-scroll::-webkit-scrollbar {
   display: none;
 }
 
-/* فوکوس‌حلقهٔ یکدست برای دسترس‌پذیری صفحهٔ اصلی */
-.ff-home :focus-visible {
+/* فوکوس‌حلقهٔ یکدست برای دسترس‌پذیری — سراسری (هماهنگی v6.18) */
+:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 8px;

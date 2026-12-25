@@ -41,6 +41,10 @@ export type TmdbImport = {
   kindLabel: "Cinema" | "Series" | null;
   label: string; // عنوان انتخابی برای پیام تأیید
   replaced: string[]; // فیلدهایی که مقدار قبلیِ فرم را جایگزین می‌کنند
+  /* v6.21 — شناسهٔ منبع: با رکورد ذخیره می‌شود تا واکشی‌های بعدی (خلاصه/تریلر)
+     همیشه با همین ID از endpointهای خود فیلم انجام شود، نه با جست‌وجوی دوبارهٔ عنوان */
+  tmdbId: number;
+  tmdbKind: "movie" | "tv";
 };
 
 const LANG_FA: Record<string, string> = {
@@ -70,6 +74,8 @@ export default function TmdbPicker({
   const [msg, setMsg] = useState("");
   const [detail, setDetail] = useState<TmdbDetails | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  /* v6.21 — پوسترِ انتخابی ادمین از میان گزینه‌های «همان رکورد»؛ null = پیش‌فرضِ خودکار */
+  const [posterPick, setPosterPick] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seqRef = useRef(0); // پاسخ‌های کهنهٔ دیبانس را دور می‌ریزد
 
@@ -111,6 +117,7 @@ export default function TmdbPicker({
   const openDetails = async (h: TmdbHit) => {
     setLoadingDetail(true);
     setMsg("");
+    setPosterPick(null); // انتخاب پوستر پیش‌فرض هر رکورد تازه
     try {
       const d = await fetchTmdbDetails(h.kind, h.id);
       setDetail(d);
@@ -135,8 +142,9 @@ export default function TmdbPicker({
   };
 
   const confirm = (d: TmdbDetails) => {
+    const chosen = posterPick ?? d.posterPath;
     const imp: TmdbImport = {
-      poster: tmdbPosterUrl(d.posterPath),
+      poster: tmdbPosterUrl(chosen),
       summary: d.overview,
       isFaOverview: d.isFa,
       trailer: d.trailerUrl ?? "",
@@ -148,6 +156,8 @@ export default function TmdbPicker({
       kindLabel: d.kind === "movie" ? "Cinema" : "Series",
       label: `${d.title}${d.year ? ` (${d.year})` : ""}`,
       replaced: replacedFields(d),
+      tmdbId: d.id,
+      tmdbKind: d.kind,
     };
     onPick(imp);
   };
@@ -226,7 +236,7 @@ export default function TmdbPicker({
           <div className="mt-3 rounded-2xl border border-line bg-panel p-3.5">
             <div className="flex items-start gap-3">
               {detail.posterPath ? (
-                <img src={posterUrl(tmdbPosterUrl(detail.posterPath) ?? "")} alt={detail.title} className="h-[110px] w-[74px] shrink-0 rounded-xl border border-line object-cover" referrerPolicy="no-referrer" />
+                <img src={posterUrl(tmdbPosterUrl(posterPick ?? detail.posterPath) ?? "")} alt={detail.title} className="h-[110px] w-[74px] shrink-0 rounded-xl border border-line object-cover" referrerPolicy="no-referrer" />
               ) : (
                 <span className="grid h-[110px] w-[74px] shrink-0 place-items-center rounded-xl border border-line bg-card text-faint"><FilmSlate size={17} aria-hidden className="ph" /></span>
               )}
@@ -256,6 +266,32 @@ export default function TmdbPicker({
               {detail.overview || "در TMDB خلاصه‌ای ثبت نشده — دستی بنویس."}
               {detail.overview && <span className="ms-1 text-faint">({detail.isFa ? "ترجمهٔ فارسی TMDB" : "زبان اصلی — ترجمهٔ فارسی در TMDB نبود"})</span>}
             </p>
+
+            {/* v6.21 — گزینه‌های پوستر «همان رکورد»: همه از تصاویر خود همین movie/tv id؛
+                هیچ تصویر دیگری (سرچ عمومی/بازیگر) این‌جا راه ندارد */}
+            {detail.posterOptions.length > 1 && (
+              <div className="mt-2.5">
+                <div className="mb-1 text-[11px] font-bold text-faint">
+                  پوسترهای همین {detail.kind === "movie" ? "فیلم" : "سریال"} در TMDB — یکی را انتخاب کن:
+                </div>
+                <div className="thin-scroll flex gap-2 overflow-x-auto pb-1">
+                  {detail.posterOptions.map((p) => (
+                    <button
+                      key={p.path}
+                      type="button"
+                      onClick={() => setPosterPick(p.path)}
+                      aria-label="انتخاب این پوستر"
+                      title={p.lang ? `زبان/متن پوستر: ${p.lang}` : "بدون متن"}
+                      className={`h-[72px] w-[48px] shrink-0 overflow-hidden rounded-lg border-2 transition ${
+                        (posterPick ?? detail.posterPath) === p.path ? "border-accent" : "border-line hover:border-accent/60"
+                      }`}
+                    >
+                      <img src={posterUrl(tmdbPosterUrl(p.path) ?? "")} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {replacedFields(detail).length > 0 && (
               <p className="mt-2 text-[11px] leading-6 text-warn">

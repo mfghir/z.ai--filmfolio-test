@@ -262,6 +262,9 @@ export type TmdbDetails = {
   isFa: boolean;
   posterPath: string | null; // مسیر خام — نمایش با tmdbPosterUrl
   posterLang: string; // زبان پوستر انتخابی (fa/en/null)
+  /* v6.21 — گزینه‌های پوستر «همان رکورد» برای انتخاب ادمین؛ همه از images.posters خودِ همین
+     movie/tv id می‌آیند — هیچ تصویری از منبع دیگر (سرچ عمومی، بازیگر و…) این‌جا نیست */
+  posterOptions: { path: string; lang: string }[];
   genresFa: string[]; // نام ژانرها به فارسی (از TMDB)
   rating: number | null; // امتیاز ۰..۱۰
   trailerUrl: string | null; // یوتیوب رسمی «Trailer»
@@ -304,6 +307,24 @@ function pickPoster(fa: RawDetails | null, en: RawDetails | null): { path: strin
   return { path: all[0].path, lang: all[0].lang };
 }
 
+/* v6.21 — تا ۱۰ پوسترِ برتر از تصاویرِ خودِ همین رکورد (fa/en/بدون متن) برای انتخاب ادمین */
+export function posterOptionsOf(fa: RawDetails | null, en: RawDetails | null, fallback: string | null): { path: string; lang: string }[] {
+  const seen = new Set<string>();
+  const all: { path: string; lang: string; score: number }[] = [];
+  for (const src of [fa, en]) {
+    for (const p of src?.images?.posters ?? []) {
+      if (!p.file_path || seen.has(p.file_path)) continue;
+      seen.add(p.file_path);
+      const langBonus = p.iso_639_1 === "fa" ? 3 : p.iso_639_1 === "en" ? 2 : p.iso_639_1 == null ? 1.5 : 0;
+      all.push({ path: p.file_path, lang: p.iso_639_1 ?? "", score: (p.vote_average ?? 0) * Math.sqrt(p.vote_count ?? 0) + langBonus });
+    }
+  }
+  all.sort((a, b) => b.score - a.score);
+  const out = all.slice(0, 10).map(({ path, lang }) => ({ path, lang }));
+  if (fallback && !seen.has(fallback)) out.push({ path: fallback, lang: "" });
+  return out;
+}
+
 /* ترتیب ترجیح تریلر: رسمی > نوع Trailer > Teaser؛ زبان fa > en > بقیه؛ جدیدتر اول */
 function pickTrailer(fa: RawDetails | null, en: RawDetails | null): { url: string | null; label: string } {
   const vids = [...(fa?.videos?.results ?? []), ...(en?.videos?.results ?? [])]
@@ -338,6 +359,7 @@ export async function fetchTmdbDetails(kind: "movie" | "tv", id: number): Promis
     isFa: !!faOverview,
     posterPath: poster.path,
     posterLang: poster.lang,
+    posterOptions: posterOptionsOf(fa, en, poster.path),
     genresFa: (src?.genres ?? []).map((g) => g.name).filter(Boolean),
     rating: src?.vote_average != null && src.vote_average > 0 ? Math.round(src.vote_average * 10) / 10 : null,
     trailerUrl: trailer.url,

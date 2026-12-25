@@ -31,6 +31,7 @@ import {
   allOrigins,
   allStates,
   allTypes,
+  catalogBase,
   deriveItems,
   emptyStore,
   followUser,
@@ -47,6 +48,7 @@ import {
   type LabelGroup,
 } from "@/lib/storage";
 import type { Filter, Item, Store } from "@/lib/types";
+import { changeDetail } from "@/lib/activityDiff"; // v6.21 — لاگ دقیق فیلد-به-فیلد
 import { normText, trailerSearchUrl } from "@/lib/utils"; // v6.16 — جست‌وجوی مقاوم به ی/ک عربی و نیم‌فاصله
 
 /* تعداد کارت در هر صفحه */
@@ -290,6 +292,8 @@ export default function Watchlist({
 
   /* ---------- CRUD ---------- */
   const upsert = (data: FormResult, isNew: boolean, targetId?: string) => {
+    /* v6.21 — برچسب تغییرات بیرون از updater جمع می‌شود تا لاگ در StrictMode دوبار ثبت نشود */
+    let editDetail: string | null = null;
     setStore((s) => {
       const ns: Store = {
         ...s,
@@ -310,11 +314,21 @@ export default function Watchlist({
         } else {
           ns.edits[targetId] = { ...ns.edits[targetId], ...data };
         }
+        /* v6.21 — لاگ دقیق: مقایسهٔ مقدار قبلیِ ذخیره‌شده با مقدار تازهٔ فرم؛
+           فقط فیلدهایی که واقعاً عوض شده‌اند لاگ می‌شوند — بدون تغییر واقعی، رویدادی ثبت نمی‌شود */
+        const oldItem = targetId.startsWith("u-")
+          ? s.added.find((x) => x.id === targetId) ?? null
+          : (() => {
+              const base = catalogBase().find((b) => b.id === targetId);
+              return base ? { ...base, ...s.edits[targetId] } : null;
+            })();
+        editDetail = changeDetail(oldItem, data, data.t);
       }
       saveStore(ns, uid);
-      logActivity(isNew ? "add" : "edit", uid, user.name, data.t);
       return ns;
     });
+    if (isNew) logActivity("add", uid, user.name, data.t);
+    else if (editDetail) logActivity("edit", uid, user.name, editDetail);
     setTimeout(() => {
       setStore((s) => {
         const ok = saveStore(s, uid);
@@ -337,6 +351,8 @@ export default function Watchlist({
 
   /* v6.16 — وصلهٔ کوچک روی یک عنوان از داخل مودال جزئیات (مثلاً ذخیرهٔ لینک تریلر) */
   const patchItem = (it: Item, patch: Partial<Item>) => {
+    /* v6.21 — برچسب تغییرات بیرون از updater تا در StrictMode دوبار ثبت نشود */
+    let editDetail: string | null = null;
     setStore((s) => {
       const ns: Store = {
         ...s,
@@ -350,9 +366,11 @@ export default function Watchlist({
         ns.edits[it.id] = { ...ns.edits[it.id], ...patch };
       }
       saveStore(ns, uid);
-      logActivity("edit", uid, user.name, `${it.t} — تریلر`);
+      /* v6.21 — وصلهٔ جزئی هم فقط با فیلدهایی که واقعاً عوض شده‌اند لاگ می‌شود */
+      editDetail = changeDetail(it, patch, it.t);
       return ns;
     });
+    if (editDetail) logActivity("edit", uid, user.name, editDetail);
   };
 
   const handleSubmit = (data: FormResult, isNew: boolean) => {

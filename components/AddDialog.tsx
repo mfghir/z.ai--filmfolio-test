@@ -1,5 +1,15 @@
 "use client";
 
+/* ============================================================================
+   v6.21 — ریشه‌یابی «پوستر غلط»: جست‌وجوی پوستر قبلی با API ویکی‌پدیا کار می‌کرد
+   (بندانگشتی مقاله + فایل‌های مقاله)؛ برای سریال‌ها معمولاً عکس بازیگر/اسکرین‌شات
+   می‌آمد و برای عنوان‌های مبهم تصویر فیلمِ دیگری. طبق قاعدهٔ جدید:
+   · پوسترِ رسمی فقط از رکورد انتخابی TMDB (poster_path با movie/tv id) می‌آید؛
+   · هیچ سرچ عمومی تصویر (ویکی/گوگل/یوتیوب) دیگر به‌عنوان منبع پوستر نیست؛
+   · پوستر نبود → جای‌نگه‌دار ثابت (Poster) — تصویر جایگزین بی‌ربط نشان داده نمی‌شود؛
+   · آپلود/پیست دستی ادمین حفظ شد و بر انتخاب خودکار اولویت دارد.
+   ============================================================================ */
+
 import { ImageSquare, MagnifyingGlass, Microphone, NotePencil, Plus, Trash, X } from "@phosphor-icons/react"; // v6.14 — فسفر
 
 import { useEffect, useRef, useState } from "react";
@@ -11,13 +21,10 @@ import { Select, SelectAdd, SelectContent, SelectItem, SelectTrigger, SelectValu
 import type { Item, Label, Store, StateKey } from "@/lib/types";
 import { allGenres, allOrigins, allStates, allTypes } from "@/lib/storage";
 import { uploadPosterFile } from "@/lib/db";
-import { posterUrl } from "@/lib/utils"; // v6.16.5 — پیش‌نمایش تصاویر ویکی از پروکسی (شبکه‌های ایران)
-import TmdbPicker, { type TmdbImport } from "./TmdbPicker"; // v6.20 — جست‌وجوی دقیق متادیتا با TMDB
+import { posterUrl } from "@/lib/utils";
+import TmdbPicker, { type TmdbImport } from "./TmdbPicker"; // v6.21 — تنها منبع متادیتای خودکار
 
 export type FormResult = Omit<Item, "id">;
-
-type PosterCand = { url: string; label: string; score?: number; exact?: boolean };
-type SearchMsg = "idle" | "notfound" | "error";
 
 /* ---------- تایپ‌های Web Speech API (تبدیل گفتار به متن) ---------- */
 type SpeechRecResult = { isFinal?: boolean; [j: number]: { transcript?: string } | undefined };
@@ -35,157 +42,6 @@ type SpeechRec = {
 type SpeechRecCtor = new () => SpeechRec;
 
 const MAX_REC_SEC = 180; // سقف ضبط — تا حافظهٔ مرورگر پر نشود
-
-type WikiPage = { title?: string; thumbnail?: { source?: string } };
-type WikiResp = { query?: { pages?: Record<string, WikiPage> } };
-
-const PITHUMB = 480;
-
-/* ویکی‌پدیا به زبانِ خودِ دسته: پوستر سریال کره‌ای در ویکی کره‌ای تقریباً همیشه
-   پوسترِ واقعی است، نه عکس بازیگر یا پوستر فیلمی از کشور دیگر */
-const ORIGIN_WIKI: Record<string, string> = { ko: "ko", hw: "en", cn: "zh", jp: "ja" };
-
-const hasFaScript = (s: string) => /[\u0600-\u06FF]/.test(s);
-
-/* امتیازدهی کاندیداها برای مرتب‌سازی دقیق‌تر */
-const POSTER_RE = /poster|포스터|ポスター|海报|پوستر|theatrical|release poster/i;
-const BAD_IMG_RE =
-  /cast|actor|actress|인물|배우|portrait|headshot|profile photo|스틸|still ?cut|press ?conference|photocall|screenshot|로고|logo|banner|icon|wallpaper|fan ?art|scan|naver|blog|site/i;
-
-function scoreCand(label: string, q: string): number {
-  const L = label.toLowerCase();
-  const Q = q.toLowerCase().trim();
-  let s = 0;
-  if (Q && L.includes(Q)) {
-    s += 8; // کل عنوان در نام مقاله/فایل — قوی‌ترین سیگنال
-  } else {
-    const words = Q.split(/\s+/).filter((w) => w.length > 2);
-    if (words.length && words.every((w) => L.includes(w))) s += 4;
-  }
-  if (POSTER_RE.test(L)) s += 5; // نام فایل/مقاله می‌گوید پوستر است
-  if (BAD_IMG_RE.test(L)) s -= 7; // عکس بازیگر، اسکرین‌شات، لوگو و…
-  return s;
-}
-
-/* فراخوانی API ویکی‌پدیا به هر زبان (CORS با origin=*) */
-async function wikiApi(lang: string, params: Record<string, string>): Promise<PosterCand[]> {
-  const u = new URL(`https://${lang}.wikipedia.org/w/api.php`);
-  u.search = new URLSearchParams({
-    action: "query",
-    format: "json",
-    origin: "*",
-    prop: "pageimages",
-    piprop: "thumbnail",
-    pithumbsize: String(PITHUMB),
-    ...params,
-  }).toString();
-  const AC = AbortSignal as unknown as { timeout?: (ms: number) => AbortSignal };
-  const res = await fetch(u.toString(), {
-    signal: AC.timeout ? AC.timeout(9000) : undefined,
-  });
-  if (!res.ok) throw new Error("http " + res.status);
-  const j = (await res.json()) as WikiResp;
-  const pages = j.query?.pages ? Object.values(j.query.pages) : [];
-  return pages
-    .filter((p) => p.thumbnail?.source)
-    .map((p) => ({ url: p.thumbnail!.source as string, label: p.title ?? "" }));
-}
-
-type WikiFilePage = { title?: string; imageinfo?: { mime?: string; thumburl?: string; url?: string }[] };
-type WikiFilesResp = { query?: { pages?: Record<string, WikiFilePage> } };
-
-/* آثار fair-use (مثل پوستر سریال‌ها) معمولاً در pageimages نیستند؛
-   فایل‌های استفاده‌شده در خود مقاله را می‌کشیم بیرون */
-async function wikiPageFiles(lang: string, title: string): Promise<PosterCand[]> {
-  const u = new URL(`https://${lang}.wikipedia.org/w/api.php`);
-  u.search = new URLSearchParams({
-    action: "query",
-    format: "json",
-    origin: "*",
-    generator: "images",
-    titles: title,
-    redirects: "1",
-    prop: "imageinfo",
-    iiprop: "url|mime",
-    iiurlwidth: String(PITHUMB),
-  }).toString();
-  const AC = AbortSignal as unknown as { timeout?: (ms: number) => AbortSignal };
-  const res = await fetch(u.toString(), {
-    signal: AC.timeout ? AC.timeout(9000) : undefined,
-  });
-  if (!res.ok) throw new Error("http " + res.status);
-  const j = (await res.json()) as WikiFilesResp;
-  const pages = j.query?.pages ? Object.values(j.query.pages) : [];
-  // آیکن‌ها/لوگوها/نمادهای قالب ویکی را کنار می‌گذاریم
-  const BAD = /logo|icon|symbol|wordmark|padlock|question|edit|stub|disambig|ambox|oojs|nuvola|crystal|folder|arrow|text document|wiki(mania|pedia|source|quote|data|media)|commons-|increase|decrease|banner|dif |star( |-|full|_)/i;
-  const files = pages
-    .map((p) => {
-      const ii = p.imageinfo?.[0];
-      const url = (ii?.thumburl || ii?.url || "").split("?")[0];
-      return { url, label: (p.title ?? "").replace(/^File:/, ""), mime: ii?.mime ?? "" };
-    })
-    .filter(
-      (f) =>
-        f.url &&
-        /^image\/(jpeg|png|gif|webp)$/.test(f.mime) &&
-        !BAD.test(f.label)
-    );
-  return files.map((f) => ({ url: f.url, label: f.label }));
-}
-
-type WikiSearchResp = { query?: { search?: { title?: string }[] } };
-
-/* فقط عنوان مقاله‌های حاصل از جستجو (حتی بدون تصویر) */
-async function wikiSearchTitles(lang: string, q: string): Promise<string[]> {
-  const u = new URL(`https://${lang}.wikipedia.org/w/api.php`);
-  u.search = new URLSearchParams({
-    action: "query",
-    format: "json",
-    origin: "*",
-    list: "search",
-    srsearch: q,
-    srlimit: "6",
-  }).toString();
-  const AC = AbortSignal as unknown as { timeout?: (ms: number) => AbortSignal };
-  const res = await fetch(u.toString(), {
-    signal: AC.timeout ? AC.timeout(9000) : undefined,
-  });
-  if (!res.ok) throw new Error("http " + res.status);
-  const j = (await res.json()) as WikiSearchResp;
-  return (j.query?.search ?? [])
-    .map((s) => s.title ?? "")
-    .filter(Boolean);
-}
-
-type WikiLLPage = { langlinks?: { lang?: string; "*": string }[] };
-
-/* عنوان همان مقاله در ویکیِ زبان دیگر — پل میان ویکی انگلیسی و ویکی دسته؛
-   مثلاً Lovely Runner → 선재 업고 튀어 در ویکی کره‌ای (که پوسترش آنجاست) */
-async function wikiLangTitle(
-  lang: string,
-  title: string,
-  targetLang: string
-): Promise<string | null> {
-  const u = new URL(`https://${lang}.wikipedia.org/w/api.php`);
-  u.search = new URLSearchParams({
-    action: "query",
-    format: "json",
-    origin: "*",
-    titles: title,
-    redirects: "1",
-    prop: "langlinks",
-    lllang: targetLang,
-    lllimit: "1",
-  }).toString();
-  const AC = AbortSignal as unknown as { timeout?: (ms: number) => AbortSignal };
-  const res = await fetch(u.toString(), {
-    signal: AC.timeout ? AC.timeout(9000) : undefined,
-  });
-  if (!res.ok) throw new Error("http " + res.status);
-  const j = (await res.json()) as { query?: { pages?: Record<string, WikiLLPage> } };
-  const page = Object.values(j.query?.pages ?? {})[0];
-  return page?.langlinks?.[0]?.["*"] ?? null;
-}
 
 export default function AddDialog({
   openItem, // null → افزودن جدید
@@ -226,15 +82,12 @@ export default function AddDialog({
   const [trailer, setTrailer] = useState(""); // لینک تریلر — اختیاری (v6.15)
   const [err, setErr] = useState("");
 
-  /* پوستر */
+  /* پوستر — v6.21: منبع خودکار فقط TMDB؛ آپلود/پیست دستی با اولویت حفظ شده */
   const [poster, setPoster] = useState<string | null>(null);
-  const [cands, setCands] = useState<PosterCand[]>([]);
-  const [deadCands, setDeadCands] = useState<Record<string, true>>({});
-  const [searching, setSearching] = useState(false);
-  const [searchMsg, setSearchMsg] = useState<SearchMsg>("idle");
-  const [lastQuery, setLastQuery] = useState("");
   const [uploadNote, setUploadNote] = useState("");
-  const [tmdbOpen, setTmdbOpen] = useState(false); // v6.20 — انتخابگر TMDB
+  const [tmdbOpen, setTmdbOpen] = useState(false);
+  /* v6.21 — شناسهٔ رکورد TMDB که با این فرم ذخیره می‌شود (تطبیق دائمی پوستر/خلاصه/تریلر) */
+  const [tmdbRef, setTmdbRef] = useState<{ id: number; kind: "movie" | "tv" } | null>(null);
 
   /* نظر صوتی یا متنی */
   const [note, setNote] = useState("");
@@ -252,7 +105,7 @@ export default function AddDialog({
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const finalTextRef = useRef("");
 
-  const liveCands = cands.filter((c) => !deadCands[c.url]);
+
 
   /* توقف ضبط و آزادسازی میکروفون — در هر شرایطی فراخوانی می‌شود */
   const stopEverything = () => {
@@ -310,11 +163,6 @@ export default function AddDialog({
       setVoiceText(null);
     }
     setPoster(openItem?.poster ?? null);
-    setCands([]);
-    setDeadCands({});
-    setSearching(false);
-    setSearchMsg("idle");
-    setLastQuery("");
     setUploadNote("");
     setRecording(false);
     setRecSec(0);
@@ -322,6 +170,12 @@ export default function AddDialog({
     setPendingVoice(null);
     setTranscript("");
     setTmdbOpen(false);
+    /* v6.21 — شناسهٔ TMDB رکورد فعلی حفظ می‌شود تا ویرایش‌های بعدی هم به همان منبع گره بمانند */
+    setTmdbRef(
+      openItem && openItem.tmdbId != null && (openItem.tmdbKind === "movie" || openItem.tmdbKind === "tv")
+        ? { id: openItem.tmdbId, kind: openItem.tmdbKind }
+        : null
+    );
     stopEverything();
     setErr("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -504,178 +358,12 @@ export default function AddDialog({
     setTranscript("");
   };
 
-  /* سال را با ارقام فارسی هم قبول می‌کند */
-  const normYear = (): string => {
-    const digits = year
-      .trim()
-      .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
-    const n = parseInt(digits, 10);
-    return digits && !Number.isNaN(n) && n >= 1890 && n <= 2100
-      ? String(n)
-      : "";
-  };
-
-  /* ---------- جستجوی پوستر ---------- */
-  const searchPosters = async () => {
-    const title = t.trim();
-    if (!title) {
-      setErr("برای جستجوی پوستر، اول نام فیلم یا سریال را بنویس");
-      return;
-    }
-    if (searching) return;
-    const y = normYear();
-    setSearching(true);
-    setSearchMsg("idle");
-    setUploadNote("");
-    setErr("");
-    const seen = new Set<string>();
-    const out: PosterCand[] = [];
-    let gotAny = false;
-    // هر گام مستقل است؛ شکستِ یک درخواست بقیهٔ زنجیره را نمی‌شکند
-    const deadline = Date.now() + 22000;
-    const safe = async <T,>(p: Promise<T>): Promise<T | null> => {
-      try {
-        if (Date.now() > deadline) return null;
-        const v = await p;
-        // جوابِ موفقِ خالی هم یعنی شبکه سالم است (→ پیام «پیدا نشد» نه «خطا»)
-        if (v !== null && v !== undefined) gotAny = true;
-        return v;
-      } catch {
-        return null;
-      }
-    };
-
-    /* اولویت با ویکیِ زبان خودِ دسته است:
-       کره‌ای → ویکی کره‌ای، ژاپنی → ویکی ژاپنی، چینی → ویکی چینی، هالیوودی → انگلیسی.
-       اگر عنوان فارسی نوشته شده باشد، ویکی فارسی هم بینشان اضافه می‌شود. */
-    const lang0 = ORIGIN_WIKI[origin] ?? "en";
-    const langs = [
-      ...new Set([
-        lang0,
-        ...(hasFaScript(title) ? ["fa"] : []),
-        ...(lang0 === "en" ? [] : ["en"]),
-      ]),
-    ];
-    const qWithYear = y ? `${title} ${y}` : title;
-
-    const push = (list: PosterCand[] | null, exact = false) => {
-      if (!list) return;
-      for (const c of list)
-        if (c.url && !seen.has(c.url)) {
-          seen.add(c.url);
-          if (exact) c.exact = true; // از مقالهٔ دقیق هم‌عنوان آمده → قابل اعتماد
-          out.push(c);
-        }
-    };
-
-    /* کار ۱ — مقالهٔ دقیق هم‌عنوان در هر ویکی + پل langlinks به ویکیِ دسته */
-    const taskExact = (async () => {
-      for (const lang of langs) {
-        if (Date.now() > deadline) break;
-        const r1 = await safe(wikiApi(lang, { titles: title, redirects: "1" }));
-        push(r1, true);
-        const r2 = await safe(wikiPageFiles(lang, title));
-        push(r2, true);
-        // اگر این ویکی همان ویکیِ دسته نیست، عنوانِ محلیِ همان مقاله را بیاب
-        // و آن مقاله را در ویکیِ دسته ببین (پوستر بومی معمولاً آنجاست)
-        if (lang !== lang0) {
-          const ll = await safe(wikiLangTitle(lang, title, lang0));
-          if (ll) {
-            const r3 = await safe(wikiApi(lang0, { titles: ll, redirects: "1" }));
-            push(r3, true);
-            const r4 = await safe(wikiPageFiles(lang0, ll));
-            push(r4, true);
-          }
-        }
-      }
-    })();
-
-    /* کار ۲ — جستجو با تصویر شاخص مقاله‌ها در هر ویکی (موازی با کار ۱) */
-    const taskSearch = (async () => {
-      for (const lang of langs) {
-        const r = await safe(
-          wikiApi(lang, {
-            generator: "search",
-            gsrsearch: qWithYear,
-            gsrlimit: "8",
-          })
-        );
-        push(r);
-      }
-    })();
-
-    /* کار ۲٫۵ (v6.13) — پل langlinks برای «نتایج جستجو» (نه فقط مقالهٔ دقیق):
-       اگر عنوان فارسی است، hitهای ویکی فارسی به ویکیِ دسته (انگلیسی/کره‌ای/ژاپنی)
-       ترجمه و پوستر بومی همان‌جا گرفته می‌شود — ضعف اصلی جستجوی فارسی همین بود */
-    const taskBridge = (async () => {
-      for (const lang of langs) {
-        if (lang === lang0) continue;
-        if (Date.now() > deadline) break;
-        const titles = await safe(wikiSearchTitles(lang, qWithYear));
-        for (const tt of (titles ?? []).slice(0, 4)) {
-          if (Date.now() > deadline) break;
-          const ll = await safe(wikiLangTitle(lang, tt, lang0));
-          if (!ll) continue;
-          const r = await safe(wikiApi(lang0, { titles: ll, redirects: "1" }));
-          push(r, true);
-          const rf = await safe(wikiPageFiles(lang0, ll));
-          push(rf);
-        }
-      }
-    })();
-
-    await Promise.allSettled([taskExact, taskSearch, taskBridge]);
-
-    /* کار ۳ — فایل‌های مقاله‌های حاصل از جستجو؛ فقط hitهایی که عنوانِ
-       جستجو در نامشان هست — تا عکس مقاله‌های بی‌ربط (بازیگرها و…) نیاید */
-    if (out.length < 8 && Date.now() < deadline) {
-      let hits = await safe(wikiSearchTitles(langs[0], qWithYear));
-      if ((!hits || !hits.length) && langs[1])
-        hits = await safe(wikiSearchTitles(langs[1], qWithYear));
-      const words = title.toLowerCase().split(/\s+/).filter((w) => w.length > 2);
-      for (const hit of hits ?? []) {
-        if (out.length >= 8 || Date.now() > deadline) break;
-        const h = hit.toLowerCase();
-        if (h === title.toLowerCase()) continue;
-        if (words.length && !words.some((w) => h.includes(w))) continue;
-        const r = await safe(wikiPageFiles(langs[0], hit));
-        if (r) push(r);
-      }
-    }
-
-    /* رتبه‌بندی دقیق: مقالهٔ دقیق + نامِ پوستر بالا، عکس بازیگر/اسکرین‌شات/لوگو ته یا حذف */
-    for (const c of out) c.score = scoreCand(c.label, title) + (c.exact ? 6 : 0);
-    const ranked = out.filter((c) => (c.score ?? 0) > -4);
-    ranked.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
-    // اگر حداقل یک نتیجهٔ امتیاز مثبت داریم (تطابق واقعی با عنوان)،
-    // بی‌ربط‌های امتیاز صفر (عکس بازیگر و…) را کلاً نشان نده
-    const positive = ranked.filter((c) => (c.score ?? 0) > 0);
-    const finalCands = positive.length ? positive : ranked;
-    setCands(finalCands.slice(0, 8));
-    setDeadCands({});
-    setLastQuery(title);
-    setSearching(false);
-    // همهٔ درخواست‌ها شکست خوردند → خطا؛ ولی نتیجه‌ای نیامد → «پیدا نشد»
-    if (!out.length) setSearchMsg(gotAny ? "notfound" : "error");
-  };
-
-  /* ورود نام و برداشتن فوکوس → جستجوی خودکار (فقط وقتی پوستر نداریم) */
-  const onTitleBlur = () => {
-    const title = t.trim();
-    if (
-      !openItem &&
-      !poster &&
-      !searching &&
-      title.length >= 2 &&
-      lastQuery !== title
-    )
-      void searchPosters();
-  };
-
   /* v6.20 — ورود متادیتای انتخاب‌شدهٔ TMDB به فرم.
+     v6.21 — شناسهٔ رکورد انتخابی هم در فرم ذخیره می‌شود (تطبیق دائمی پوستر/خلاصه/تریلر).
      فیلدی که در TMDB نبود دست‌نخورده می‌ماند (پاک نمی‌شود)؛ فیلدهای پرشدهٔ قبلی
      فقط با نمایش هشدار «جایگزین می‌شود» داخل انتخابگر و تأیید صریح کاربر عوض می‌شوند. */
   const applyTmdb = (imp: TmdbImport) => {
+    if (!t.trim()) setT(imp.label.replace(/\s\(\d{4}\)$/, "")); // عنوانِ خالی از رکورد انتخابی پر می‌شود
     if (imp.poster) setPoster(imp.poster);
     if (imp.summary) setSummary(imp.summary);
     if (imp.trailer) setTrailer(imp.trailer);
@@ -684,6 +372,7 @@ export default function AddDialog({
     if (imp.genre) setGenre(imp.genre);
     if (imp.origin) setOrigin(imp.origin);
     if (imp.kindLabel) setType(imp.kindLabel);
+    setTmdbRef({ id: imp.tmdbId, kind: imp.tmdbKind });
     setUploadNote(
       `از TMDB وارد شد: ${imp.label} ✔${imp.replaced.length ? ` (جایگزین شد: ${imp.replaced.join("، ")})` : ""}`
     );
@@ -737,7 +426,6 @@ export default function AddDialog({
                   ? "تصویر پیست و آنلاین ذخیره شد ✔"
                   : "تصویر آپلود و آنلاین ذخیره شد ✔"
               );
-              setSearchMsg("idle");
               setErr("");
               return;
             }
@@ -748,7 +436,6 @@ export default function AddDialog({
               ? "تصویر پیست شد ✔ (ذخیرهٔ آنلاین ممکن نشد — محلی)"
               : "تصویر آپلود شد ✔ (ذخیرهٔ آنلاین ممکن نشد — محلی)"
           );
-          setSearchMsg("idle");
           setErr("");
         }, "image/jpeg", 0.85);
       };
@@ -818,6 +505,9 @@ export default function AddDialog({
         myRating: myRatingV !== null ? myRatingV : openItem?.myRating ?? null,
         watchedDate: watchedDate || null,
         trailer: trailer.trim() || null, // v6.15
+        /* v6.21 — شناسهٔ منبع TMDB: از ورود انتخابگر یا حفظ مقدار قبلی رکورد */
+        tmdbId: tmdbRef?.id ?? openItem?.tmdbId ?? null,
+        tmdbKind: tmdbRef?.kind ?? openItem?.tmdbKind ?? null,
       },
       !openItem
     );
@@ -858,7 +548,6 @@ export default function AddDialog({
               maxLength={140}
               value={t}
               onChange={(e) => setT(e.target.value)}
-              onBlur={onTitleBlur}
               placeholder="مثلاً: Lovely Runner"
               className="min-w-0 flex-1"
             />
@@ -1000,7 +689,7 @@ export default function AddDialog({
 
         {/* خلاصهٔ داستان — در مودال جزئیات مثل صفحهٔ فیلم سایت‌های دانلود نشان داده می‌شود */}
         <label className="mt-4 block text-[13px] text-mute">
-          خلاصهٔ داستان <small>(اختیاری — اگر خالی بماند، خلاصه از ویکی‌پدیا گرفته می‌شود)</small>
+          خلاصهٔ داستان <small>(اختیاری — اگر خالی بماند، خلاصهٔ همان رکورد از TMDB یا برای عنوان‌های قدیمی از ویکی‌پدیا گرفته می‌شود)</small>
           <Textarea
             dir="auto"
             rows={3}
@@ -1041,11 +730,11 @@ export default function AddDialog({
             )}
           </div>
 
-          {/* راهنمای مرورگرهایی که تشخیص گفتار ندارند (مثل فایرفاکس) */}
+          {/* راهنمای مرورگرهایی که تشخیص گفتار مرورگری ندارند (مثل فایرفاکس و سافاری) */}
           {!srSupported && (
             <p className="mt-2 rounded-xl border border-warn/27 bg-warn/6 px-3.5 py-2.5 text-[12px] leading-6 text-warn">
-              مرورگر فعلی (مثل فایرفاکس) تبدیل گفتار به متن را پشتیبانی نمی‌کند؛ ضبط کار می‌کند و ویس ثبت
-              می‌شود، ولی «متن خودکار» نخواهی داشت. برای تبدیل خودکار ویس به متن، کروم یا ادج را امتحان کن.
+              مرورگر فعلی «متن خودکارِ هم‌زمان» را پشتیبانی نمی‌کند (فقط کروم/ادج دارند)؛ اما ضبط در همهٔ مرورگرها کار می‌کند
+              و پس از ثبت، از دکمهٔ «تبدیل به متن» روی همان ویس استفاده کن — تبدیل این بار با سرویس سروری انجام می‌شود و به مرورگر وابسته نیست.
             </p>
           )}
 
@@ -1122,7 +811,7 @@ export default function AddDialog({
                   </button>
                 </div>
               )}
-              <VoicePlayer src={voice} voiceText={voiceText} />
+              <VoicePlayer src={voice} voiceText={voiceText} onSaveText={(t) => setVoiceText(t)} />
             </div>
           )}
 
@@ -1190,11 +879,10 @@ export default function AddDialog({
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={searchPosters}
-                  disabled={searching}
-                  className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent disabled:opacity-50"
+                  onClick={() => setTmdbOpen(true)}
+                  className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
                 >
-                  {searching ? "در حال جستجو…" : <><MagnifyingGlass size={14} aria-hidden className="ph" /> جستجوی پوستر</>}
+                  <MagnifyingGlass size={14} aria-hidden className="ph" /> جستجوی پوستر از TMDB
                 </button>
                 <button
                   type="button"
@@ -1205,7 +893,8 @@ export default function AddDialog({
                 </button>
               </div>
               <p className="mt-1.5 text-[11.5px] leading-5 text-faint">
-                با نام فیلم از ویکی‌پدیا جستجو می‌شود؛ اگر پوسترِ پیدا شده دلخواهت نبود، تصویر را کپی کن و همین‌جا <b dir="ltr">Ctrl+V</b> بزن، فایل را آپلود کن یا روی کادر پوستر بکش و رها کن.
+                پوسترِ رسمی از رکورد انتخابی TMDB می‌آید (سرچ عمومی تصویر حذف شد تا عکس بازیگر یا فیلمِ دیگر نیاید).
+                پوستر دلخواهت نبود؟ از «گزینه‌های پوستر» داخل پنجرهٔ TMDB یکی دیگر را انتخاب کن، یا تصویر را کپی کن و همین‌جا <b dir="ltr">Ctrl+V</b> بزن، فایل را آپلود کن یا روی کادر پوستر بکش و رها کن — انتخاب دستیِ تو حفظ می‌شود.
               </p>
               {uploadNote && <p className="mt-1 text-[12px] text-success">{uploadNote}</p>}
             </div>
@@ -1222,78 +911,6 @@ export default function AddDialog({
             }}
           />
 
-          {/* نتایج جستجو */}
-          {searching && (
-            <p className="mt-2.5 text-[12px] text-mute" role="status">
-              در حال جستجوی پوستر…
-            </p>
-          )}
-          {!searching && liveCands.length > 0 && (
-            <div className="mt-2.5">
-              <div className="mb-1.5 text-[12px] text-mute">
-                پوسترهای پیدا شده — یکی را انتخاب کن:
-              </div>
-              {/* v6.13 — چیدمان شبکه‌ای پاسخ‌گو به‌جای ردیف افقی: همهٔ پوسترها دیده می‌شوند */}
-              <div className="grid grid-cols-2 gap-2.5 min-[480px]:grid-cols-3 min-[760px]:grid-cols-4">
-                {liveCands.map((c) => (
-                  <button
-                    key={c.url}
-                    type="button"
-                    title={c.label}
-                    aria-label={`انتخاب پوستر ${c.label}`}
-                    onClick={() => {
-                      setPoster(c.url);
-                      setUploadNote("");
-                      setSearchMsg("idle");
-                    }}
-                    className={`anim-in aspect-2/3 w-full overflow-hidden rounded-lg border-2 transition ${
-                      poster === c.url ? "border-accent" : "border-transparent hover:border-accent"
-                    }`}
-                  >
-                    <img
-                      src={posterUrl(c.url)}
-                      alt={c.label || "پوستر"}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                      onError={(e) => {
-                        // خطای موقت (مثل ۴۲۹ ویکی‌مدیا) → یک بار دیگر تلاش کن، بعد حذف
-                        const img = e.currentTarget;
-                        if (!img.dataset.retried) {
-                          img.dataset.retried = "1";
-                          setTimeout(() => {
-                            img.src = img.src.includes("?")
-                              ? img.src + "&r=1"
-                              : img.src + "?r=1";
-                          }, 1500);
-                          return;
-                        }
-                        setDeadCands((f) => ({ ...f, [c.url]: true }));
-                      }}
-                    />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          {!searching && cands.length > 0 && liveCands.length === 0 && (
-            <div className="mt-2.5 rounded-xl border border-dashed border-accent/40 bg-accent/8 px-3.5 py-3 text-[12.5px] leading-6 text-warn">
-              نتایجی پیدا شد ولی تصاویرشان بارگذاری نشد (محدودیت موقت سرور تصاویر ویکی‌مدیا).
-              چند لحظه بعد دوباره «جستجوی پوستر» را بزن، یا تصویر را خودت آپلود کن.
-            </div>
-          )}
-          {!searching && liveCands.length === 0 && searchMsg === "notfound" && (
-            <div className="mt-2.5 rounded-xl border border-dashed border-accent/40 bg-accent/8 px-3.5 py-3 text-[12.5px] leading-6 text-warn">
-              برای «{lastQuery}» پوستری پیدا نشد. خودت یک تصویر مناسب از فیلم پیدا کن
-              (مثلاً از جستجوی گوگل)، کپی کن و <b dir="ltr">Ctrl+V</b> بزن — یا با «آپلود تصویر» اضافه‌ش کن.
-            </div>
-          )}
-          {!searching && liveCands.length === 0 && searchMsg === "error" && (
-            <div className="mt-2.5 rounded-xl border border-dashed border-danger/40 bg-danger/8 px-3.5 py-3 text-[12.5px] leading-6 text-danger-soft">
-              جستجوی پوستر ممکن نشد (اتصال اینترنت را بررسی کن). می‌توانی دوباره امتحان کنی،
-              یا تصویر را خودت پیدا کنی و با «آپلود تصویر» اضافه‌ش کنی.
-            </div>
-          )}
         </div>
 
         {err && <p className="mt-3 text-[13px] text-danger">{err}</p>}

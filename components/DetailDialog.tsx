@@ -26,12 +26,25 @@ import { movieComments, movieVotes, loadUsers, type AppUser } from "@/lib/storag
 import { renderWithMentions } from "@/lib/mentions";
 import { wikiSummary, type WikiSummary } from "@/lib/wiki";
 import { trailerSearchUrl } from "@/lib/utils";
-import { trailerVideo, ytThumb, ytThumbProxy, ytEmbedUrl, cachedAutoTrailer, fetchAutoTrailer } from "@/lib/trailers"; // v6.16.1+2+4 — تریلر خودکار کاتالوگ، زمان اجرا و بندانگشتی پروکسی‌شده
+import {
+  fetchTmdbDetails,
+  tmdbConfigured,
+  tmdbErrorText,
+} from "@/lib/tmdb"; // v6.21 — خلاصه/تریلر با شناسهٔ رکورد TMDB
+import {
+  manualTrailer,
+  staticTrailer,
+  ytThumb,
+  ytThumbProxy,
+  ytEmbedUrl,
+} from "@/lib/trailers"; // v6.21 — زنجیرهٔ تریلر: دستی > TMDB-by-ID > نقشهٔ ثابت کاتالوگ
 
-/* مودال جزئیات عنوان — v6.16.2:
+/* مودال جزئیات عنوان — v6.21:
    · تریلر به‌صورت «فاساد» (بندانگشتی یوتیوب + دکمهٔ پخش) — با کلیک پخش‌کننده جایگزین می‌شود؛
-     منبع تریلر به‌ترتیب: لینک دستی صاحب لیست > نقشهٔ ثابت کاتالوگ (data/trailers.json) >
-     جست‌وجوی خودکار زمانِ اجرا (مثل خلاصهٔ ویکی — برای هر عنوانی کار می‌کند و کش می‌شود).
+     منبع تریلر به‌ترتیب: لینک دستی صاحب لیست > endpoint videos رکورد TMDB (با شناسهٔ ذخیره‌شده)
+     > نقشهٔ ثابت کاتالوگ (data/trailers.json) > حالت ناموجود با لینک جست‌وجوی دستی.
+     هیچ سرچ متنی یوتیوب به‌عنوان جایگزین خودکار اجرا نمی‌شود.
+   · خلاصه: رکورد دارای شناسهٔ TMDB → endpoint خود همان رکورد؛ عنوان‌های قدیمی → ویکی‌پدیا.
      v6.16.4 — بندانگشتی از پروکسی تصویر wsrv.nl هم می‌آید (شبکه‌های بدون دسترسی به ytimg)،
      فال‌بک‌ها گرادیانی و خوش‌ظاهرند و ارتفاع باکس با max-h مهار می‌شود.
    · «اطلاعات فیلم» و «نظر من» دو کارت تمام‌عرض زیر هم‌اند (بان‌های افقی) — v6.16.3.
@@ -128,11 +141,13 @@ export default function DetailDialog({
   onEdit: (it: Item) => void;
   onDelete: (it: Item) => void;
 }) {
-  /* خلاصهٔ خودکار — undefined = در حال دریافت، null = پیدا نشد */
+  /* خلاصهٔ خودکار — undefined = در حال دریافت، null = پیدا نشد
+     v6.21 — برای رکوردهایی که شناسهٔ TMDB دارند: خلاصه از endpoint خود همان رکورد
+     (با id) می‌آید؛ ویکی‌پدیا فقط برای عنوان‌های قدیمیِ بدون شناسه به‌کار می‌رود */
   const [wiki, setWiki] = useState<WikiSummary | undefined>(undefined);
-  /* v6.16.2 — تریلر خودکار زمان اجرا (مثل خلاصهٔ ویکی): undefined = در حال
-     جست‌وجو، null = پیدا نشد، string = videoId کش‌شده/تازه */
-  const [rtVid, setRtVid] = useState<string | null | undefined>(undefined);
+  const [tmdbSummary, setTmdbSummary] = useState<{ text: string; fa: boolean } | null | undefined>(undefined);
+  /* v6.21 — تریلر TMDB با شناسهٔ رکورد: undefined = در حال واکشی، null = نداشت */
+  const [tmdbVid, setTmdbVid] = useState<string | null | undefined>(undefined);
   /* v6.16 — ورود لینک تریلر از داخل مودال (فقط صاحب لیست) */
   const [trailerDraft, setTrailerDraft] = useState("");
   const [trailerMsg, setTrailerMsg] = useState("");
@@ -141,8 +156,28 @@ export default function DetailDialog({
   const hasManualSummary = !!item?.summary;
   const wikiTitle = item?.t ?? "";
   const wikiYear = item?.year ?? null;
+  const tmdbRef = item?.tmdbId != null && (item?.tmdbKind === "movie" || item?.tmdbKind === "tv")
+    ? { id: item.tmdbId, kind: item.tmdbKind }
+    : null;
   useEffect(() => {
     if (!itemId || hasManualSummary) return;
+    /* v6.21 — مسیر TMDB با شناسهٔ رکورد (دقیق) */
+    if (tmdbRef) {
+      setTmdbSummary(undefined);
+      let dead = false;
+      fetchTmdbDetails(tmdbRef.kind, tmdbRef.id)
+        .then((d) => {
+          if (!dead) setTmdbSummary(d.overview ? { text: d.overview, fa: d.isFa } : null);
+        })
+        .catch(() => {
+          if (!dead) setTmdbSummary(null);
+        });
+      return () => {
+        dead = true;
+      };
+    }
+    /* عنوان‌های قدیمی بدون شناسه — همان فال‌بک ویکی‌پدیا با محافظ شباهت عنوان */
+    setTmdbSummary(null);
     setWiki(undefined);
     let dead = false;
     wikiSummary(wikiTitle, wikiYear).then((w) => {
@@ -151,35 +186,45 @@ export default function DetailDialog({
     return () => {
       dead = true;
     };
-    // عنوان و سال در طول عمر یک مودال ثابت‌اند
+    // شناسهٔ رکورد و عنوان در طول عمر یک مودال ثابت‌اند
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [itemId, hasManualSummary]);
+  }, [itemId, hasManualSummary, tmdbRef?.id]);
   useEffect(() => {
     setTrailerDraft(item?.trailer ?? "");
     setTrailerMsg("");
     setTrailerForm(false);
   }, [itemId, item?.trailer]);
-  /* v6.16.2 — تریلر خودکار زمان اجرا برای عنوان‌های بیرون از منابع ثابت */
+  /* v6.21 — تریلر TMDB فقط وقتی نه لینک دستی است و نه نقشهٔ ثابت کاتالوگ دارد —
+     همیشه با endpoint videos خودِ رکورد؛ هیچ سرچ متنی یوتیوب دیگری اجرا نمی‌شود */
   useEffect(() => {
-    setRtVid(undefined);
     const it = item;
-    if (!it) return;
-    const base = trailerVideo(it);
-    if (base && "vid" in base) return; // لینک دستی یا نقشهٔ کاتالوگ داریم
-    const cached = cachedAutoTrailer(it.t, it.year);
-    if (cached) {
-      setRtVid(cached); // از کش محلی — آنی
+    setTmdbVid(undefined);
+    if (!it || manualTrailer(it)) return; // لینک دستی صاحب لیست بالاترین اولویت دارد
+    const ref = it.tmdbId != null && (it.tmdbKind === "movie" || it.tmdbKind === "tv")
+      ? { id: it.tmdbId, kind: it.tmdbKind }
+      : null;
+    if (!ref || !tmdbConfigured()) {
+      setTmdbVid(null);
       return;
     }
     let dead = false;
-    fetchAutoTrailer(it.t, it.year).then((v) => {
-      if (!dead) setRtVid(v);
-    });
+    fetchTmdbDetails(ref.kind, ref.id)
+      .then((d) => {
+        if (dead) return;
+        const m = d.trailerUrl?.match(/(?:v=|youtu\.be\/)([\w-]{11})/);
+        setTmdbVid(m ? m[1] : null);
+      })
+      .catch((e) => {
+        if (!dead) {
+          console.warn("tmdb-trailer:", tmdbErrorText(e));
+          setTmdbVid(null);
+        }
+      });
     return () => {
       dead = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [itemId, item?.t, item?.year]);
+  }, [itemId, item?.trailer, item?.tmdbId]);
 
   if (!item) return null;
 
@@ -189,10 +234,20 @@ export default function DetailDialog({
   const stats = canVote ? movieVotes(ownerUid!, item.id, viewer!.id) : null;
   /* کامنت‌های منتشرشده (تأییدشدهٔ صاحب لیست) + کامنتِ خودِ بیننده حتی اگر منتظر تأیید باشد */
   const comments = ownerUid ? movieComments(ownerUid, item.id, viewer?.id ?? null) : [];
-  /* تریلر: لینک دستی صاحب لیست > تریلر خودکار کاتالوگ > جست‌وجوی زمان اجرا (v6.16.2) */
-  const trailer = trailerVideo(item);
-  const rtLoading = rtVid === undefined && !(trailer && "vid" in trailer);
-  const autoVid = trailer && "vid" in trailer ? trailer.vid : rtVid || null;
+  /* v6.21 — زنجیرهٔ تریلر: لینک دستی صاحب لیست > endpoint videos رکورد TMDB (با tmdbId)
+     > نقشهٔ ثابت کاتالوگ > حالت ناموجود. هیچ جست‌وجوی متنی یوتیوب اجرا نمی‌شود. */
+  const manual = manualTrailer(item);
+  const manualVid = manual && "vid" in manual ? manual.vid : null;
+  const staticVid = staticTrailer(item);
+  const trailer = manual; // برای لینک external زیر فاساد — فقط لینک دستی
+  const tmdbLoading = !manual && tmdbVid === undefined;
+  const autoVid = manualVid ?? tmdbVid ?? staticVid ?? null;
+  /* v6.21 — خلاصهٔ خودکار: رکورد دارای tmdbId → TMDB؛ قدیمی‌ها → ویکی‌پدیا (با محافظ شباهت) */
+  const autoSummary = tmdbRef ? tmdbSummary : wiki;
+  const summaryLoadingText = tmdbRef ? "در حال گرفتن خلاصه از TMDB…" : "در حال گرفتن خلاصه از ویکی‌پدیا…";
+  const summaryLabel = tmdbRef
+    ? tmdbSummary?.fa ? "(TMDB — فارسی)" : "(TMDB — زبان اصلی)"
+    : wiki?.fa ? "(ویکی‌پدیا — فارسی)" : "(ویکی‌پدیا — انگلیسی)";
   const isOwner = !readOnly && !!onPatch;
 
   const saveTrailer = () => {
@@ -203,7 +258,7 @@ export default function DetailDialog({
       return;
     }
     onPatch?.(item, { trailer: url });
-    setTrailerMsg("ذخیره شد ✔ لینک دستی از تریلر خودکار کاتالوگ اولویت دارد.");
+    setTrailerMsg("ذخیره شد ✔ — لینک دستی تو از هر منبع خودکارساز بالاتر است.");
   };
 
   return (
@@ -236,10 +291,10 @@ export default function DetailDialog({
                 </a>
               )}
             </>
-          ) : rtLoading ? (
+          ) : tmdbLoading ? (
             <div className="flex flex-col items-center justify-center gap-2.5 bg-card px-4 py-7 text-center">
               <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-line border-t-accent" aria-hidden />
-              <p className="text-[12.5px] text-mute">در حال پیدا کردن تریلر از یوتیوب…</p>
+              <p className="text-[12.5px] text-mute">در حال گرفتن تریلر رسمی از TMDB…</p>
             </div>
           ) : (
             /* v6.16.4 — وقتی هیچ ویدیویی پیدا نشد، جعبهٔ خالی نمی‌ماند؛ فاساد جست‌وجوی تریلر */
@@ -263,8 +318,7 @@ export default function DetailDialog({
           <div className="mt-2.5 rounded-xl border border-line bg-card px-3.5 py-3">
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="text-[11.5px] font-bold text-faint">
-                <LinkSimple size={14} aria-hidden className="ph" /> {trailer ? "تغییر تریلر" : "افزودن لینک تریلر"}
-                {trailer?.auto && <span className="ms-1 font-normal">(فعلاً تریلر خودکار کاتالوگ نشان داده می‌شود)</span>}
+                <LinkSimple size={14} aria-hidden className="ph" /> {trailer || staticVid || autoVid ? "تغییر تریلر" : "افزودن لینک تریلر"}
               </span>
               {trailer && (
                 <button onClick={() => setTrailerForm(false)} className="cursor-pointer text-[11px] text-faint hover:text-mute">
@@ -301,7 +355,7 @@ export default function DetailDialog({
             </div>
             {trailerMsg && <p className="mt-1.5 text-[11.5px] text-success">{trailerMsg}</p>}
             <p className="mt-1.5 text-[11px] leading-5 text-faint">
-              لینک یوتیوب را بچسبان و ذخیره کن — این لینک از تریلر خودکار کاتالوگ اولویت دارد.
+              لینک یوتیوب را بچسبان و ذخیره کن — لینک دستی تو همیشه بالاترین اولویت را دارد.
             </p>
           </div>
         ) : isOwner ? (
@@ -364,7 +418,8 @@ export default function DetailDialog({
               </div>
             </div>
 
-            {/* خلاصهٔ رسمی داستان — بخشی از اطلاعات فیلم، نه نظر شخصی */}
+            {/* خلاصهٔ رسمی داستان — بخشی از اطلاعات فیلم، نه نظر شخصی
+                v6.21 — رکورد دارای tmdbId: خلاصه از endpoint خود همان رکورد؛ قدیمی‌ها: ویکی */}
             <div className="mt-3">
               {item.summary ? (
                 <div>
@@ -373,24 +428,25 @@ export default function DetailDialog({
                     {item.summary}
                   </p>
                 </div>
-              ) : wiki === undefined ? (
+              ) : autoSummary === undefined ? (
                 <p className="flex items-center gap-2 text-[11.5px] text-faint">
                   <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-line border-t-accent" aria-hidden />
-                  در حال گرفتن خلاصه از ویکی‌پدیا…
+                  {summaryLoadingText}
                 </p>
-              ) : wiki ? (
+              ) : autoSummary ? (
                 <div>
                   <div className="mb-1 text-[11px] font-bold text-faint">
-                    <BookOpen size={14} aria-hidden className="ph" /> خلاصهٔ داستان <span className="font-normal">{wiki.fa ? "(ویکی‌پدیا — فارسی)" : "(ویکی‌پدیا — انگلیسی)"}</span>
+                    <BookOpen size={14} aria-hidden className="ph" /> خلاصهٔ داستان <span className="font-normal">{summaryLabel}</span>
                   </div>
                   <p className="whitespace-pre-wrap text-[12.5px] leading-6 text-ink/90" dir="auto">
-                    {wiki.text}
+                    {autoSummary.text}
                   </p>
                 </div>
               ) : (
                 !readOnly && (
                   <p className="text-[11.5px] text-faint">
-                    خلاصه‌ای پیدا نشد — با «ویرایش» می‌توانی دو سه جملهٔ داستان را ثبت کنی.
+                    خلاصه‌ای در منبع اصلی ثبت نشده — با «ویرایش» می‌توانی دو سه جملهٔ داستان را ثبت کنی
+                    (یا با دکمهٔ TMDB از رکورد درست وارد کن).
                   </p>
                 )
               )}
@@ -452,7 +508,16 @@ export default function DetailDialog({
               </p>
             )}
 
-            {item.voice && <div className="mt-2.5"><VoicePlayer src={item.voice} voiceText={item.voiceText} /></div>}
+            {item.voice && (
+              <div className="mt-2.5">
+                <VoicePlayer
+                  src={item.voice}
+                  voiceText={item.voiceText}
+                  /* v6.21 — ترنسکریپتِ سروری صاحب لیست در رکورد ذخیره می‌شود (بدون بازنویسی ویس) */
+                  onSaveText={isOwner ? (t) => onPatch?.(item, { voiceText: t }) : undefined}
+                />
+              </div>
+            )}
             {!item.note && !item.voice && !item.state && item.myRating == null && (
               <div className="mt-2 flex items-center gap-1.5 text-[11.5px] text-faint">
                 <Microphone size={13} aria-hidden className="ph" /> نظر متنی یا صوتی ثبت نشده است

@@ -9,13 +9,8 @@ import TmdbPicker, { type TmdbImport } from "@/components/TmdbPicker"; // v6.20 
 import { faNum, DEFAULT_GENRES, DEFAULT_ORIGINS, DEFAULT_TYPES } from "@/lib/constants";
 import { uploadPosterFile } from "@/lib/db";
 import { deleteCatalogEditRow, logAudit, upsertCatalogEditRow } from "@/lib/admin";
-import {
-  applyCatalogEdit,
-  catalogBase,
-  catalogEditOf,
-  removeCatalogEdit,
-  type AppUser,
-} from "@/lib/storage";
+import { applyCatalogEdit, catalogBase, catalogEditOf, removeCatalogEdit, type AppUser } from "@/lib/storage";
+import { diffItemFields } from "@/lib/activityDiff"; // v6.21 — برچسب فارسی تغییرات واقعی در حسابرسی
 import type { Item } from "@/lib/types";
 
 /* ============================================================================
@@ -33,6 +28,7 @@ import type { Item } from "@/lib/types";
 type FormState = {
   id: string | null; // null = عنوان جدید
   baseTitle: string; // برای پیام «ویرایشِ»
+  tmdbRef: { id: number; kind: "movie" | "tv" } | null; // v6.21 — شناسهٔ منبع TMDB برای تطبیق دائمی رکورد
   data: {
     t: string;
     year: string;
@@ -51,6 +47,7 @@ const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
 const emptyForm = (): FormState => ({
   id: null,
   baseTitle: "",
+  tmdbRef: null,
   data: { t: "", year: "", origin: "ko", type: "Cinema", genre: "", imdb: "", summary: "", poster: "" },
 });
 
@@ -67,12 +64,14 @@ export default function AdminCatalog({ me }: { me: AppUser }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [tmdbOpen, setTmdbOpen] = useState(false); // v6.20 — انتخابگر TMDB
 
-  /* v6.20 — ورود متادیتای انتخاب‌شدهٔ TMDB به فرم کاتالوگ؛ فیلدِ نبود در TMDB دست‌نخورده می‌ماند */
+  /* v6.20 — ورود متادیتای انتخاب‌شدهٔ TMDB به فرم کاتالوگ؛ فیلدِ نبود در TMDB دست‌نخورده می‌ماند.
+     v6.21 — شناسهٔ TMDB هم ذخیره می‌شود تا این ردیف کاتالوگ برای همیشه به همان فیلم گره بخورد. */
   const applyTmdb = (imp: TmdbImport) => {
     setForm((s) =>
       s
         ? {
             ...s,
+            tmdbRef: imp.tmdbId && imp.tmdbKind ? { id: imp.tmdbId, kind: imp.tmdbKind } : s.tmdbRef,
             data: {
               ...s.data,
               t: s.data.t.trim() || imp.label.replace(/\s\(\d{4}\)$/, ""),
@@ -125,6 +124,10 @@ export default function AdminCatalog({ me }: { me: AppUser }) {
     setForm({
       id: it.id,
       baseTitle: it.t,
+      tmdbRef:
+        it.tmdbId != null && (it.tmdbKind === "movie" || it.tmdbKind === "tv")
+          ? { id: it.tmdbId, kind: it.tmdbKind }
+          : null,
       data: {
         t: it.t,
         year: it.year != null ? String(it.year) : "",
@@ -191,7 +194,7 @@ export default function AdminCatalog({ me }: { me: AppUser }) {
     }
     const isNew = !form.id;
     const id = form.id ?? `admin-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-    /* وصلهٔ overlay = ویرایش‌های قبلی overlay + فیلدهای فرم */
+    /* وصلهٔ overlay = ویرایش‌های قبلی overlay + فیلدهای فرم (+ شناسهٔ TMDB اگر انتخاب شده باشد) */
     const prevData = catalogEditOf(id)?.data ?? {};
     const data: Partial<Item> = {
       ...prevData,
@@ -203,6 +206,7 @@ export default function AdminCatalog({ me }: { me: AppUser }) {
       ...(imdb != null ? { imdb } : {}),
       summary: form.data.summary.trim() || null,
       poster: form.data.poster.trim() || null,
+      ...(form.tmdbRef ? { tmdbId: form.tmdbRef.id, tmdbKind: form.tmdbRef.kind } : {}),
     };
     setBusy(true);
     void (async () => {
@@ -213,12 +217,17 @@ export default function AdminCatalog({ me }: { me: AppUser }) {
         return;
       }
       applyCatalogEdit(id, data, false);
+      /* v6.21 — حسابرسی با برچسب فیلدهایی که واقعاً عوض شده‌اند:
+         مقدار قبلیِ مؤثر = ردیف پایهٔ کاتالوگ + overlay قبلی (نه فقط overlay) */
+      const base = catalogBase().find((b) => b.id === id) ?? null;
+      const effOld: Partial<Item> | null = base ? { ...base, ...prevData } : null;
+      const changed = isNew ? [] : diffItemFields(effOld, data);
       await logAudit({
         actor: me.id,
         actorName: me.name,
         action: isNew ? "catalog-add" : "catalog-edit",
-        target: `${t} (${id})`,
-        before: isNew ? null : { ...prevData },
+        target: `${t} (${id})${changed.length ? ` — ${changed.join("، ")}` : ""}`,
+        before: isNew ? null : effOld,
         after: data,
       });
       setForm(null);

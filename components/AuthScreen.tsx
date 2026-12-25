@@ -155,7 +155,7 @@ export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col justify-center px-4 py-10 min-[480px]:px-6">
+    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col justify-center px-4 py-8 min-[480px]:px-6">
       {/* برند — کلیک روی لوگو → صفحهٔ اصلی سایت */}
       <header className="mb-8 text-center">
         <div className="mb-3 flex items-center justify-center">
@@ -177,7 +177,7 @@ export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
       </header>
 
       {/* کارت ورود/ثبت‌نام/بازیابی رمز */}
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-line bg-panel p-5 min-[480px]:p-7">
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-line bg-panel p-4 min-[480px]:p-7">
         {tab !== "forgot" ? (
           <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-xl border border-line bg-card p-1.5">
             <button
@@ -333,7 +333,7 @@ export default function AuthScreen({ onAuth }: { onAuth: () => void }) {
       </div>
 
       {/* قابلیت‌ها */}
-      <div className="mx-auto mt-8 grid w-full max-w-md grid-cols-2 gap-2 text-center text-[12px] text-mute min-[480px]:grid-cols-4">
+      <div className="mx-auto mt-6 grid w-full max-w-md grid-cols-2 gap-2 text-center text-[12px] text-mute min-[480px]:grid-cols-4">
         <span className="rounded-xl border border-line bg-panel px-2 py-3"><FilmStrip size={15} aria-hidden className="ph" /> لیست دیده‌شده‌ها</span>
         <span className="rounded-xl border border-line bg-panel px-2 py-3"><ChatCircleText size={15} aria-hidden className="ph" /> نظر و لایک</span>
         <span className="rounded-xl border border-line bg-panel px-2 py-3"><Headphones size={15} aria-hidden className="ph" /> نظر صوتی</span>

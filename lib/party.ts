@@ -106,9 +106,9 @@ export type PartyMovie = {
 export function describePartyError(code: string, msg: string): string {
   const m = msg || "";
   if (code === "42P01" || code === "PGRST205" || /does not exist/i.test(m))
-    return "جدول‌های «تماشای گروهی» هنوز در Supabase ساخته نشده‌اند — فایل supabase-migration-party.sql را در SQL Editor اجرا کن (یک‌بار کافی است؛ اجرای دوباره بی‌خطر است).";
+    return "جدول‌های «تماشای گروهی» هنوز در Supabase ساخته نشده‌اند — دو فایل supabase-migration-party.sql و supabase-migration-party-members.sql را در SQL Editor اجرا کن (هر دو idempotent‌اند؛ اجرای دوباره بی‌خطر است).";
   if (code === "42501" || /row-level security/i.test(m))
-    return "سیاست‌های RLS اجازهٔ ساخت اتاق را نمی‌دهند — مهاجرت ناقص اجرا شده؛ همان فایل supabase-migration-party.sql را دوباره اجرا کن (idempotent است).";
+    return "سیاست‌های RLS اجازهٔ این کار را نمی‌دهند — مهاجرت ناقص اجرا شده؛ هر دو فایل supabase-migration-party.sql و supabase-migration-party-members.sql را دوباره اجرا کن.";
   if (/failed to fetch|fetch failed|network/i.test(m))
     return "ارتباط با Supabase برقرار نشد — اینترنت را چک کن؛ اگر مدتی وارد نشده بودی، پروژهٔ Supabase ممکن است pause شده باشد (از پنل، Resume کن).";
   if (/JWT|expired|invalid claim/i.test(m))
@@ -343,6 +343,146 @@ export async function reopenRoom(roomId: string): Promise<boolean> {
   const { error } = await supabase.from("watch_rooms").update({ open: true }).eq("id", roomId);
   if (error) console.warn("party-reopen:", error.message);
   return !error;
+}
+
+/* ============================================================================
+   v6.20 — مدیریت اتاق‌ها و عضویت ماندگار
+   تا حالا «عضو» فقط presence بود (با بستن تب می‌پرید) و حذف اتاق وجود نداشت.
+   جدول watch_members (مهاجرت supabase-migration-party-members.sql) عضویت را
+   ماندگار می‌کند: پیوستن/خروج/تعداد اعضا + وضعیت «پُر» بر اساس سقف عضو.
+   ============================================================================ */
+
+/* سقف عضو اتاق — وضعیت «پُر» از همین جا حساب می‌شود (بدون مهاجرتِ ستون جدید) */
+export const PARTY_CAP = 12;
+
+export type RoomStatus = "open" | "full" | "closed" | "done";
+
+export const ROOM_STATUS_FA: Record<RoomStatus, string> = {
+  open: "باز",
+  full: "پُر",
+  closed: "بسته",
+  done: "پایان‌یافته",
+};
+
+/* وضعیت یکنواخت اتاق برای لیست و نمای اتاق:
+   بسته = open=false · پُر = به سقف عضو رسیده · پایان‌یافته = تایمر تمام شده و اتاق هنوز باز */
+export function roomStatus(room: Pick<PartyRoom, "open" | "watchState" | "watchElapsedSec">, memberCount: number | null): RoomStatus {
+  if (!room.open) return "closed";
+  if (memberCount != null && memberCount >= PARTY_CAP) return "full";
+  if (room.watchState === "idle" && room.watchElapsedSec > 0) return "done";
+  return "open";
+}
+
+/* حذف قطعی اتاق — فقط میزبان (RLS)؛ پیام/ری‌اکشن/اعضا با cascade پاک می‌شوند.
+   «بستن» با closePartyRoom برعکسِ این قابل بازگشت است؛ این یکی تاریخچه را می‌ریزد
+   و در UI فقط با ConfirmModal می‌آید. */
+export async function deletePartyRoom(roomId: string): Promise<boolean> {
+  const { error } = await supabase.from("watch_rooms").delete().eq("id", roomId);
+  if (error) {
+    console.warn("party-delete:", error.message);
+    return false;
+  }
+  return true;
+}
+
+/* پیوستن ماندگار به اتاق — فقط در اتاقِ باز (چک سمت اپ؛ سقف هم همین‌جا) */
+export async function joinRoomMembership(
+  roomId: string,
+  member: { uid: string; name: string },
+  opts: { skipOpenCheck?: boolean } = {}
+): Promise<{ ok: boolean; reason?: "closed" | "full" | "error"; count: number | null }> {
+  if (!opts.skipOpenCheck) {
+    const { data: room } = await supabase.from("watch_rooms").select("open").eq("id", roomId).maybeSingle();
+    if (room && (room as { open: boolean }).open === false)
+      return { ok: false, reason: "closed", count: null };
+  }
+  const count = await countRoomMembers(roomId);
+  if (count != null && count >= PARTY_CAP) return { ok: false, reason: "full", count };
+  const { error } = await supabase.from("watch_members").upsert(
+    { room_id: roomId, uid: member.uid, name: member.name },
+    { onConflict: "room_id,uid" }
+  );
+  if (error) {
+    console.warn("party-join:", error.message);
+    return { ok: false, reason: "error", count };
+  }
+  const next = await countRoomMembers(roomId);
+  return { ok: true, count: next };
+}
+
+/* خروج از اتاق (ت history چت می‌ماند) — عضو خودش یا میزبان اجازه دارد (RLS) */
+export async function leaveRoomMembership(roomId: string, uid: string): Promise<boolean> {
+  const { error } = await supabase.from("watch_members").delete().eq("room_id", roomId).eq("uid", uid);
+  if (error) {
+    console.warn("party-leave:", error.message);
+    return false;
+  }
+  return true;
+}
+
+export async function fetchRoomMembers(roomId: string): Promise<PartyMember[]> {
+  const { data, error } = await supabase
+    .from("watch_members")
+    .select("uid,name,joined_at")
+    .eq("room_id", roomId)
+    .order("joined_at", { ascending: true })
+    .limit(PARTY_CAP * 2);
+  if (error) {
+    console.warn("party-members:", error.message);
+    return [];
+  }
+  return (data ?? []).map((r) => {
+    const row = r as { uid: string; name: string | null };
+    return { uid: row.uid, name: row.name ?? "عضو" };
+  });
+}
+
+export async function countRoomMembers(roomId: string): Promise<number | null> {
+  const { count, error } = await supabase
+    .from("watch_members")
+    .select("uid", { count: "exact", head: true })
+    .eq("room_id", roomId);
+  if (error) {
+    console.warn("party-count:", error.message);
+    return null; // جدول اعضا نبود → بدون «پُر» ادامه بده (graceful)
+  }
+  return count ?? 0;
+}
+
+/* تعداد اعضای چند اتاق با یک درخواست — برای نشانِ وضعیت در لیست */
+export async function fetchMemberCounts(roomIds: string[]): Promise<Record<string, number>> {
+  if (!roomIds.length) return {};
+  const { data, error } = await supabase
+    .from("watch_members")
+    .select("room_id,uid")
+    .in("room_id", roomIds)
+    .limit(1000);
+  if (error) {
+    console.warn("party-counts:", error.message);
+    return {};
+  }
+  const out: Record<string, number> = {};
+  for (const r of data ?? []) {
+    const row = r as { room_id: string };
+    out[row.room_id] = (out[row.room_id] ?? 0) + 1;
+  }
+  return out;
+}
+
+/* Realtime لیست اتاق‌های من: ساخت/بستن/حذف اتاق بدون رفرش به لیست می‌رسد.
+   کلید کانال یکتا است تا با سابسکرایپشن اتاق تداخل نکند؛ پاک‌سازی در unmount. */
+export function subscribeMyRooms(uid: string, onAny: () => void): () => void {
+  const channel = supabase
+    .channel("my-rooms-" + uid)
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "watch_rooms", filter: `host=eq.${uid}` },
+      () => onAny()
+    )
+    .subscribe();
+  return () => {
+    void supabase.removeChannel(channel);
+  };
 }
 
 /* سابسکرایپشن زندهٔ اتاق: پیام جدید + تغییر اتاق + حضور اعضا (presence)

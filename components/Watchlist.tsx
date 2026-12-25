@@ -497,7 +497,7 @@ export default function Watchlist({
       {!embedded && !hideHeader && (
         <>
           {/* کارت پروفایل کاربر — عکس و نام + آمار کلیدی */}
-          <div className="mt-6 flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-panel p-4 min-[480px]:p-5">
+          <div className="mt-6 flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-panel p-4 min-[480px]:p-4">
             <Avatar uid={user.id} name={user.name} size={72} />
             <div className="min-w-0 flex-1">
               <h1 className="flex flex-wrap items-center gap-2 text-[clamp(1.3rem,4.5vw,1.9rem)] font-extrabold leading-relaxed" dir="auto">
@@ -812,7 +812,7 @@ export default function Watchlist({
         </section>
         {!items.length ? (
           /* لیست خالی است (نه نتیجهٔ فیلتر) — حالت ویژهٔ کاربر تازه‌وارد یا پروفایل خالی */
-          <div className="rounded-3xl border border-dashed border-line px-5 py-14 text-center">
+          <div className="rounded-3xl border border-dashed border-line px-5 py-9 min-[900px]:py-11 text-center">
             <div className="text-5xl"><FilmSlate size={48} aria-hidden className="ph" /></div>
             {isOwn ? (
               <>
@@ -843,7 +843,7 @@ export default function Watchlist({
             )}
           </div>
         ) : !visible.length ? (
-          <div className="rounded-2xl border border-dashed border-line px-4 py-14 text-center text-mute">
+          <div className="rounded-2xl border border-dashed border-line px-4 py-9 min-[900px]:py-11 text-center text-mute">
             <div className="mb-2 text-3xl"><Popcorn size={17} aria-hidden className="ph" /></div>
             چیزی پیدا نشد؛ فیلتر یا عبارت جستجو را عوض کن.
           </div>
@@ -851,7 +851,7 @@ export default function Watchlist({
 
         {/* ---------- صفحه‌بندی (شادcn) ---------- */}
         {visible.length > 0 && totalPages > 1 && (
-          <Pagination className="mt-7">
+          <Pagination className="mt-6">
             <PaginationContent>
               <PaginationItem>
                 <PaginationPrevious disabled={page === 1} onClick={() => gotoPage(page - 1)}>
@@ -950,7 +950,7 @@ export default function Watchlist({
       {pick && (
         <>
           <div className="fixed inset-0 z-40 bg-[rgba(8,4,18,0.7)] backdrop-blur-[2px]" onClick={() => setPick(null)} />
-          <dialog open className="fixed inset-0 z-50 m-auto h-fit max-h-[88dvh] w-[min(94vw,540px)] overflow-y-auto rounded-2xl border border-line bg-panel p-5 text-center text-ink thin-scroll min-[480px]:p-6">
+          <dialog open className="fixed inset-0 z-50 m-auto h-fit max-h-[88dvh] w-[min(94vw,540px)] overflow-y-auto rounded-2xl border border-line bg-panel p-4 text-center text-ink thin-scroll min-[480px]:p-6">
             {/* بارش کاغذرنگی — key={burst} باعث می‌شود با هر انتخاب شانسی انیمیشن از نو اجرا شود */}
             <div key={burst} className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
               {confetti.map((p, i) => (

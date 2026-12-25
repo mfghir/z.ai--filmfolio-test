@@ -112,7 +112,7 @@ export default function ListsPublicPage() {
   if (openId) {
     if (missing) {
       return (
-        <div className="rounded-2xl border border-dashed border-line px-5 py-14 text-center">
+        <div className="rounded-2xl border border-dashed border-line px-5 py-9 min-[900px]:py-11 text-center">
           <div className="text-4xl"><Cards size={40} aria-hidden className="ph" /></div>
           <h1 className="mt-3 font-extrabold">لیست پیدا نشد</h1>
           <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">
@@ -129,7 +129,7 @@ export default function ListsPublicPage() {
           → همهٔ لیست‌ها
         </button>
 
-        <div className="mt-3 rounded-2xl border border-line bg-panel p-5">
+        <div className="mt-3 rounded-2xl border border-line bg-panel p-4">
           <h1 className="text-[clamp(1.25rem,4vw,1.6rem)] font-extrabold leading-relaxed" dir="auto">
             {list?.title ?? "در حال خواندن…"}
           </h1>
@@ -174,7 +174,7 @@ export default function ListsPublicPage() {
           </div>
         )}
         {list && list.items.length === 0 && (
-          <div className="mt-4 rounded-2xl border border-dashed border-line px-5 py-10 text-center text-[13px] text-mute">
+          <div className="mt-4 rounded-2xl border border-dashed border-line px-5 py-8 text-center text-[13px] text-mute">
             این لیست هنوز خالی است.
           </div>
         )}
@@ -238,7 +238,7 @@ export default function ListsPublicPage() {
           در حال خواندن لیست‌ها…
         </p>
       ) : dir.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-line px-5 py-14 text-center">
+        <div className="mt-6 rounded-2xl border border-dashed border-line px-5 py-9 min-[900px]:py-11 text-center">
           <div className="text-4xl"><Cards size={40} aria-hidden className="ph" /></div>
           <h3 className="mt-3 font-extrabold">هنوز لیست عمومی‌ای ساخته نشده</h3>
           <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">

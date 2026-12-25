@@ -187,7 +187,7 @@ function HomeNav({
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-[#080b18]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 min-[480px]:px-6">
+      <div className="mx-auto flex max-w-6xl items-center gap-4 px-3 py-2.5 min-[480px]:px-5">
         {/* لوگو — نشان حلقه‌فیم + وردمارک با اکسنت بنفش */}
         <a href="/" className="flex shrink-0 items-center gap-2" aria-label="FilmFolio — خانه">
           <Logo height={30} />
@@ -385,7 +385,7 @@ function Hero({
       <div className="ff-filmstrip pointer-events-none absolute end-[6%] top-16 hidden h-56 w-8 rotate-12 rounded-full opacity-40 lg:block" aria-hidden />
       <div className="ff-filmstrip pointer-events-none absolute end-[16%] bottom-10 hidden h-44 w-7 -rotate-6 rounded-full opacity-25 lg:block" aria-hidden />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-12 min-[480px]:px-6 lg:grid-cols-2 lg:gap-8 lg:pb-20 lg:pt-16">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-12 min-[480px]:px-6 lg:grid-cols-2 lg:gap-6 lg:pb-20 lg:pt-10">
         {/* ستون متن */}
         <div>
           <span className={EYEBROW}>
@@ -441,7 +441,7 @@ function Hero({
         {/* ستون پیش‌نمایش محصول */}
         <div className="relative">
           <div className="ff-elev relative rounded-3xl border border-line shadow-[0_24px_70px_-24px_rgba(124,58,237,0.45)]">
-            <div className="p-5 min-[480px]:p-6">
+            <div className="p-4 min-[480px]:p-6">
               {/* سرِ پروفایل */}
               <div className="flex items-center gap-3.5">
                 {topMember ? (
@@ -539,7 +539,7 @@ const FEATURES = [
 function HowItWorks() {
   return (
     <section className="border-y border-line/70 bg-[#0a0e1e]" aria-labelledby="how-heading">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 min-[480px]:px-6 lg:grid-cols-[1fr_1.35fr] lg:items-center lg:gap-12">
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-9 min-[900px]:py-11 min-[480px]:px-6 lg:grid-cols-[1fr_1.35fr] lg:items-center lg:gap-10">
         <div>
           <span className={EYEBROW}>
             <span className="h-1 w-1 rounded-full bg-accent" aria-hidden />
@@ -563,7 +563,7 @@ function HowItWorks() {
           {FEATURES.map((f) => (
             <div
               key={f.t}
-              className="rounded-2xl border border-line bg-card p-5 transition-colors duration-300 hover:border-accent/50"
+              className="rounded-2xl border border-line bg-card p-4 transition-colors duration-300 hover:border-accent/50"
             >
               <span className="grid size-11 place-items-center rounded-2xl bg-accent/15 text-accent">
                 <f.icon size={22} aria-hidden className="ph" />
@@ -604,7 +604,7 @@ function Community({
   const items = realActivities.length >= 4 ? realActivities.slice(0, 4) : [...realActivities, ...sampleActivities].slice(0, 4);
   return (
     <section aria-labelledby="community-heading">
-      <div className="mx-auto max-w-6xl px-4 pt-14 min-[480px]:px-6">
+      <div className="mx-auto max-w-6xl px-4 pt-9 min-[480px]:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className={EYEBROW}>
@@ -675,7 +675,7 @@ function Community({
 function Popular({ popular }: { popular: Item[] }) {
   return (
     <section aria-labelledby="popular-heading">
-      <div className="mx-auto max-w-6xl px-4 pt-14 min-[480px]:px-6">
+      <div className="mx-auto max-w-6xl px-4 pt-9 min-[480px]:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className={EYEBROW}>
@@ -696,7 +696,7 @@ function Popular({ popular }: { popular: Item[] }) {
 
         {popular.length === 0 ? (
           /* حالت خالی — کاتالوگ یا پوسترها آماده نیستند */
-          <div className="mt-6 rounded-2xl border border-dashed border-line bg-panel px-6 py-10 text-center">
+          <div className="mt-6 rounded-2xl border border-dashed border-line bg-panel px-6 py-8 text-center">
             <p className="text-[13.5px] text-mute">
               کاتالوگ در حال آماده‌شدن است — پوسترها به‌زودی اینجا می‌آیند.
             </p>
@@ -853,7 +853,7 @@ function ListsAndMembers({
   const shownMembers = members.length >= 3 ? members.slice(0, 3) : null;
   return (
     <section aria-labelledby="lists-members-heading">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-14 min-[480px]:px-6 lg:grid-cols-2 lg:gap-8">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-9 min-[480px]:px-6 lg:grid-cols-2 lg:gap-6">
         {/* ستون لیست‌ها */}
         <div>
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -960,7 +960,7 @@ function ReelArt({ className }: { className?: string }) {
 function FinalCta({ onLogin }: { onLogin: () => void }) {
   return (
     <section aria-labelledby="cta-heading">
-      <div className="mx-auto max-w-6xl px-4 pt-16 min-[480px]:px-6">
+      <div className="mx-auto max-w-6xl px-4 pt-10 min-[480px]:px-6">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#6d28d9] via-[#8b5cf6] to-[#a855f7]">
           <ReelArt className="pointer-events-none absolute -start-8 top-1/2 size-44 -translate-y-1/2 opacity-60" />
           <ReelArt className="pointer-events-none absolute -end-10 -top-12 size-40 opacity-25" />
@@ -991,7 +991,7 @@ function FinalCta({ onLogin }: { onLogin: () => void }) {
 function SiteFooter({ onAdminLogin }: { onAdminLogin: () => void }) {
   return (
     <footer className="mt-16 border-t border-line bg-[#070912]">
-      <div className="mx-auto max-w-6xl px-4 py-10 min-[480px]:px-6">
+      <div className="mx-auto max-w-6xl px-4 py-8 min-[480px]:px-6">
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div>
             <Logo height={26} />
@@ -1021,7 +1021,7 @@ function SiteFooter({ onAdminLogin }: { onAdminLogin: () => void }) {
             ))}
           </div>
         </div>
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-5 text-[11.5px] text-faint">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-5 text-[11.5px] text-faint">
           <p>© {faNum(new Date().getFullYear())} FilmFolio — تمام حقوق محفوظ است.</p>
           <button
             onClick={onAdminLogin}

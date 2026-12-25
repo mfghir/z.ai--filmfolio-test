@@ -105,7 +105,7 @@ export default function AdminAudit({ me }: { me: AppUser }) {
           در حال خواندن لاگ…
         </p>
       ) : filtered.length === 0 ? (
-        <div className="mt-5 rounded-2xl border border-dashed border-line px-5 py-14 text-center">
+        <div className="mt-5 rounded-2xl border border-dashed border-line px-5 py-9 min-[900px]:py-11 text-center">
           <div className="text-4xl"><ClipboardText size={34} aria-hidden className="ph" /></div>
           <h3 className="mt-3 font-extrabold">رکوردی این‌جا نیست</h3>
           <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">
@@ -157,7 +157,7 @@ export default function AdminAudit({ me }: { me: AppUser }) {
       {detail && (
         <div className="fixed inset-0 z-[90] grid place-items-center bg-[rgba(8,4,18,0.72)] px-4" onClick={() => setDetail(null)}>
           <div
-            className="max-h-[80dvh] w-full max-w-xl overflow-y-auto rounded-2xl border border-line bg-panel p-5"
+            className="max-h-[80dvh] w-full max-w-xl overflow-y-auto rounded-2xl border border-line bg-panel p-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-2">

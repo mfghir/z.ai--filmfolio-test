@@ -12,6 +12,7 @@ import type { Item, Label, Store, StateKey } from "@/lib/types";
 import { allGenres, allOrigins, allStates, allTypes } from "@/lib/storage";
 import { uploadPosterFile } from "@/lib/db";
 import { posterUrl } from "@/lib/utils"; // v6.16.5 — پیش‌نمایش تصاویر ویکی از پروکسی (شبکه‌های ایران)
+import TmdbPicker, { type TmdbImport } from "./TmdbPicker"; // v6.20 — جست‌وجوی دقیق متادیتا با TMDB
 
 export type FormResult = Omit<Item, "id">;
 
@@ -233,6 +234,7 @@ export default function AddDialog({
   const [searchMsg, setSearchMsg] = useState<SearchMsg>("idle");
   const [lastQuery, setLastQuery] = useState("");
   const [uploadNote, setUploadNote] = useState("");
+  const [tmdbOpen, setTmdbOpen] = useState(false); // v6.20 — انتخابگر TMDB
 
   /* نظر صوتی یا متنی */
   const [note, setNote] = useState("");
@@ -319,6 +321,7 @@ export default function AddDialog({
     setChoiceOpen(false);
     setPendingVoice(null);
     setTranscript("");
+    setTmdbOpen(false);
     stopEverything();
     setErr("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -669,6 +672,25 @@ export default function AddDialog({
       void searchPosters();
   };
 
+  /* v6.20 — ورود متادیتای انتخاب‌شدهٔ TMDB به فرم.
+     فیلدی که در TMDB نبود دست‌نخورده می‌ماند (پاک نمی‌شود)؛ فیلدهای پرشدهٔ قبلی
+     فقط با نمایش هشدار «جایگزین می‌شود» داخل انتخابگر و تأیید صریح کاربر عوض می‌شوند. */
+  const applyTmdb = (imp: TmdbImport) => {
+    if (imp.poster) setPoster(imp.poster);
+    if (imp.summary) setSummary(imp.summary);
+    if (imp.trailer) setTrailer(imp.trailer);
+    if (imp.year) setYear(String(imp.year));
+    if (imp.rating) setImdb(imp.rating);
+    if (imp.genre) setGenre(imp.genre);
+    if (imp.origin) setOrigin(imp.origin);
+    if (imp.kindLabel) setType(imp.kindLabel);
+    setUploadNote(
+      `از TMDB وارد شد: ${imp.label} ✔${imp.replaced.length ? ` (جایگزین شد: ${imp.replaced.join("، ")})` : ""}`
+    );
+    setErr("");
+    setTmdbOpen(false);
+  };
+
   /* ---------- آپلود دستی ---------- */
   const handleFile = (file: File | undefined | null, viaPaste = false) => {
     if (!file) return;
@@ -828,18 +850,23 @@ export default function AddDialog({
         <DialogCloseX onClose={close} />
       </div>
       <form onSubmit={submit} noValidate>
-        <label className="block text-[13px] text-mute">
+        <div className="text-[13px] text-mute">
           نام فیلم یا سریال
-          <Input
-            dir="auto"
-            maxLength={140}
-            value={t}
-            onChange={(e) => setT(e.target.value)}
-            onBlur={onTitleBlur}
-            placeholder="مثلاً: Lovely Runner"
-            className="mt-1.5"
-          />
-        </label>
+          <div className="mt-1.5 flex items-center gap-2">
+            <Input
+              dir="auto"
+              maxLength={140}
+              value={t}
+              onChange={(e) => setT(e.target.value)}
+              onBlur={onTitleBlur}
+              placeholder="مثلاً: Lovely Runner"
+              className="min-w-0 flex-1"
+            />
+            <Button type="button" variant="secondary" className="shrink-0" onClick={() => setTmdbOpen(true)}>
+              <MagnifyingGlass size={14} aria-hidden className="ph" /> TMDB
+            </Button>
+          </div>
+        </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
           <div className="text-[13px] text-mute">
@@ -1278,6 +1305,14 @@ export default function AddDialog({
           <Button type="submit">ذخیره</Button>
         </div>
       </form>
+      {/* v6.20 — انتخابگر TMDB: لیست نتایج → انتخاب صریح → ورود همهٔ فیلدها از یک شناسه */}
+      {tmdbOpen && (
+        <TmdbPicker
+          current={{ t, year, origin, genre, summary, poster, trailer, rating: imdb, type }}
+          onClose={() => setTmdbOpen(false)}
+          onPick={applyTmdb}
+        />
+      )}
       </DialogContent>
     </Dialog>
   );

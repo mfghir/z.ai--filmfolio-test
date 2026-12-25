@@ -159,7 +159,7 @@ export default function MyReviews({ me, onNav }: { me: AppUser; onNav: (hash: st
 
           {/* فهرست نقد‌ها */}
           {reviews.length === 0 ? (
-            <div className="mt-4 rounded-2xl border border-dashed border-line bg-panel px-5 py-10 text-center">
+            <div className="mt-4 rounded-2xl border border-dashed border-line bg-panel px-5 py-8 text-center">
               <div className="text-3xl"><Star size={30} aria-hidden className="ph" /></div>
               <p className="mt-2 text-[13px] text-mute">
                 {q || kind !== "all"
@@ -237,7 +237,7 @@ export default function MyReviews({ me, onNav }: { me: AppUser; onNav: (hash: st
       {tab === "comments" && (
         <div className="mt-4">
           {comments.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-line bg-panel px-5 py-10 text-center">
+            <div className="rounded-2xl border border-dashed border-line bg-panel px-5 py-8 text-center">
               <div className="text-3xl"><ChatCircleText size={30} aria-hidden className="ph" /></div>
               <p className="mt-2 text-[13px] text-mute">
                 هنوز روی فیلم‌های دیگران کامنت ننوشته‌ای — از صفحهٔ هر عنوان می‌توانی لایک و کامنت بگذاری.

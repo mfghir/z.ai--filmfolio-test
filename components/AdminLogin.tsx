@@ -15,8 +15,8 @@ export default function AdminLogin({
   onUserLogin: () => void;
 }) {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col justify-center px-4 py-10 min-[480px]:px-6">
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-accent/25 bg-panel p-5 shadow-[0_0_60px_rgba(246,161,44,0.06)] min-[480px]:p-7">
+    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col justify-center px-4 py-8 min-[480px]:px-6">
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-accent/25 bg-panel p-4 shadow-[0_0_60px_rgba(246,161,44,0.06)] min-[480px]:p-7">
         {/* سربرگ مخصوص پنل */}
         <div className="mb-5 text-center">
           <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl border border-accent/33 bg-accent/8 text-[26px]">

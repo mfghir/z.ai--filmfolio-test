@@ -244,7 +244,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
           → همهٔ لیست‌ها
         </button>
 
-        <div className="rounded-2xl border border-line bg-panel p-5">
+        <div className="rounded-2xl border border-line bg-panel p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <h1 className="text-[clamp(1.2rem,4vw,1.6rem)] font-extrabold leading-relaxed" dir="auto">
@@ -327,7 +327,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
         </div>
 
         {openList.items.length === 0 ? (
-          <div className="mt-3 rounded-2xl border border-dashed border-line px-5 py-12 text-center">
+          <div className="mt-3 rounded-2xl border border-dashed border-line px-5 py-8 min-[900px]:py-8 text-center">
             <div className="text-4xl"><Cards size={17} aria-hidden className="ph" /></div>
             <h3 className="mt-3 font-extrabold">این لیست هنوز خالی است</h3>
             <p className="mx-auto mt-2 max-w-[44ch] text-[13px] leading-7 text-mute">
@@ -486,7 +486,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
           در حال خواندن لیست‌ها…
         </p>
       ) : lists.length === 0 ? (
-        <div className="mt-5 rounded-2xl border border-dashed border-line px-5 py-14 text-center">
+        <div className="mt-5 rounded-2xl border border-dashed border-line px-5 py-9 min-[900px]:py-11 text-center">
           <div className="text-4xl"><Cards size={17} aria-hidden className="ph" /></div>
           <h3 className="mt-3 font-extrabold">هنوز لیستی نساخته‌ای</h3>
           <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">
@@ -530,7 +530,7 @@ export default function ListsManager({ me }: { me: AppUser }) {
 
       {/* ---------- v6.3 — لیست‌های مشترک با من (سبد تماشای مشترک) ---------- */}
       {shared !== null && shared.length > 0 && (
-        <section className="mt-8">
+        <section className="mt-6">
           <h2 className="text-[15px] font-extrabold"><Handshake size={15} aria-hidden className="ph" /> لیست‌های مشترک با من</h2>
           <p className="mt-1 text-[12.5px] leading-6 text-mute">
             صاحب لیست من را هم‌سفر کرده — مثل لیست خودم می‌توانم عنوان اضافه/حذف کنم و ترتیب را بچینم؛

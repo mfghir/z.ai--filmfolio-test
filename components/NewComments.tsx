@@ -119,7 +119,7 @@ export default function NewComments({ me }: { me: AppUser }) {
       {tab === "in" && (
         <div className="mt-5 flex flex-col gap-2.5">
           {received.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-line px-5 py-14 text-center">
+            <div className="rounded-2xl border border-dashed border-line px-5 py-9 min-[900px]:py-11 text-center">
               <div className="text-4xl"><ChatCircleText size={40} aria-hidden className="ph" /></div>
               <h3 className="mt-3 font-extrabold text-ink">هنوز کامنتی دریافت نکردی</h3>
               <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">
@@ -180,7 +180,7 @@ export default function NewComments({ me }: { me: AppUser }) {
       {tab === "out" && (
         <div className="mt-5 flex flex-col gap-2.5">
           {sent.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-line px-5 py-14 text-center">
+            <div className="rounded-2xl border border-dashed border-line px-5 py-9 min-[900px]:py-11 text-center">
               <div className="text-4xl"><Export size={40} aria-hidden className="ph" /></div>
               <h3 className="mt-3 font-extrabold text-ink">هنوز کامنتی برای کسی ننوشته‌ای</h3>
               <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">

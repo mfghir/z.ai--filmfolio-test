@@ -197,7 +197,7 @@ export default function SearchPage() {
 
       {/* اعضا */}
       {members.length > 0 && (
-        <section className="mt-8">
+        <section className="mt-6">
           <h2 className="text-[15px] font-extrabold"><User size={15} aria-hidden className="ph" /> اعضا</h2>
           <div className="anim-grid mt-3 grid grid-cols-1 gap-2 min-[560px]:grid-cols-2 min-[860px]:grid-cols-3">
             {members.map((u) => (
@@ -220,7 +220,7 @@ export default function SearchPage() {
 
       {/* لیست‌های عمومی */}
       {foundLists.length > 0 && (
-        <section className="mt-8">
+        <section className="mt-6">
           <h2 className="text-[15px] font-extrabold"><Cards size={15} aria-hidden className="ph" /> لیست‌های عمومی</h2>
           <div className="anim-grid mt-3 grid grid-cols-1 gap-2 min-[560px]:grid-cols-2 min-[860px]:grid-cols-3">
             {foundLists.map((l) => (
@@ -242,7 +242,7 @@ export default function SearchPage() {
 
       {/* حالت خالی */}
       {empty && booted && (
-        <div className="mt-8 rounded-2xl border border-dashed border-line px-5 py-14 text-center">
+        <div className="mt-6 rounded-2xl border border-dashed border-line px-5 py-9 min-[900px]:py-11 text-center">
           <div className="text-4xl"><MagnifyingGlass size={17} aria-hidden className="ph" /></div>
           <h3 className="mt-3 font-extrabold">چیزی پیدا نشد</h3>
           <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">

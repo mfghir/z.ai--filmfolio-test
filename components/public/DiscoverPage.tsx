@@ -136,7 +136,7 @@ export default function DiscoverPage() {
 
       {/* گرید عنوان‌ها */}
       {items.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-line px-5 py-14 text-center">
+        <div className="mt-6 rounded-2xl border border-dashed border-line px-5 py-9 min-[900px]:py-11 text-center">
           <div className="text-4xl"><MagnifyingGlass size={40} aria-hidden className="ph" /></div>
           <h3 className="mt-3 font-extrabold">چیزی با این فیلترها پیدا نشد</h3>
           <p className="mt-2 text-[13px] text-mute">جست‌وجو را کوتاه‌تر کن یا فیلترها را «همه» بگذار.</p>
@@ -174,7 +174,7 @@ export default function DiscoverPage() {
         </div>
       )}
 
-      <div className="mt-8 text-center">
+      <div className="mt-6 text-center">
         <Button variant="outline" asChild>
           <a href="/lists"><Cards size={15} aria-hidden className="ph" /> دیدن لیست‌های عمومی اعضا</a>
         </Button>

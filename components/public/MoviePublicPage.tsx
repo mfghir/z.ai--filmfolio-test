@@ -37,7 +37,7 @@ export default function MoviePublicPage({ id }: { id: string }) {
 
   if (!movie) {
     return (
-      <div className="rounded-2xl border border-dashed border-line px-5 py-14 text-center">
+      <div className="rounded-2xl border border-dashed border-line px-5 py-9 min-[900px]:py-11 text-center">
         <div className="text-4xl"><FilmSlate size={17} aria-hidden className="ph" /></div>
         <h1 className="mt-3 font-extrabold">این عنوان در کاتالوگ رسمی نیست</h1>
         <p className="mt-2 text-[13px] leading-7 text-mute">
@@ -156,7 +156,7 @@ export default function MoviePublicPage({ id }: { id: string }) {
       {/* تجمیع اعضا */}
       {agg && (
         <>
-          <section className="mt-8">
+          <section className="mt-6">
             <h2 className="text-[15px] font-extrabold">
               در لیست {faNum(agg.presences.length)} عضو
             </h2>
@@ -205,7 +205,7 @@ export default function MoviePublicPage({ id }: { id: string }) {
             )}
           </section>
 
-          <section className="mt-8">
+          <section className="mt-6">
             <h2 className="text-[15px] font-extrabold">
               کامنت‌های اعضا {agg.comments.length > 0 && <span className="text-faint">({faNum(agg.comments.length)})</span>}
             </h2>

@@ -67,7 +67,7 @@ export default function AboutPage() {
 
       {/* ما کی هستیم؟ */}
       <Reveal className="mt-10">
-        <section className="rounded-3xl border border-line bg-panel p-5 min-[560px]:p-7">
+        <section className="rounded-3xl border border-line bg-panel p-4 min-[560px]:p-7">
           <h2 className="text-[clamp(1.2rem,4vw,1.6rem)] font-extrabold">ما کی هستیم و برای چه ساخته شد؟</h2>
           <div className="mt-3 space-y-3 text-[13.5px] leading-8 text-mute">
             <p>
@@ -121,21 +121,21 @@ export default function AboutPage() {
       <Reveal className="mt-10">
         <h2 className="text-[clamp(1.2rem,4vw,1.6rem)] font-extrabold">سه قول ما به تو</h2>
         <div className="anim-grid mt-4 grid grid-cols-1 gap-3 min-[560px]:grid-cols-3">
-          <div className="lift rounded-2xl border border-line bg-panel p-5">
+          <div className="lift rounded-2xl border border-line bg-panel p-4">
             <LockSimple size={22} aria-hidden className="ph text-accent" />
             <h3 className="mt-2 text-[14px] font-extrabold">لیستت مال خودت است</h3>
             <p className="mt-1 text-[12.5px] leading-7 text-mute">
               پیش‌فرض لیست همه خصوصی است؛ تو انتخاب می‌کنی کی ببیندش — همه، فقط فالو‌ها، یا فقط کسی که لینک را دارد.
             </p>
           </div>
-          <div className="lift rounded-2xl border border-line bg-panel p-5">
+          <div className="lift rounded-2xl border border-line bg-panel p-4">
             <FilmSlate size={22} aria-hidden className="ph text-accent" />
             <h3 className="mt-2 text-[14px] font-extrabold">بدون تبلیغ و آشوب</h3>
             <p className="mt-1 text-[12.5px] leading-7 text-mute">
               هیچ پاپ‌آپ و بنری وسط سلیقه‌ات نمی‌آید؛ صفحه‌ها فقط درباره فیلم و نظرات‌اند.
             </p>
           </div>
-          <div className="lift rounded-2xl border border-line bg-panel p-5">
+          <div className="lift rounded-2xl border border-line bg-panel p-4">
             <BookOpen size={22} aria-hidden className="ph text-accent" />
             <h3 className="mt-2 text-[14px] font-extrabold">داده‌هایت همراهت است</h3>
             <p className="mt-1 text-[12.5px] leading-7 text-mute">
@@ -148,7 +148,7 @@ export default function AboutPage() {
       {/* ساخت‌گذشته و امروز */}
       <Reveal className="mt-10">
         <section className="grid grid-cols-1 gap-3 min-[760px]:grid-cols-2">
-          <div className="lift rounded-2xl border border-line bg-panel p-5">
+          <div className="lift rounded-2xl border border-line bg-panel p-4">
             <h3 className="flex items-center gap-2 text-[14.5px] font-extrabold">
               <MagnifyingGlass size={17} aria-hidden className="ph text-accent" /> کشف عنوان‌ها
             </h3>
@@ -157,7 +157,7 @@ export default function AboutPage() {
             </p>
             <a href="/discover" className="mt-2.5 inline-block text-[12.5px] font-bold text-accent">کشف عنوان‌ها ←</a>
           </div>
-          <div className="lift rounded-2xl border border-line bg-panel p-5">
+          <div className="lift rounded-2xl border border-line bg-panel p-4">
             <Cards size={22} aria-hidden className="ph text-accent" />
             <h3 className="text-[14.5px] font-extrabold">لیست‌های اعضا</h3>
             <p className="mt-1.5 text-[12.5px] leading-7 text-mute">

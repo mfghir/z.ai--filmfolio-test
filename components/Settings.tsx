@@ -303,7 +303,7 @@ export default function Settings({
       {/* تصویر پروفایل + نام نمایشی (تب حساب) */}
       {tab === "account" && (
       <>
-      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-4">
         <h2 className="text-[14.5px] font-extrabold">تصویر پروفایل</h2>
         <p className="mt-1 text-[12px] text-faint">
           در کارت کاربران صفحهٔ اصلی، ساید‌بار، فالوها و پروفایل عمومی نشان داده می‌شود؛ به مربع برش
@@ -350,7 +350,7 @@ export default function Settings({
       </section>
 
       {/* نام نمایشی */}
-      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-4">
         <h2 className="text-[14.5px] font-extrabold">نام نمایشی</h2>
         <p className="mt-1 text-[12px] text-faint">این نام در لیست کاربران، پروفایل عمومی و فالوها دیده می‌شود.</p>
         <form onSubmit={submitName} className="mt-3 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:items-end">
@@ -366,7 +366,7 @@ export default function Settings({
       </section>
 
       {/* v6.19 — پروفایل عمومی کامل: بایو، موقعیت، ژانرها و فیلم‌های محبوب (spec §۳٫۷) */}
-      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-4">
         <h2 className="text-[14.5px] font-extrabold">پروفایل عمومی</h2>
         <p className="mt-1 text-[12px] text-faint">
           این اطلاعات در پروفایل عمومی‌ات، داشبورد و کارت کاربران دیده می‌شود — همه اختیاری است.
@@ -466,7 +466,7 @@ export default function Settings({
 
       {/* ظاهر سایت — تم دارک/لایت (تب نمایش) */}
       {tab === "display" && (
-      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-4">
         <h2 className="text-[14.5px] font-extrabold">ظاهر سایت</h2>
         <p className="mt-1 text-[12px] text-faint">تم انتخابی در همین مرورگر ذخیره می‌شود.</p>
         <div className="mt-3 flex gap-2.5">
@@ -492,7 +492,7 @@ export default function Settings({
 
       {/* v6.16 — قفل لیست و حریم خصوصی (تب قفل لیست) */}
       {tab === "privacy" && (
-      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-4">
         <h2 className="text-[14.5px] font-extrabold"><LockSimple size={15} aria-hidden className="ph" /> قفل لیست و حریم خصوصی</h2>
         <p className="mt-1 text-[12px] leading-6 text-faint">
           تعیین کن لیست فیلم‌هایت چه کسانی ببینند. این حالت روی پروفایل عمومی‌ات، لیست کاربران و جست‌وجو اعمال می‌شود.
@@ -546,7 +546,7 @@ export default function Settings({
 
       {/* v6.15 — مدیریت گزینه‌های فیلترها (تب گزینه‌های فیلتر) */}
       {tab === "filters" && (
-      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-4">
         <h2 className="text-[14.5px] font-extrabold">گزینه‌های فیلترها</h2>
         <p className="mt-1 text-[12px] leading-6 text-faint">
           چهار فیلتر لیست (کشور، نوع، نظر من، ژانر) را مدیریت کن: نام هر گزینه — حتی گزینه‌های از پیش
@@ -561,7 +561,7 @@ export default function Settings({
 
       {/* v6.4 — اعلان‌های مرورگر (تب نمایش و اعلان) */}
       {tab === "display" && (
-      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-4">
         <h2 className="text-[14.5px] font-extrabold"><Bell size={15} aria-hidden className="ph" /> اعلان‌های مرورگر</h2>
         <p className="mt-1 text-[12px] leading-6 text-faint">
           با فعال‌کردن، وقتی کسی روی فیلم‌هایت کامنت می‌گذارد یا تو را منشن می‌کند و تب سایت در پس‌زمینه است،
@@ -604,7 +604,7 @@ export default function Settings({
 
       {/* v6.19 — ترجیحات اعلان‌های درون‌برنامه‌ای (spec §۳٫۶) — ذخیره در profiles.notif_prefs */}
       {tab === "display" && (
-      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-4">
         <h2 className="text-[14.5px] font-extrabold"><Bell size={15} aria-hidden className="ph" /> ترجیحات اعلان‌ها</h2>
         <p className="mt-1 text-[12px] leading-6 text-faint">
           تعیین کن کدام رخدادها برایت اعلان بسازند. اعلان‌های خاموش‌شده به‌کل ساخته نمی‌شوند — نه توست زنده، نه صندوق اعلان‌ها.
@@ -649,7 +649,7 @@ export default function Settings({
 
       {/* پشتیبان‌گیری، خروجی‌ها و بازیابی (تب داده‌های لیست) */}
       {tab === "data" && (
-      <section className="mt-4 rounded-2xl border border-line bg-panel p-5">
+      <section className="mt-4 rounded-2xl border border-line bg-panel p-4">
         <h2 className="text-[14.5px] font-extrabold">داده‌های لیست</h2>
         <p className="mt-1 text-[12px] leading-6 text-faint">
           تغییرات اول در مرورگر همین دستگاه ذخیره می‌شوند؛ برای اینکه بقیه هم نظرات و عنوان‌های جدیدت را ببینند،
@@ -689,7 +689,7 @@ export default function Settings({
 
       {/* ناحیهٔ خطر (تب حساب) */}
       {tab === "account" && (
-      <section className="mt-4 rounded-2xl border border-danger/25 bg-danger/3 p-5">
+      <section className="mt-4 rounded-2xl border border-danger/25 bg-danger/3 p-4">
         <h2 className="text-[14.5px] font-extrabold text-danger-soft">منطقهٔ خطر</h2>
         <p className="mt-1 text-[12px] leading-6 text-faint">
           حذف اکانت یعنی پروفایل، لیست و نظراتت برای همیشه از این مرورگر پاک می‌شود. برای تأیید، نام کاربری‌ات

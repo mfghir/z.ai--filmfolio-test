@@ -232,7 +232,7 @@ export default function Notifications({ me }: { me: AppUser }) {
 
       <div className="mt-5 flex flex-col gap-2.5">
         {shown.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-line px-5 py-14 text-center">
+          <div className="rounded-2xl border border-dashed border-line px-5 py-9 min-[900px]:py-11 text-center">
             <div className="text-4xl">{cat === "all" && !onlyNew ? <Bell size={40} aria-hidden className="ph" /> : <Cards size={40} aria-hidden className="ph" />}</div>
             <h3 className="mt-3 font-extrabold text-ink">
               {cat === "all" && !onlyNew ? "هنوز اعلانی نداری" : "در این دسته اعلانی نیست"}

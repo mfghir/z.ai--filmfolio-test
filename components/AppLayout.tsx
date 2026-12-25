@@ -236,7 +236,7 @@ export default function AppLayout({
     <div className="min-h-dvh">
       {/* نوبار بالای سایت */}
       <header className="sticky top-0 z-50 border-b border-line bg-panel/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1536px] items-center gap-2 px-4 py-2.5 min-[480px]:px-6 min-[900px]:px-8">
+        <div className="mx-auto flex max-w-[1536px] items-center gap-2 px-3 py-2 min-[480px]:px-4 min-[900px]:px-6">
           {/* برند */}
           <button onClick={() => go("#/")} className="flex shrink-0 items-center" aria-label="FilmFolio">
             <Logo height={30} />
@@ -343,7 +343,7 @@ export default function AppLayout({
         </aside>
 
         {/* v6.16.3 — key={active}: با هر ناوبری صفحه تازه سوار می‌شود و انیمیشن ورود اجرا می‌شود */}
-        <main key={active} className="page-in min-w-0 flex-1 px-4 py-6 min-[480px]:px-6 min-[900px]:px-8">{children}</main>
+        <main key={active} className="page-in min-w-0 flex-1 px-3 py-5 min-[480px]:px-4 min-[900px]:px-6">{children}</main>
       </div>
 
       {/* دراور موبایل */}

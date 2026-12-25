@@ -85,11 +85,11 @@ export default function ContactPage() {
       </section>
 
       {/* کانال‌های ارتباط */}
-      <Reveal className="mt-8">
+      <Reveal className="mt-6">
         <section className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-3">
           <a
             href={`mailto:${CONTACT_EMAIL}`}
-            className="lift rounded-2xl border border-line bg-panel p-5 text-center"
+            className="lift rounded-2xl border border-line bg-panel p-4 text-center"
           >
             <span className="mx-auto grid size-11 place-items-center rounded-xl bg-accent/15 text-accent">
               <EnvelopeSimple size={22} aria-hidden className="ph" />
@@ -97,7 +97,7 @@ export default function ContactPage() {
             <h3 className="mt-2.5 text-[14px] font-extrabold">ایمیل</h3>
             <p className="mt-1 text-[12px] leading-6 text-mute" dir="ltr">{CONTACT_EMAIL}</p>
           </a>
-          <div className="lift rounded-2xl border border-line bg-panel p-5 text-center">
+          <div className="lift rounded-2xl border border-line bg-panel p-4 text-center">
             <span className="mx-auto grid size-11 place-items-center rounded-xl bg-accent/15 text-accent">
               <Clock size={22} aria-hidden className="ph" />
             </span>
@@ -107,7 +107,7 @@ export default function ContactPage() {
           {admin ? (
             <button
               onClick={() => go(`/#/u/${encodeURIComponent(admin.id)}`)}
-              className="lift cursor-pointer rounded-2xl border border-accent/50 bg-accent/5 p-5 text-center"
+              className="lift cursor-pointer rounded-2xl border border-accent/50 bg-accent/5 p-4 text-center"
             >
               <span className="mx-auto flex justify-center">
                 <Avatar uid={admin.id} name={admin.name} size={44} />
@@ -116,7 +116,7 @@ export default function ContactPage() {
               <p className="mt-1 text-[12px] leading-6 text-mute">سازندهٔ سایت — پیام در پروفایل</p>
             </button>
           ) : (
-            <a href="/#/users" className="lift rounded-2xl border border-line bg-panel p-5 text-center">
+            <a href="/#/users" className="lift rounded-2xl border border-line bg-panel p-4 text-center">
               <span className="mx-auto grid size-11 place-items-center rounded-xl bg-accent/15 text-accent">
                 <UserCircle size={22} aria-hidden className="ph" />
               </span>
@@ -129,7 +129,7 @@ export default function ContactPage() {
 
       {/* فرم تماس */}
       <Reveal className="mt-10">
-        <section className="rounded-3xl border border-line bg-panel p-5 min-[560px]:p-7">
+        <section className="rounded-3xl border border-line bg-panel p-4 min-[560px]:p-7">
           <h2 className="text-[clamp(1.2rem,4vw,1.6rem)] font-extrabold">فرم تماس</h2>
           <p className="mt-1.5 text-[12.5px] leading-7 text-mute">
             فرم زیر را پر کن؛ با زدن «ارسال» برنامهٔ ایمیل خودت با متن آماده باز می‌شود و فقط دکمهٔ ارسال را می‌زنی.
@@ -190,7 +190,7 @@ export default function ContactPage() {
         </div>
       </Reveal>
 
-      <Reveal className="mt-8 pb-2 text-center">
+      <Reveal className="mt-6 pb-2 text-center">
         <p className="text-[12.5px] text-mute">
           راه دیگر: از <a href="/discover" className="font-bold text-accent">کشف عنوان‌ها</a> شروع کن و اگر عنوانی نبود، از داخل سایت «افزودن عنوان» بزن.
         </p>

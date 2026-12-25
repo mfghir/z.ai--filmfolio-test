@@ -11,11 +11,12 @@ export function cn(...inputs: ClassValue[]) {
    خالی = پوسترهای محلی public/posters (حالت توسعه). URL مطلق هم دست‌نخورده می‌گذرد.
    v6.16.5 — تصاویر upload.wikimedia.org (نتایج سرچ پوستر و پوسترهای ذخیره‌شدهٔ
    ویکی) در خیلی از شبکه‌های ایران باز نمی‌شوند؛ همه از پروکسی تصویر wsrv.nl رد
-   می‌شوند تا جستجوی پوستر واقعاً کار کند. بقیهٔ هاست‌ها دست‌نخورده. */
+   می‌شوند تا جستجوی پوستر واقعاً کار کند. بقیهٔ هاست‌ها دست‌نخورده.
+   v6.20 — پوسترهای image.tmdb.org هم از همین پروکسی می‌روند (همان مشکل شبکه). */
 export const POSTERS_BASE = process.env.NEXT_PUBLIC_POSTERS_BASE ?? "";
 
 export const wikiImgProxy = (p: string) =>
-  p.startsWith("https://upload.wikimedia.org/")
+  p.startsWith("https://upload.wikimedia.org/") || p.startsWith("https://image.tmdb.org/")
     ? `https://wsrv.nl/?url=${encodeURIComponent(p)}&w=640&output=jpg&q=82`
     : p;
 

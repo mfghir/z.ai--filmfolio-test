@@ -88,7 +88,7 @@ export default function ProfilePublicTabs({
   return (
     <div>
       {/* کارت هدر پروفایل — v6.2 */}
-      <div className="mt-6 flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-panel p-4 min-[480px]:p-5">
+      <div className="mt-6 flex flex-wrap items-center gap-4 rounded-3xl border border-line bg-panel p-4 min-[480px]:p-4">
         <Avatar uid={target.id} name={target.name} size={88} />
         <div className="min-w-0 flex-1">
           <h1
@@ -227,7 +227,7 @@ export default function ProfilePublicTabs({
           </span>
         </p>
       ) : lists.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-line px-5 py-12 text-center">
+        <div className="mt-6 rounded-2xl border border-dashed border-line px-5 py-8 min-[900px]:py-8 text-center">
           <div className="text-4xl"><Cards size={17} aria-hidden className="ph" /></div>
           <h3 className="mt-3 font-extrabold">هنوز لیست عمومی‌ای ندارد</h3>
           <p className="mx-auto mt-2 max-w-[46ch] text-[13px] leading-7 text-mute">

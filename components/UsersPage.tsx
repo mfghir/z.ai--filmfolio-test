@@ -68,7 +68,7 @@ export default function UsersPage({
     <div className="min-h-dvh">
       <SiteHeader me={me} page="users" onLogin={onLogin} onDash={onDash} onLogout={onLogout} onSite={onSite} />
 
-      <main id="کاربران" className="mx-auto max-w-5xl px-4 pb-16 pt-10 min-[480px]:px-6">
+      <main id="کاربران" className="mx-auto max-w-5xl px-4 pb-11 pt-10 min-[480px]:px-6">
         <h1 className="text-[clamp(1.4rem,5vw,2rem)] font-extrabold leading-relaxed">لیست کاربران FilmFolio</h1>
         <p className="mt-2 max-w-[64ch] text-[13.5px] leading-7 text-mute">
           {faNum(cards.length)} عضو در سایت — روی کارت هر کاربر بزن تا لیست فیلم‌ها، نظرهایش و بازخورد
@@ -76,7 +76,7 @@ export default function UsersPage({
         </p>
 
         {cards.length === 0 && (
-          <div className="mt-10 rounded-2xl border border-dashed border-line px-5 py-14 text-center">
+          <div className="mt-10 rounded-2xl border border-dashed border-line px-5 py-9 min-[900px]:py-11 text-center">
             <div className="text-4xl"><FilmSlate size={40} aria-hidden className="ph" /></div>
             <h3 className="mt-3 font-extrabold text-ink">هنوز کاربری عضو نشده</h3>
             <p className="mx-auto mt-2 max-w-[44ch] text-[13px] leading-7 text-mute">
@@ -98,7 +98,7 @@ export default function UsersPage({
                 key={u.id}
                 onClick={() => onOpen(u.id)}
                 title={`پروفایل ${u.name}`}
-                className={`flex cursor-pointer flex-col items-center rounded-3xl border p-5 text-center transition hover:-translate-y-0.5 ${
+                className={`flex cursor-pointer flex-col items-center rounded-3xl border p-4 text-center transition hover:-translate-y-0.5 ${
                   isMe ? "border-accent/70 bg-accent/5" : "border-line bg-panel hover:border-accent"
                 }`}
               >
@@ -120,7 +120,7 @@ export default function UsersPage({
         </div>
 
         {totalPages > 1 && (
-          <Pagination className="mt-8">
+          <Pagination className="mt-6">
             <PaginationContent>
               <PaginationItem>
                 <PaginationPrevious disabled={safePage === 1} onClick={() => goPage(Math.max(1, safePage - 1))}>

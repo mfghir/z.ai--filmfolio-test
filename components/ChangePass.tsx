@@ -63,7 +63,7 @@ export default function ChangePass({ me }: { me: AppUser }) {
           : "برای امنیت بیشتر، رمز فعلی‌ات را تأیید کن و رمز تازه بگذار."}
       </p>
 
-      <form onSubmit={submit} className="mt-5 flex flex-col gap-3 rounded-2xl border border-line bg-panel p-5">
+      <form onSubmit={submit} className="mt-5 flex flex-col gap-3 rounded-2xl border border-line bg-panel p-4">
         {!isGoogle && (
           <label className="block text-[12.5px] text-mute">
             رمز فعلی

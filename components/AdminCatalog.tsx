@@ -5,6 +5,7 @@ import { ImageIcon, MagnifyingGlass, Plus, TrashSimple, WarningCircle } from "@p
 import { useMemo, useRef, useState } from "react";
 import ConfirmModal from "@/components/ConfirmModal";
 import Poster from "@/components/Poster";
+import TmdbPicker, { type TmdbImport } from "@/components/TmdbPicker"; // v6.20 — جست‌وجوی دقیق متادیتا
 import { faNum, DEFAULT_GENRES, DEFAULT_ORIGINS, DEFAULT_TYPES } from "@/lib/constants";
 import { uploadPosterFile } from "@/lib/db";
 import { deleteCatalogEditRow, logAudit, upsertCatalogEditRow } from "@/lib/admin";
@@ -64,6 +65,31 @@ export default function AdminCatalog({ me }: { me: AppUser }) {
   const [msg, setMsg] = useState("");
   const [confirm, setConfirm] = useState<{ title: string; message: string; run: () => void } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [tmdbOpen, setTmdbOpen] = useState(false); // v6.20 — انتخابگر TMDB
+
+  /* v6.20 — ورود متادیتای انتخاب‌شدهٔ TMDB به فرم کاتالوگ؛ فیلدِ نبود در TMDB دست‌نخورده می‌ماند */
+  const applyTmdb = (imp: TmdbImport) => {
+    setForm((s) =>
+      s
+        ? {
+            ...s,
+            data: {
+              ...s.data,
+              t: s.data.t.trim() || imp.label.replace(/\s\(\d{4}\)$/, ""),
+              poster: imp.poster ?? s.data.poster,
+              summary: imp.summary || s.data.summary,
+              year: imp.year ? String(imp.year) : s.data.year,
+              imdb: imp.rating ?? s.data.imdb,
+              genre: imp.genre ?? s.data.genre,
+              origin: imp.origin ?? s.data.origin,
+              type: imp.kindLabel ?? s.data.type,
+            },
+          }
+        : s
+    );
+    setMsg(`از TMDB وارد شد: ${imp.label} ✔ — پیش از ذخیره بازبینی کن`);
+    setTmdbOpen(false);
+  };
 
   const items = useMemo(() => catalogBase(), [tick]);
 
@@ -310,9 +336,18 @@ export default function AdminCatalog({ me }: { me: AppUser }) {
       {/* فرم افزودن/ویرایش */}
       {form && (
         <section className="mt-4 rounded-2xl border border-accent/40 bg-panel p-4">
-          <h2 className="text-[14.5px] font-extrabold">
-            {form.id ? `ویرایش «${form.baseTitle}»` : "افزودن عنوان جدید"}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[14.5px] font-extrabold">
+              {form.id ? `ویرایش «${form.baseTitle}»` : "افزودن عنوان جدید"}
+            </h2>
+            {/* v6.20 — جست‌وجوی دقیق TMDB: انتخاب از لیست نتایج، ورود همهٔ فیلدها از یک شناسه */}
+            <button
+              onClick={() => setTmdbOpen(true)}
+              className="rounded-xl border border-line bg-card px-3.5 py-2 text-[12.5px] font-bold text-mute transition hover:border-accent/60 hover:text-accent"
+            >
+              <MagnifyingGlass size={14} aria-hidden className="ph" /> جست‌وجو در TMDB
+            </button>
+          </div>
           <div className="mt-3 grid grid-cols-1 gap-3 min-[620px]:grid-cols-2">
             <label className="text-[12.5px] text-mute">
               عنوان *
@@ -535,6 +570,23 @@ export default function AdminCatalog({ me }: { me: AppUser }) {
         onConfirm={() => confirm?.run()}
         onCancel={() => setConfirm(null)}
       />
+      {tmdbOpen && (
+        <TmdbPicker
+          current={{
+            t: form?.data.t ?? "",
+            year: form?.data.year ?? "",
+            origin: form?.data.origin ?? "",
+            genre: form?.data.genre ?? "",
+            summary: form?.data.summary ?? "",
+            poster: form?.data.poster ?? null,
+            trailer: "",
+            rating: form?.data.imdb ?? "",
+            type: form?.data.type ?? "",
+          }}
+          onClose={() => setTmdbOpen(false)}
+          onPick={applyTmdb}
+        />
+      )}
     </div>
   );
 }

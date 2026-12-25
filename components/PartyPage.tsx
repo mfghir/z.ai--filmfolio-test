@@ -1,8 +1,8 @@
 "use client";
 
-import { Cards, ChatCircleText, ClipboardText, Couch, FilmSlate, Gear, HandWaving, LockSimple, Play, Plus, Popcorn, UsersThree, Ticket, X } from "@phosphor-icons/react"; // v6.14 — فسفر
+import { Cards, ChatCircleText, ClipboardText, Couch, FilmSlate, Gear, HandWaving, LockSimple, Play, Plus, Popcorn, Trash, UsersThree, Ticket, X } from "@phosphor-icons/react"; // v6.14 — فسفر
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Avatar from "./Avatar";
 import ConfirmModal from "./ConfirmModal";
 import { Dialog, DialogCloseX, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -14,14 +14,25 @@ import { renderWithMentions } from "@/lib/mentions";
 import {
   closePartyRoom,
   createPartyRoom,
+  countRoomMembers,
+  deletePartyRoom,
+  describePartyError,
+  fetchMemberCounts,
   fetchMyRooms,
   fetchRoomByCode,
+  fetchRoomMembers,
   fetchRoomMessages,
   fetchRoomReactions,
   inviteToRoom,
+  joinRoomMembership,
+  leaveRoomMembership,
+  PARTY_CAP,
   partyHealthCheck,
   reopenRoom,
+  ROOM_STATUS_FA,
+  roomStatus,
   sendPartyMessage,
+  subscribeMyRooms,
   subscribeParty,
   toggleReaction,
   updateRoomMovie,
@@ -29,6 +40,7 @@ import {
   type PartyMember,
   type PartyMessage,
   type PartyRoom,
+  type RoomStatus,
 } from "@/lib/party";
 import { catalog } from "@/lib/publicData";
 import { followingOf, loadUsers, logActivity, type AppUser } from "@/lib/storage";
@@ -93,6 +105,10 @@ export default function PartyPage({ me }: { me: AppUser }) {
   const [schedOpen, setSchedOpen] = useState(false);
   const [schedTime, setSchedTime] = useState("");
   const [myRooms, setMyRooms] = useState<PartyRoom[]>([]);
+  /* v6.20 — مدیریت اتاق‌ها: تعداد اعضای هر اتاق + تأیید حذف + نمایش اعضا */
+  const [roomCounts, setRoomCounts] = useState<Record<string, number>>({});
+  const [confirmDelete, setConfirmDelete] = useState<PartyRoom | null>(null);
+  const [participantsFor, setParticipantsFor] = useState<{ room: PartyRoom; list: PartyMember[] } | null>(null);
   /* v6.8 — چک سلامت جدول‌ها: اگر مهاجرت اجرا نشده باشد، راهنما روی لندینگ می‌آید */
   const [setupHint, setSetupHint] = useState("");
   const chatRef = useRef<HTMLDivElement | null>(null);
@@ -107,17 +123,29 @@ export default function PartyPage({ me }: { me: AppUser }) {
     [me.id]
   );
 
-  /* ورود مستقیم با کد در URL — #/party?c=… */
+  /* ورود مستقیم با کد در URL — #/party?c=… — v6.20: با اعتبارسنجی وضعیت و ثبت عضویت */
   useEffect(() => {
     const code = readCode();
     if (!code) return;
     void (async () => {
       setBusy(true);
       const r = await fetchRoomByCode(code);
+      if (!r) {
+        setBusy(false);
+        setRoom("notfound");
+        return;
+      }
+      if (!r.open) {
+        setBusy(false);
+        setRoom("notfound");
+        setErr("این اتاق بسته شده — میزبان می‌تواند از لیست «اتاق‌های قبلی من» بازش کند یا اتاق جدید بسازد.");
+        return;
+      }
+      void joinRoomMembership(r.id, { uid: me.id, name: me.name }, { skipOpenCheck: true });
       setBusy(false);
-      if (r) setRoom(r);
-      else setRoom("notfound");
+      setRoom(r);
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /* v6.5 — تیک نیم‌ثانیه‌ای برای تایمر همگام */
@@ -126,11 +154,21 @@ export default function PartyPage({ me }: { me: AppUser }) {
     return () => window.clearInterval(t);
   }, []);
 
-  /* v6.6 — آرشیو اتاق‌های میزبانی‌شدهٔ من برای لندینگ */
+  /* v6.6 — اتاق‌های میزبانی‌شدهٔ من برای لندینگ
+     v6.20 — دو ریشهٔ «اتاق جدید در لیست نمی‌آید»: (۱) لیست فقط یک‌بار در mount
+     خوانده می‌شد، (۲) هیچ Realtime‌ای روی لیست نبود. حالا بعد از هر کنش هم
+     refetch می‌شود و هم سابسکرایپشن postgres_changes روی host=me زنده به‌روز می‌کند. */
+  const loadMyRooms = useCallback(async () => {
+    const list = await fetchMyRooms(me.id);
+    setMyRooms(list);
+    setRoomCounts(await fetchMemberCounts(list.map((r) => r.id)));
+  }, [me.id]);
   useEffect(() => {
     if (!me.id) return;
-    void (async () => setMyRooms(await fetchMyRooms(me.id)))();
-  }, [me.id]);
+    void loadMyRooms();
+    const unsub = subscribeMyRooms(me.id, () => void loadMyRooms());
+    return unsub;
+  }, [me.id, loadMyRooms]);
 
   /* v6.8 — چک سلامت جدول‌های اتاق (یک‌بار در ورود به لندینگ) */
   useEffect(() => {
@@ -205,10 +243,17 @@ export default function PartyPage({ me }: { me: AppUser }) {
       return;
     }
     logActivity("party-create", me.id, me.name, `${it.t} · ${res.room.code}`);
-    setRoom(res.room);
-    goCode(res.room.code);
+    /* v6.20 — اتاق تازه بدون رفرش فوراً در لیست می‌نشیند */
+    const nr = res.room;
+    setPickOpen(false); // دیالوگ انتخاب فیلم نباید به نمای اتاق سرریز شود
+    void joinRoomMembership(nr.id, { uid: me.id, name: me.name }, { skipOpenCheck: true }); // میزبان = اولین عضو ماندگار
+    setMyRooms((list) => [nr, ...list.filter((x) => x.id !== nr.id)].slice(0, 20));
+    setRoomCounts((c) => ({ ...c, [nr.id]: 1 }));
+    setRoom(nr);
+    goCode(nr.code);
   };
 
+  /* v6.20 — پیوستن با اعتبارسنجی کامل: اتاق هست؟ باز است؟ جا دارد؟ + ثبت عضویت ماندگار */
   const join = async () => {
     if (joinCode.trim().length < 4) {
       setErr("کد دعوت ۶ حرفی است");
@@ -216,9 +261,23 @@ export default function PartyPage({ me }: { me: AppUser }) {
     }
     setBusy(true);
     const r = await fetchRoomByCode(joinCode);
-    setBusy(false);
     if (!r) {
-      setErr("اتاقی با این کد پیدا نشد");
+      setBusy(false);
+      setErr("اتاقی با این کد پیدا نشد — کد را چک کن یا دوباره از میزبان بگیر.");
+      return;
+    }
+    if (!r.open) {
+      setBusy(false);
+      setErr("این اتاق بسته شده و امکان پیوستن نیست — میزبان می‌تواند بازش کند یا اتاق جدید بسازد.");
+      return;
+    }
+    const joined = await joinRoomMembership(r.id, { uid: me.id, name: me.name });
+    setBusy(false);
+    if (!joined.ok) {
+      if (joined.reason === "closed") setErr("این اتاق همین الان بسته شد — پیوستن ممکن نیست.");
+      else if (joined.reason === "full")
+        setErr(`اتاق پُر است — سقف هر اتاق ${faNum(PARTY_CAP)} عضو است.`);
+      else setErr("پیوستن ثبت نشد — اگر جدول‌های اتاق را نساخته‌ای، راهنمای «راه‌اندازی» همین صفحه را اجرا کن؛ وگرنه چند لحظه بعد امتحان کن.");
       return;
     }
     setErr("");
@@ -264,6 +323,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
     if (ok) {
       logActivity("party-close", me.id, me.name, room.code);
       setRoom({ ...room, open: false });
+      void loadMyRooms(); // v6.20 — لیست اتاق‌ها بدون رفرش به‌روز شود
     } else setErr("بستن اتاق ممکن نشد");
   };
 
@@ -376,6 +436,103 @@ export default function PartyPage({ me }: { me: AppUser }) {
     } else setErr("بازکردن اتاق ممکن نشد");
   };
 
+  /* ---------- v6.20 — مدیریت اتاق‌ها از لیست و نمای اتاق ---------- */
+
+  /* بستن اتاق از لیست — قابل بازگشت (برخلاف حذف) */
+  const closeFromList = async (r: PartyRoom) => {
+    const ok = await closePartyRoom(r.id);
+    if (ok) {
+      setMyRooms((list) => list.map((x) => (x.id === r.id ? { ...x, open: false } : x)));
+      logActivity("party-close", me.id, me.name, r.code);
+    } else setErr("بستن اتاق ممکن نشد — فقط میزبان اجازه دارد");
+  };
+
+  /* حذف قطعی — فقط با تأیید؛ پیام‌ها و اعضا هم پاک می‌شوند و بازگشتی نیست */
+  const doDelete = async (r: PartyRoom) => {
+    setBusy(true);
+    const ok = await deletePartyRoom(r.id);
+    setBusy(false);
+    setConfirmDelete(null);
+    if (ok) {
+      logActivity("party-delete", me.id, me.name, r.code);
+      setMyRooms((list) => list.filter((x) => x.id !== r.id));
+      if (room && room !== "notfound" && room.id === r.id) {
+        setRoom(null);
+        window.location.hash = "#/party";
+      }
+    } else setErr("حذف اتاق ممکن نشد — فقط میزبان اتاق اجازهٔ حذف دارد.");
+  };
+
+  /* نمایش اعضای ثبت‌شدهٔ اتاق (جدول watch_members) */
+  const showParticipants = async (r: PartyRoom) => {
+    setParticipantsFor({ room: r, list: [] });
+    const list = await fetchRoomMembers(r.id);
+    setParticipantsFor((p) => (p && p.room.id === r.id ? { room: r, list } : p));
+  };
+
+  /* نشان وضعیت یکنواخت اتاق — باز / پُر / بسته / پایان‌یافته */
+  const statusBadge = (r: PartyRoom, count: number | null) => {
+    const st: RoomStatus = roomStatus(r, count);
+    const cls =
+      st === "open"
+        ? "bg-success/12 text-success"
+        : st === "full"
+          ? "bg-warn/12 text-warn"
+          : st === "done"
+            ? "bg-accent/12 text-accent"
+            : "bg-card text-faint";
+    return (
+      <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${cls}`} title={st === "full" ? `سقف اتاق: ${faNum(PARTY_CAP)} عضو` : undefined}>
+        {ROOM_STATUS_FA[st]}
+      </span>
+    );
+  };
+
+  /* v6.20 — مودال‌های مدیریت (حذف با تأیید + اعضا) — در لندینگ و نمای اتاق هر دو رندر می‌شوند */
+  const managementModals = (
+    <>
+      {confirmDelete && (
+        <ConfirmModal
+          open
+          title="حذف قطعی اتاق"
+          message={`اتاق «${confirmDelete.movieTitle || confirmDelete.code}» و همهٔ چت و اعضایش برای همیشه پاک می‌شود و بازنمی‌گردد. اگر فقط می‌خواهی ورود جدید بسته شود، «بستن» را انتخاب کن. حذف شود؟`}
+          confirmLabel="بله، حذف قطعی"
+          danger
+          onConfirm={() => void doDelete(confirmDelete)}
+          onCancel={() => setConfirmDelete(null)}
+        />
+      )}
+      {participantsFor && (
+        <Dialog open onOpenChange={(o) => { if (!o) setParticipantsFor(null); }}>
+          <DialogContent className="w-[min(92vw,420px)]">
+            <div className="flex items-center justify-between gap-3">
+              <DialogTitle>اعضای اتاق {participantsFor.room.code}</DialogTitle>
+              <DialogCloseX onClose={() => setParticipantsFor(null)} />
+            </div>
+            <p className="mt-1 text-[11.5px] text-faint">
+              اتاق «{participantsFor.room.movieTitle || "بدون فیلم"}» · سقف {faNum(PARTY_CAP)} عضو
+            </p>
+            {participantsFor.list.length ? (
+              <div className="mt-3 flex flex-col gap-1.5">
+                {participantsFor.list.map((m) => (
+                  <div key={m.uid} className="flex items-center gap-2.5 rounded-xl border border-line bg-card px-3 py-2">
+                    <Avatar uid={m.uid} name={m.name} size={26} />
+                    <b className="min-w-0 flex-1 truncate text-[12.5px]" dir="auto">{m.name}</b>
+                    {m.uid === participantsFor.room.host && <span className="rounded-full bg-accent/12 px-2 py-0.5 text-[10px] font-bold text-accent">میزبان</span>}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-3 text-[12px] leading-6 text-mute">
+                هنوز عضوی به‌صورت ماندگار ثبت نشده — اعضایی که همین الان داخل اتاق‌اند (حضور لحظه‌ای) در خود اتاق دیده می‌شوند.
+              </p>
+            )}
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
+  );
+
   /* ---------- v6.5 — دعوت فالوها و ری‌اکشن پیام‌ها ---------- */
   const invite = (u: { id: string; name: string }) => {
     if (!room || room === "notfound") return;
@@ -426,14 +583,14 @@ export default function PartyPage({ me }: { me: AppUser }) {
             <p className="mt-1.5 text-[12.5px] leading-6 text-mute">{setupHint}</p>
             <p className="mt-1.5 text-[11.5px] leading-6 text-faint">
               مسیر: پنل Supabase → SQL Editor → New query → محتوای فایل{" "}
-              <b dir="ltr">supabase-migration-party.sql</b> را paste کن → Run. بعد همین صفحه را رفرش کن.
+              <b dir="ltr">supabase-migration-party.sql</b> و <b dir="ltr">supabase-migration-party-members.sql</b> را paste کن → Run. بعد همین صفحه را رفرش کن.
             </p>
           </div>
         )}
 
         <div className="mt-5 grid grid-cols-1 gap-3 min-[620px]:grid-cols-2">
           {/* ساخت اتاق */}
-          <div className="rounded-2xl border border-line bg-panel p-5">
+          <div className="rounded-2xl border border-line bg-panel p-4">
             <h2 className="text-[14.5px] font-extrabold"><Couch size={15} aria-hidden className="ph" /> میزبان می‌شوم</h2>
             <p className="mt-1.5 text-[12.5px] leading-6 text-mute">
               یک عنوان از کاتالوگ انتخاب کن؛ اتاق ساخته می‌شود و کد دعوت می‌گیری.
@@ -445,7 +602,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
           </div>
 
           {/* پیوستن */}
-          <div className="rounded-2xl border border-line bg-panel p-5">
+          <div className="rounded-2xl border border-line bg-panel p-4">
             <h2 className="text-[14.5px] font-extrabold"><Ticket size={15} aria-hidden className="ph" /> با کد می‌پیوندم</h2>
             <p className="mt-1.5 text-[12.5px] leading-6 text-mute">
               کد ۶ حرفی که میزبان فرستاده را بنویس — مثلاً <b dir="ltr">K7M2XP</b>.
@@ -470,7 +627,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
 
         {err && <p className="mt-3 text-[13px] text-danger">{err}</p>}
 
-        {/* v6.6 — آرشیو اتاق‌های قبلی من */}
+        {/* v6.6 — اتاق‌های قبلی من · v6.20 — با وضعیت، تعداد اعضا و مدیریت کامل */}
         {myRooms.length > 0 && (
           <div className="mt-4 rounded-2xl border border-line bg-panel p-4">
             <div className="flex items-center justify-between gap-2">
@@ -478,24 +635,35 @@ export default function PartyPage({ me }: { me: AppUser }) {
               <span className="text-[11px] text-faint">{faNum(myRooms.length)} اتاق اخیر</span>
             </div>
             <div className="mt-2 flex flex-col gap-1.5">
-              {myRooms.map((r) => (
-                <div key={r.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-card px-3 py-2">
-                  <b className="min-w-0 flex-1 truncate text-[12.5px]" dir="auto">{r.movieTitle || "بدون فیلم"}</b>
-                  <span className="text-[11px] text-faint">{faDay(r.createdAt)}</span>
-                  {r.open ? (
-                    <>
-                      <span className="rounded-full bg-success/12 px-2 py-0.5 text-[10.5px] font-bold text-success">باز</span>
+              {myRooms.map((r) => {
+                const count = roomCounts[r.id] ?? null;
+                const st = roomStatus(r, count);
+                return (
+                  <div key={r.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-card px-3 py-2">
+                    <b className="min-w-0 flex-1 truncate text-[12.5px]" dir="auto">{r.movieTitle || "بدون فیلم"}</b>
+                    <span className="text-[11px] text-faint" dir="ltr">{r.code}</span>
+                    <span className="text-[11px] text-faint">{faDay(r.createdAt)}</span>
+                    {statusBadge(r, count)}
+                    {st !== "closed" && count != null && (
+                      <span className="text-[10.5px] text-faint" title="اعضای ثبت‌شده">{faNum(count)}/{faNum(PARTY_CAP)}</span>
+                    )}
+                    {st !== "closed" && (
                       <Button variant="secondary" onClick={() => goCode(r.code)}>ورود</Button>
-                    </>
-                  ) : (
-                    <>
-                      <span className="rounded-full bg-card px-2 py-0.5 text-[10.5px] font-bold text-faint">بسته</span>
+                    )}
+                    <Button variant="outline" onClick={() => void showParticipants(r)} title="نمایش اعضا">اعضا</Button>
+                    {st === "closed" ? (
                       <Button variant="secondary" onClick={() => void reopen(r)}>بازکردن دوباره</Button>
-                    </>
-                  )}
-                </div>
-              ))}
+                    ) : (
+                      <Button variant="outline" onClick={() => void closeFromList(r)} title="بستن اتاق — قابل بازگشت"><LockSimple size={14} aria-hidden className="ph" /> بستن</Button>
+                    )}
+                    <Button variant="outline" onClick={() => setConfirmDelete(r)} title="حذف قطعی — با تأیید"><Trash size={14} aria-hidden className="ph" /> حذف</Button>
+                  </div>
+                );
+              })}
             </div>
+            <p className="mt-2 text-[10.5px] leading-5 text-faint">
+              «بستن» فقط ورودِ جدید را می‌بندد و قابل بازگشایی است؛ «حذف» اتاق و چتش را برای همیشه پاک می‌کند و قبلش تأیید می‌گیرد.
+            </p>
           </div>
         )}
 
@@ -539,6 +707,7 @@ export default function PartyPage({ me }: { me: AppUser }) {
             </DialogContent>
           </Dialog>
         )}
+        {managementModals}
       </div>
     );
   }
@@ -546,15 +715,22 @@ export default function PartyPage({ me }: { me: AppUser }) {
   /* ---------- نمای اتاق ---------- */
   return (
     <div className="mx-auto max-w-5xl">
+      {/* v6.20 — خروج از اتاق = خروج از عضویت (تاریخچه می‌ماند) + به‌روزرسانی لیست */}
       <button
-        onClick={() => { setRoom(null); setErr(""); window.location.hash = "#/party"; }}
+        onClick={() => {
+          void leaveRoomMembership(room.id, me.id).then(() => void loadMyRooms());
+          if (!isHost) logActivity("party-leave", me.id, me.name, room.code);
+          setRoom(null);
+          setErr("");
+          window.location.hash = "#/party";
+        }}
         className="mb-3 rounded-xl border border-line bg-panel px-3.5 py-2 text-[12.5px] text-mute transition hover:border-accent hover:text-ink"
       >
         → خروج از اتاق
       </button>
 
       {/* سربرگ اتاق */}
-      <div className="rounded-2xl border border-line bg-panel p-5">
+      <div className="rounded-2xl border border-line bg-panel p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-[clamp(1.15rem,4vw,1.5rem)] font-extrabold leading-relaxed">
             <UsersThree size={15} aria-hidden className="ph" /> اتاق تماشا
@@ -611,6 +787,11 @@ export default function PartyPage({ me }: { me: AppUser }) {
               {isHost && room.open && (
                 <Button variant="outline" onClick={() => setConfirmClose(true)} disabled={busy}>
                   <LockSimple size={15} aria-hidden className="ph" /> بستن اتاق
+                </Button>
+              )}
+              {isHost && (
+                <Button variant="outline" onClick={() => setConfirmDelete(room)} disabled={busy} title="حذف قطعی — با تأیید">
+                  <Trash size={15} aria-hidden className="ph" /> حذف اتاق
                 </Button>
               )}
             </div>
@@ -905,12 +1086,14 @@ export default function PartyPage({ me }: { me: AppUser }) {
       <ConfirmModal
         open={confirmClose}
         title="بستن اتاق"
-        message={`اتاق ${room.code} بسته می‌شود؛ کسی نمی‌تواند پیام بفرستد و کد دیگر کار نمی‌کند. مطمئنی؟`}
+        message={`اتاق ${room.code} بسته می‌شود؛ کسی نمی‌تواند پیام بفرستد و کد دیگر کار نمی‌کند. بعداً می‌توانی از لیست «اتاق‌های قبلی من» دوباره بازش کنی. مطمئنی؟`}
         confirmLabel="بله، ببند"
         danger
         onConfirm={() => void doClose()}
         onCancel={() => setConfirmClose(false)}
       />
+      {/* v6.20 — حذف با تأیید و اعضا — همان fragment مشترک لندینگ */}
+      {managementModals}
     </div>
   );
 }

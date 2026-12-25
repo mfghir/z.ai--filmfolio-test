@@ -32,7 +32,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed inset-0 z-50 m-auto flex h-fit max-h-[90dvh] flex-col overflow-y-auto overscroll-contain rounded-2xl border border-line bg-panel p-5 text-ink shadow-2xl min-[480px]:p-6",
+          "fixed inset-0 z-50 m-auto flex h-fit max-h-[90dvh] flex-col overflow-y-auto overscroll-contain rounded-2xl border border-line bg-panel p-4 text-ink shadow-2xl min-[480px]:p-5",
           wide ? "w-[min(94vw,640px)]" : "w-[min(94vw,560px)]",
           className
         )}

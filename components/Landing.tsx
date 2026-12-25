@@ -17,6 +17,7 @@ import {
   InstagramLogo,
   List,
   MagnifyingGlass,
+  ShieldCheck,
   SignOut,
   Star,
   Users,
@@ -239,6 +240,21 @@ function HomeNav({
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onSelect={onDash}>دفترچهٔ من</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => onSite("#/lists")}>لیست‌های من</DropdownMenuItem>
+                {me.role === "admin" && (
+                  <>
+                    <DropdownMenuSeparator />
+                    {/* v6.19.1 — پنل مدیریت در دراپ‌داون ناوبرِ سایت عمومی (صفحهٔ اصلی):
+                        فقط ادمین، با جداکننده، آیکن شیلد و اکسنت بنفش — هم‌سبک با SiteHeader */}
+                    <DropdownMenuItem
+                      onSelect={() => onSite("#/site")}
+                      className="bg-accent/10 text-accent font-bold focus:bg-accent/20 focus:text-accent"
+                    >
+                      <span aria-hidden><ShieldCheck size={16} aria-hidden className="ph" /></span>
+                      <span className="flex-1">پنل مدیریت</span>
+                      <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-extrabold">ADMIN</span>
+                    </DropdownMenuItem>
+                  </>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="danger" onSelect={onLogout}>
                   <span aria-hidden><SignOut size={16} aria-hidden className="ph" /></span> خروج

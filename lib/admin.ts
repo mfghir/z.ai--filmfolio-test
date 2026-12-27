@@ -37,6 +37,7 @@ export const auditFa: Record<string, string> = {
   "catalog-add": "افزودن عنوان به کاتالوگ",
   "catalog-archive": "آرشیو عنوان کاتالوگ",
   "catalog-restore": "بازگردانی عنوان کاتالوگ",
+  "poster-upload": "به‌روزرسانی پوستر کاتالوگ", // v6.22 — مدیریت پوسترها
   "report-resolve": "رسیدگی به گزارش",
   "featured-save": "به‌روزرسانی برگزیدهٔ صفحهٔ اصلی",
 };

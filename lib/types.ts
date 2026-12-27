@@ -30,6 +30,12 @@ export type Item = {
      ویرایش دستیِ پوستر/خلاصه این شناسه را پاک نمی‌کند — تطبیق با منبع حفظ می‌ماند. */
   tmdbId?: number | null;
   tmdbKind?: "movie" | "tv" | null;
+  /* v6.22 — متادیتای پوسترِ مدیریت‌شده (فقط داخل overlay catalog_edits ذخیره می‌شود؛
+     هیچ مهاجرتی لازم نیست). posterSource: منبع تصویر (google-search | url | tmdb | file)؛
+     posterStatus: وضعیت بازبینی ادمین — pending یعنی «در انتظار بررسی»، approved یعنی تأییدشده. */
+  posterSource?: string | null;
+  posterStatus?: "pending" | "approved" | null;
+  posterUpdatedAt?: string | null;
 };
 
 export type Label = { key: string; fa: string };

@@ -1037,6 +1037,17 @@ function SiteFooter({ onAdminLogin }: { onAdminLogin: () => void }) {
 
 /* ═══════════════════════ کامپوننت اصلی ═══════════════════════ */
 
+/* v6.22 — پوستر معتبر: فایل محلیِ مانیفست، یا نشانی مطلقِ آپلودی (مدیریت پوسترها/انتخابگر TMDB).
+   برای آپلودی‌ها مسیر بازنویسی نمی‌شود تا همان نشانیِ ذخیره‌شده در overlay نمایش داده شود. */
+const hasRealPoster = (it: Item | null | undefined): boolean =>
+  !!it && (LOCAL_POSTERS.has(it.id) || /^https?:\/\//i.test(it.poster ?? ""));
+const withRealPosterPath = (it: Item): Item =>
+  /^https?:\/\//i.test(it.poster ?? "")
+    ? it
+    : LOCAL_POSTERS.has(it.id)
+      ? { ...it, poster: `/posters/${it.id}.jpg` }
+      : it;
+
 export default function Landing({
   me,
   onOpen,
@@ -1052,9 +1063,9 @@ export default function Landing({
      ولی فایل محلی همیشه <id>.jpg است؛ همهٔ گالری‌های صفحهٔ اصلی از مسیر نرمال‌شده
      استفاده می‌کنند تا هرگز تصویر شکسته نشان داده نشود (دادهٔ کاتالوگ دست‌نخورده می‌ماند) */
   const data = useMemo(() => {
-    const local = (it: Item): Item => (LOCAL_POSTERS.has(it.id) ? { ...it, poster: `/posters/${it.id}.jpg` } : it);
+    const local = withRealPosterPath;
     const items = catalog();
-    const withPosters = items.filter((it) => LOCAL_POSTERS.has(it.id)).map(local);
+    const withPosters = items.filter(hasRealPoster).map(local);
     const popular = withPosters
       .filter((it) => it.imdb != null)
       .sort((a, b) => (b.imdb ?? 0) - (a.imdb ?? 0) || (b.imdbVotes ?? 0) - (a.imdbVotes ?? 0))
@@ -1064,7 +1075,7 @@ export default function Landing({
     const featuredIds = siteSetting<string[]>("featured_movies") ?? [];
     const featured = featuredIds
       .map((id) => byId.get(id))
-      .filter((it): it is Item => !!it && LOCAL_POSTERS.has(it.id))
+      .filter((it): it is Item => !!it && hasRealPoster(it))
       .slice(0, 6);
     return { items, byId, withPosters, popular, featured };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1158,7 +1169,7 @@ export default function Landing({
             count: l.items.length,
             posters: l.items
               .map((it) => data.byId.get(it.movieId))
-              .filter((it): it is Item => Boolean(it) && LOCAL_POSTERS.has((it as Item).id)),
+              .filter((it): it is Item => hasRealPoster(it)),
             real: true,
           }))
           .filter((l) => l.posters.length > 0);
@@ -1207,8 +1218,8 @@ export default function Landing({
     const top = members[0];
     if (!top) return null;
     const posters = (deriveItems(loadStore(top.u.id)) as Item[])
-      .filter((it) => it.poster && LOCAL_POSTERS.has(it.id))
-      .map((it) => ({ ...it, poster: `/posters/${it.id}.jpg` }))
+      .filter(hasRealPoster)
+      .map(withRealPosterPath)
       .sort((a, b) => (b.imdb ?? 0) - (a.imdb ?? 0))
       .slice(0, 4);
     return { u: top.u, films: top.films, followers: followersOf(top.u.id).length, lists: 0, posters };

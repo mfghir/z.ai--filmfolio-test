@@ -36,6 +36,7 @@ const AdminFeatured = dynamic(() => import("@/components/AdminFeatured"), { ssr:
 const AdminLists = dynamic(() => import("@/components/AdminLists"), { ssr: false, loading: () => <Splash /> }); // v6.19
 const AdminLogin = dynamic(() => import("@/components/AdminLogin"), { ssr: false, loading: () => <Splash /> });
 const AdminOverview = dynamic(() => import("@/components/AdminOverview"), { ssr: false, loading: () => <Splash /> });
+const AdminPosters = dynamic(() => import("@/components/AdminPosters"), { ssr: false, loading: () => <Splash /> }); // v6.22 — مدیریت پوسترها
 const AdminReports = dynamic(() => import("@/components/AdminReports"), { ssr: false, loading: () => <Splash /> });
 const AdminRoles = dynamic(() => import("@/components/AdminRoles"), { ssr: false, loading: () => <Splash /> }); // v6.19
 const AdminUsers = dynamic(() => import("@/components/AdminUsers"), { ssr: false, loading: () => <Splash /> });
@@ -75,6 +76,7 @@ type View =
   | { kind: "site" }
   | { kind: "site-users" }
   | { kind: "site-catalog" } // کاتالوگ فیلم‌ها (v6.19)
+  | { kind: "site-posters" } // مدیریت پوسترها (v6.22)
   | { kind: "site-feedback" } // نقد و بازخوردها (v6.19)
   | { kind: "site-lists" } // لیست‌های اعضا (v6.19)
   | { kind: "site-reports" } // صف گزارش‌های تخلف (v6.0)
@@ -84,7 +86,7 @@ type View =
   | { kind: "site-activity" };
 
 const APP_KINDS = ["dash", "my-list", "lists", "reviews", "party", "follows", "notifications", "comments", "password", "settings"];
-const ADMIN_KINDS = ["site", "site-users", "site-catalog", "site-feedback", "site-lists", "site-reports", "site-featured", "site-roles", "site-audit", "site-activity"];
+const ADMIN_KINDS = ["site", "site-users", "site-catalog", "site-posters", "site-feedback", "site-lists", "site-reports", "site-featured", "site-roles", "site-audit", "site-activity"];
 /* v6.2 — بخش‌های مدیریتی که «ناظر محتوا» (moderator) هم به آن‌ها دسترسی دارد */
 const MOD_KINDS = ["site-reports"];
 /* صفحهٔ اول پنل بر اساس نقش — ادمین: نمای کلی، ناظر: گزارش‌ها، کاربر: داشبورد */
@@ -539,6 +541,7 @@ function AdminShell({
       {kind === "site" && <AdminOverview me={me} onNav={nav} onOpenProfile={openProfile} />}
       {kind === "site-users" && <AdminUsers me={me} onOpenProfile={openProfile} />}
       {kind === "site-catalog" && <AdminCatalog me={me} />}
+      {kind === "site-posters" && <AdminPosters me={me} />}
       {kind === "site-feedback" && <AdminFeedback me={me} />}
       {kind === "site-lists" && <AdminLists me={me} />}
       {kind === "site-reports" && <AdminReports me={me} />}

@@ -45,6 +45,9 @@ export type TmdbImport = {
      همیشه با همین ID از endpointهای خود فیلم انجام شود، نه با جست‌وجوی دوبارهٔ عنوان */
   tmdbId: number;
   tmdbKind: "movie" | "tv";
+  /* v6.23 — عنوان اصلی/بومی و زبان اصلی TMDB — فقط برای پرس‌وجوی دقیق‌تر پوستر استفاده می‌شود */
+  originalTitle: string;
+  lang: string;
 };
 
 const LANG_FA: Record<string, string> = {
@@ -158,6 +161,8 @@ export default function TmdbPicker({
       replaced: replacedFields(d),
       tmdbId: d.id,
       tmdbKind: d.kind,
+      originalTitle: d.originalTitle,
+      lang: d.lang,
     };
     onPick(imp);
   };

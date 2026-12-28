@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Cards, ChartBar, ChatCircleText, ClipboardText, Database, Eye, FilmStrip, Flag, Gear, Globe, House, ImageSquare, Key, LockSimple, MegaphoneSimple, Moon, Scroll, ShieldCheck, SignOut, Sun, UsersThree, Ticket, UserCircle, Users, X } from "@phosphor-icons/react"; // v6.14 — فسفر
+import { Bell, Cards, ChartBar, ChatCircleText, ClipboardText, Database, Eye, FilmStrip, Flag, Gear, Globe, House, Key, LockSimple, MegaphoneSimple, Moon, Scroll, ShieldCheck, SignOut, Sun, UsersThree, Ticket, UserCircle, Users, X } from "@phosphor-icons/react"; // v6.14 — فسفر
 
 import { useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
@@ -41,7 +41,6 @@ const ADMIN: { key: string; icon: React.ReactNode; label: string; hash: string }
   { key: "site", icon: <ChartBar size={15} aria-hidden className="ph" />, label: "نمای کلی سایت", hash: "#/site" },
   { key: "site-users", icon: <UserCircle size={15} aria-hidden className="ph" />, label: "مدیریت کاربران", hash: "#/site-users" },
   { key: "site-catalog", icon: <FilmStrip size={15} aria-hidden className="ph" />, label: "کاتالوگ فیلم‌ها", hash: "#/site-catalog" }, // v6.19
-  { key: "site-posters", icon: <ImageSquare size={15} aria-hidden className="ph" />, label: "مدیریت پوسترها", hash: "#/site-posters" }, // v6.22
   { key: "site-feedback", icon: <ChatCircleText size={15} aria-hidden className="ph" />, label: "نقد و بازخوردها", hash: "#/site-feedback" }, // v6.19
   { key: "site-lists", icon: <Cards size={15} aria-hidden className="ph" />, label: "لیست‌های اعضا", hash: "#/site-lists" }, // v6.19
   { key: "site-reports", icon: <Flag size={15} aria-hidden className="ph" />, label: "گزارش‌ها", hash: "#/site-reports" },

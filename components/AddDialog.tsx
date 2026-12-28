@@ -1,13 +1,15 @@
 "use client";
 
 /* ============================================================================
-   v6.21 — ریشه‌یابی «پوستر غلط»: جست‌وجوی پوستر قبلی با API ویکی‌پدیا کار می‌کرد
-   (بندانگشتی مقاله + فایل‌های مقاله)؛ برای سریال‌ها معمولاً عکس بازیگر/اسکرین‌شات
-   می‌آمد و برای عنوان‌های مبهم تصویر فیلمِ دیگری. طبق قاعدهٔ جدید:
-   · پوسترِ رسمی فقط از رکورد انتخابی TMDB (poster_path با movie/tv id) می‌آید؛
-   · هیچ سرچ عمومی تصویر (ویکی/گوگل/یوتیوب) دیگر به‌عنوان منبع پوستر نیست؛
-   · پوستر نبود → جای‌نگه‌دار ثابت (Poster) — تصویر جایگزین بی‌ربط نشان داده نمی‌شود؛
-   · آپلود/پیست دستی ادمین حفظ شد و بر انتخاب خودکار اولویت دارد.
+   v6.23 — بازگشت جست‌وجوی پوستر داخل همین مودال (تجربهٔ v6.13 با الگوریتم بهتر):
+   · پرس‌وجو از همهٔ فیلدهای فرم ساخته می‌شود: عنوان + عنوان بومیِ TMDB + سال + کشور + نوع؛
+   · منبع اصلی: ویکی‌پدیا به زبانِ خودِ اثر (ko/ja/zh/fa/en) + پل langlinks — lib/posterSearch.ts؛
+   · رتبه‌بندی چندسیگنالی: عکس بازیگر/اسکرین‌شات/لوگو جریمهٔ سنگین می‌خورد؛
+   · انتخابِ پوستر فقط با کلیکِ کاربر — هیچ نتیجه‌ای خودکار انتخاب نمی‌شود؛
+   · Google Images فقط fallback است (تب جدید) و بعدش لینک مستقیم تصویر همین‌جا
+     اعتبارسنجی و ثبت می‌شود؛
+   · پوستر رسمی TMDB همچنان در دسترس است (انتخابگر TMDB + گزینه‌های پوستر همان رکورد)؛
+   · آپلود/پیست دستی حفظ شده و بر همهٔ نتایج جست‌وجو اولویت دارد.
    ============================================================================ */
 
 import { ImageSquare, MagnifyingGlass, Microphone, NotePencil, Plus, Trash, X } from "@phosphor-icons/react"; // v6.14 — فسفر
@@ -22,9 +24,26 @@ import type { Item, Label, Store, StateKey } from "@/lib/types";
 import { allGenres, allOrigins, allStates, allTypes } from "@/lib/storage";
 import { uploadPosterFile } from "@/lib/db";
 import { posterUrl } from "@/lib/utils";
-import TmdbPicker, { type TmdbImport } from "./TmdbPicker"; // v6.21 — تنها منبع متادیتای خودکار
+import { fetchTmdbDetails, searchTmdb, titleSim, tmdbConfigured } from "@/lib/tmdb"; // v6.23 — فقط برای «عنوان بومی»
+import {
+  googleImagesQuery,
+  hasStrongMatch,
+  openGoogleImages,
+  searchPosterCandidates,
+  type PosterCand,
+} from "@/lib/posterSearch"; // v6.23 — جست‌وجوی ویکی‌پدیا داخل مودال
+import TmdbPicker, { type TmdbImport } from "./TmdbPicker"; // v6.21 — منبع متادیتای خودکار TMDB
 
 export type FormResult = Omit<Item, "id">;
+
+/* وضعیت پیامِ پایان جست‌وجوی پوستر */
+type SearchMsg = "idle" | "notfound" | "error";
+
+/* سال فرم به عدد — ارقام فارسی هم قبول است؛ نامعتبر → null */
+const formYear = (year: string): number | null => {
+  const d = year.trim().replace(/[۰-۹]/g, (ch) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(ch)));
+  return /^\d{4}$/.test(d) ? Number(d) : null;
+};
 
 /* ---------- تایپ‌های Web Speech API (تبدیل گفتار به متن) ---------- */
 type SpeechRecResult = { isFinal?: boolean; [j: number]: { transcript?: string } | undefined };
@@ -82,12 +101,25 @@ export default function AddDialog({
   const [trailer, setTrailer] = useState(""); // لینک تریلر — اختیاری (v6.15)
   const [err, setErr] = useState("");
 
-  /* پوستر — v6.21: منبع خودکار فقط TMDB؛ آپلود/پیست دستی با اولویت حفظ شده */
+  /* پوستر — v6.23: جست‌وجوی ویکی‌پدیا داخل مودال + TMDB + آپلود/پیست دستی */
   const [poster, setPoster] = useState<string | null>(null);
+  const [cands, setCands] = useState<PosterCand[]>([]); // نتایج جست‌وجوی پوستر
+  const [deadCands, setDeadCands] = useState<Record<string, true>>({}); // تصاویری که لود نشدند
+  const [searching, setSearching] = useState(false);
+  const [searchMsg, setSearchMsg] = useState<SearchMsg>("idle");
+  const [nativeTitle, setNativeTitle] = useState<string | null>(null); // عنوان بومی از TMDB — برای پرس‌وجو
+  const [extraLang, setExtraLang] = useState<string | null>(null); // زبان اصلی TMDB (ko/ja/…) — ویکیِ اضافه
+  const [urlDraft, setUrlDraft] = useState(""); // لینک مستقیم تصویر (fallback گوگل)
+  const [urlBusy, setUrlBusy] = useState(false);
+  const [urlErr, setUrlErr] = useState("");
   const [uploadNote, setUploadNote] = useState("");
   const [tmdbOpen, setTmdbOpen] = useState(false);
+  const searchSeqRef = useRef(0); // جوابِ جست‌وجوی کهنه (کاربر متن را عوض کرد) دور ریخته می‌شود
   /* v6.21 — شناسهٔ رکورد TMDB که با این فرم ذخیره می‌شود (تطبیق دائمی پوستر/خلاصه/تریلر) */
   const [tmdbRef, setTmdbRef] = useState<{ id: number; kind: "movie" | "tv" } | null>(null);
+
+  /* کاندیداهایی که تصویرشان واقعاً لود شده — عکس‌های مرده از شبکهٔ نتایج حذف می‌شوند */
+  const liveCands = cands.filter((c) => !deadCands[c.url]);
 
   /* نظر صوتی یا متنی */
   const [note, setNote] = useState("");
@@ -163,6 +195,16 @@ export default function AddDialog({
       setVoiceText(null);
     }
     setPoster(openItem?.poster ?? null);
+    setCands([]);
+    setDeadCands({});
+    setSearching(false);
+    setSearchMsg("idle");
+    setNativeTitle(null);
+    setExtraLang(null);
+    setUrlDraft("");
+    setUrlBusy(false);
+    setUrlErr("");
+    searchSeqRef.current += 1; // جست‌وجوی در جریانِ قبلی دیگر نتیجه‌اش وارد نمی‌شود
     setUploadNote("");
     setRecording(false);
     setRecSec(0);
@@ -373,11 +415,141 @@ export default function AddDialog({
     if (imp.origin) setOrigin(imp.origin);
     if (imp.kindLabel) setType(imp.kindLabel);
     setTmdbRef({ id: imp.tmdbId, kind: imp.tmdbKind });
+    /* v6.23 — عنوان بومی و زبان اصلی از خود انتخابگر TMDB می‌آیند؛ برای جست‌وجوی بعدی پوستر */
+    if (imp.originalTitle) setNativeTitle(imp.originalTitle);
+    if (imp.lang) setExtraLang(imp.lang);
     setUploadNote(
       `از TMDB وارد شد: ${imp.label} ✔${imp.replaced.length ? ` (جایگزین شد: ${imp.replaced.join("، ")})` : ""}`
     );
     setErr("");
     setTmdbOpen(false);
+  };
+
+  /* ---------- v6.23 — جست‌وجوی پوستر داخل مودال (ویکی‌پدیا به زبانِ خودِ اثر) ---------- */
+
+  /* عنوان بومی/اصلی از TMDB — بدون هیچ کلید یا سرویس تازه؛ دو مسیر:
+     ۱) اگر رکورد TMDB همین عنوان انتخاب شده، جزئیاتش (کش‌شده) عنوان اصلی را دارد؛
+     ۲) وگرنه جست‌وجوی TMDB با عنوان فرم — فقط وقتی شباهت عنوان بالاست قبول می‌شود
+        تا «عنوان اصلی فیلمِ دیگری» اشتباهی وارد جست‌وجو نشود. */
+  const resolveNativeTitle = async (): Promise<string | null> => {
+    const title = t.trim();
+    if (!title) return null;
+    if (nativeTitle) return nativeTitle;
+    try {
+      if (tmdbRef) {
+        const d = await fetchTmdbDetails(tmdbRef.kind, tmdbRef.id);
+        if (d?.originalTitle) {
+          setNativeTitle(d.originalTitle);
+          if (d.lang) setExtraLang(d.lang);
+          return d.originalTitle;
+        }
+      }
+      if (tmdbConfigured()) {
+        const want = type === "Cinema" ? "movie" : ["Series", "Mini series", "Anime", "Teenage"].includes(type) ? "tv" : undefined;
+        const hits = await searchTmdb(title, { year: formYear(year), want });
+        const best = hits[0];
+        if (best?.originalTitle) {
+          const sim = Math.max(titleSim(best.originalTitle, title), titleSim(best.title, title));
+          if (sim >= 0.75) {
+            setNativeTitle(best.originalTitle);
+            if (best.lang) setExtraLang(best.lang);
+            return best.originalTitle;
+          }
+        }
+      }
+    } catch {
+      /* عنوان بومی دستاورد جانبی است؛ شکستش جست‌وجوی پوستر را نمی‌شکند */
+    }
+    return null;
+  };
+
+  const searchPosters = async () => {
+    const title = t.trim();
+    if (!title) {
+      setErr("برای جستجوی پوستر، اول نام فیلم یا سریال را بنویس");
+      return;
+    }
+    const seq = ++searchSeqRef.current; // جست‌وجوی تازه — جواب‌های نوبت‌های قبلی دور ریخته می‌شود
+    setSearching(true);
+    setSearchMsg("idle");
+    setUploadNote("");
+    setErr("");
+    const nat = await resolveNativeTitle();
+    if (seq !== searchSeqRef.current) return;
+    const res = await searchPosterCandidates({
+      title,
+      nativeTitle: nat,
+      year: formYear(year),
+      origin,
+      type,
+      extraLang,
+      limit: 12,
+    });
+    if (seq !== searchSeqRef.current) return;
+    setCands(res.candidates);
+    setDeadCands({});
+    setSearchMsg(res.candidates.length ? "idle" : res.status === "error" ? "error" : "notfound");
+    setSearching(false);
+  };
+
+  /* ورود نام و برداشتن فوکوس → جست‌وجوی خودکار (فقط عنوانِ تازه و بدون پوستر؛
+     ویرایشِ رکوردِ موجود هرگز پوسترِ فعلی‌اش را عوض نمی‌کند) */
+  const onTitleBlur = () => {
+    const title = t.trim();
+    if (!openItem && !poster && !searching && title.length >= 2 && !cands.length) void searchPosters();
+  };
+
+  /* ---------- v6.23 — fallback گوگل: پرس‌وجو از فیلدهای فرم + عنوان بومی ---------- */
+  const googleQuery = () =>
+    googleImagesQuery({ t: t.trim(), year: formYear(year), origin, type }, nativeTitle);
+
+  /* ثبت لینک مستقیم تصویر (بعد از جست‌وجوی گوگل در تب دیگر) — با اعتبارسنجی واقعی:
+     لینک باید در <img> باز شود و حداقل اندازه را داشته باشد؛ URL صفحهٔ نتایج گوگل
+     پذیرفته نمی‌شود و خطای گویا می‌دهد. */
+  const applyPosterUrl = async () => {
+    const raw = urlDraft.trim();
+    setUrlErr("");
+    if (!raw) return;
+    let u: URL;
+    try {
+      u = new URL(raw);
+    } catch {
+      setUrlErr("لینک معتبر نیست — آدرس کامل تصویر (با https) را بگذار");
+      return;
+    }
+    if (!/^https?:$/.test(u.protocol)) {
+      setUrlErr("فقط لینک http/https تصویر قابل استفاده است");
+      return;
+    }
+    /* URL صفحهٔ نتایج گوگل ≠ لینک مستقیم تصویر — همان اشتباه رایج بعد از سرچ گوگل */
+    if (/(^|\.)google\./i.test(u.hostname) || /imgres|tbm=isch/i.test(u.search)) {
+      setUrlErr("این لینک صفحهٔ نتایج گوگل است، نه لینک مستقیم تصویر — روی تصویر راست‌کلیک کن و «کپی آدرس تصویر» را بزن");
+      return;
+    }
+    setUrlBusy(true);
+    const ok = await new Promise<boolean>((resolve) => {
+      const img = new Image();
+      const timer = setTimeout(() => resolve(false), 12000);
+      img.onload = () => {
+        clearTimeout(timer);
+        resolve(img.naturalWidth >= 50 && img.naturalHeight >= 50);
+      };
+      img.onerror = () => {
+        clearTimeout(timer);
+        resolve(false);
+      };
+      img.referrerPolicy = "no-referrer";
+      img.src = posterUrl(raw); // همان مسیری که هنگام نمایش طی می‌شود (پروکسی تصاویر ویکی/TMDB)
+    });
+    setUrlBusy(false);
+    if (!ok) {
+      setUrlErr("این لینک به‌عنوان تصویر باز نشد (یا تصویر بیش‌ازحد کوچک است) — لینک مستقیم فایل تصویر را بده");
+      return;
+    }
+    setPoster(raw);
+    setUploadNote("پوستر از لینک ثبت شد ✔");
+    setUrlDraft("");
+    setSearchMsg("idle");
   };
 
   /* ---------- آپلود دستی ---------- */
@@ -548,6 +720,7 @@ export default function AddDialog({
               maxLength={140}
               value={t}
               onChange={(e) => setT(e.target.value)}
+              onBlur={onTitleBlur}
               placeholder="مثلاً: Lovely Runner"
               className="min-w-0 flex-1"
             />
@@ -879,6 +1052,20 @@ export default function AddDialog({
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
+                  onClick={searchPosters}
+                  disabled={searching}
+                  className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent disabled:opacity-50"
+                >
+                  {searching ? (
+                    "در حال جستجو…"
+                  ) : (
+                    <>
+                      <MagnifyingGlass size={14} aria-hidden className="ph" /> جستجوی پوستر
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
                   onClick={() => setTmdbOpen(true)}
                   className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
                 >
@@ -893,7 +1080,7 @@ export default function AddDialog({
                 </button>
               </div>
               <p className="mt-1.5 text-[11.5px] leading-5 text-faint">
-                پوسترِ رسمی از رکورد انتخابی TMDB می‌آید (سرچ عمومی تصویر حذف شد تا عکس بازیگر یا فیلمِ دیگر نیاید).
+                با نام و سال از ویکی‌پدیا به زبانِ خودِ اثر جست‌وجو می‌شود (کره‌ای/ژاپنی/چینی/فارسی/انگلیسی) و عکس بازیگر و اسکرین‌شات‌ها فیلتر می‌شوند.
                 پوستر دلخواهت نبود؟ از «گزینه‌های پوستر» داخل پنجرهٔ TMDB یکی دیگر را انتخاب کن، یا تصویر را کپی کن و همین‌جا <b dir="ltr">Ctrl+V</b> بزن، فایل را آپلود کن یا روی کادر پوستر بکش و رها کن — انتخاب دستیِ تو حفظ می‌شود.
               </p>
               {uploadNote && <p className="mt-1 text-[12px] text-success">{uploadNote}</p>}
@@ -911,6 +1098,126 @@ export default function AddDialog({
             }}
           />
 
+          {/* ---------- نتایج جست‌وجوی پوستر (انتخاب فقط با کلیک کاربر) ---------- */}
+          {searching && (
+            <p className="mt-2.5 text-[12px] text-mute" role="status">
+              در حال جستجوی پوستر در ویکی‌پدیا…
+            </p>
+          )}
+          {!searching && nativeTitle && nativeTitle.trim() !== t.trim() && (
+            <p className="mt-2 text-[11.5px] leading-5 text-faint" dir="auto">
+              عنوان اصلی برای جست‌وجو: «<span dir="auto">{nativeTitle}</span>» (از TMDB)
+            </p>
+          )}
+          {!searching && liveCands.length > 0 && (
+            <div className="mt-2.5">
+              <div className="mb-1.5 text-[12px] text-mute">
+                پوسترهای پیدا شده — یکی را انتخاب کن:
+              </div>
+              {/* چیدمان شبکه‌ای پاسخ‌گو — پوستر انتخابی با حاشیهٔ رنگی متمایز می‌شود */}
+              <div className="grid grid-cols-3 gap-2.5 min-[520px]:grid-cols-4 min-[760px]:grid-cols-5">
+                {liveCands.map((c) => (
+                  <button
+                    key={c.url}
+                    type="button"
+                    title={c.label}
+                    aria-label={`انتخاب پوستر ${c.label}`}
+                    aria-pressed={poster === c.url}
+                    onClick={() => {
+                      setPoster(c.url);
+                      setUploadNote("");
+                      setErr("");
+                    }}
+                    className={`anim-in relative aspect-2/3 w-full overflow-hidden rounded-lg border-2 transition ${
+                      poster === c.url ? "border-accent" : "border-transparent hover:border-accent"
+                    }`}
+                  >
+                    <img
+                      src={posterUrl(c.url)}
+                      alt={c.label || "پوستر"}
+                      referrerPolicy="no-referrer"
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                      onError={(e) => {
+                        // خطای موقت (مثل ۴۲۹ ویکی‌مدیا) → یک بار دیگر تلاش کن، بعد حذف از لیست
+                        const img = e.currentTarget;
+                        if (!img.dataset.retried) {
+                          img.dataset.retried = "1";
+                          setTimeout(() => {
+                            img.src = img.src.includes("?") ? img.src + "&r=1" : img.src + "?r=1";
+                          }, 1500);
+                          return;
+                        }
+                        setDeadCands((f) => ({ ...f, [c.url]: true }));
+                      }}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {!searching && cands.length > 0 && liveCands.length === 0 && (
+            <div className="mt-2.5 rounded-xl border border-dashed border-accent/40 bg-accent/8 px-3.5 py-3 text-[12.5px] leading-6 text-warn">
+              نتایجی پیدا شد ولی تصاویرشان بارگذاری نشد (محدودیت موقت سرور تصاویر ویکی‌مدیا).
+              چند لحظه بعد دوباره «جستجوی پوستر» را بزن، یا تصویر را خودت آپلود کن.
+            </div>
+          )}
+          {!searching && liveCands.length === 0 && searchMsg === "notfound" && (
+            <div className="mt-2.5 rounded-xl border border-dashed border-accent/40 bg-accent/8 px-3.5 py-3 text-[12.5px] leading-6 text-warn">
+              برای «{t.trim()}» پوستری پیدا نشد. با دکمهٔ زیر در Google Images جست‌وجو کن، لینک مستقیم تصویر را کپی کن
+              و در کادر «لینک تصویر» پایین بگذار — یا تصویر را کپی و <b dir="ltr">Ctrl+V</b> بزن.
+            </div>
+          )}
+          {!searching && liveCands.length === 0 && searchMsg === "error" && (
+            <div className="mt-2.5 rounded-xl border border-dashed border-danger/40 bg-danger/8 px-3.5 py-3 text-[12.5px] leading-6 text-danger-soft">
+              جستجوی پوستر ممکن نشد (اتصال اینترنت را بررسی کن). می‌توانی دوباره امتحان کنی،
+              یا با جست‌وجوی گوگل لینک مستقیم تصویر را بیاوری.
+            </div>
+          )}
+
+          {/* ---------- fallback گوگل — وقتی نتیجهٔ مطمئنی نیست یا کاربر نتیجه را دوست ندارد ---------- */}
+          {!searching && (searchMsg !== "idle" || (cands.length > 0 && !hasStrongMatch(cands))) && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => openGoogleImages(googleQuery())}
+                className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
+              >
+                🔍 جست‌وجو در Google Images
+              </button>
+              <span className="text-[11px] leading-4 text-faint">
+                نتایج در تب جدید باز می‌شود؛ لینک مستقیم تصویر را کپی کن و در کادر زیر بگذار
+              </span>
+            </div>
+          )}
+
+          {/* ---------- لینک مستقیم تصویر (بعد از جست‌وجوی گوگل) — با اعتبارسنجی ---------- */}
+          <div className="mt-2.5 flex flex-wrap items-start gap-2">
+            <Input
+              dir="ltr"
+              type="url"
+              value={urlDraft}
+              onChange={(e) => setUrlDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void applyPosterUrl();
+                }
+              }}
+              placeholder="https://…/poster.jpg"
+              className="min-w-0 flex-1 basis-64"
+              aria-label="لینک مستقیم تصویر پوستر"
+            />
+            <button
+              type="button"
+              onClick={() => void applyPosterUrl()}
+              disabled={urlBusy || !urlDraft.trim()}
+              className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent disabled:opacity-50"
+            >
+              {urlBusy ? "بررسی تصویر…" : "ثبت لینک"}
+            </button>
+          </div>
+          {urlErr && <p className="mt-1.5 text-[12px] text-danger">{urlErr}</p>}
         </div>
 
         {err && <p className="mt-3 text-[13px] text-danger">{err}</p>}

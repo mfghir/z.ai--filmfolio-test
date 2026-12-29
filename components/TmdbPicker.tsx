@@ -26,6 +26,7 @@ import {
   tmdbPosterUrl,
   type TmdbDetails,
   type TmdbHit,
+  type TmdbVideoOption,
 } from "@/lib/tmdb";
 
 export type TmdbImport = {
@@ -62,6 +63,20 @@ const ORIGIN_OF_LANG: Record<string, string> = { ko: "ko", en: "hw", zh: "cn", j
 const genreKeyOf = (tmdbFa: string): string | null =>
   DEFAULT_GENRES.find((g) => normText(g.fa) === normText(tmdbFa) || titleSim(g.fa, tmdbFa) >= 0.8)?.key ?? null;
 
+/* v6.24 — نوع فرم → فیلتر نوع TMDB: فیلم و سریال از یکدیگر تفکیک می‌شوند
+   (نوعِ مطابق فرم در رتبه جلوتر است؛ نتایج نوع دیگر هم دیده می‌شوند — فقط پیشنهاد) */
+const KIND_WANT: Record<string, "movie" | "tv" | undefined> = {
+  Cinema: "movie",
+  Series: "tv",
+  "Mini series": "tv",
+  Anime: "tv",
+  Teenage: "tv",
+};
+/* v6.24 — دستهٔ کشور → زبان اصلی محتمل: امتیاز تطبیق سال/زبان دقیق‌تر می‌شود */
+const ORIGIN_LANG: Record<string, string | undefined> = { ko: "ko", hw: "en", cn: "zh", tw: "zh", jp: "ja", fa: "fa" };
+
+const ytUrl = (key: string) => `https://www.youtube.com/watch?v=${key}`;
+
 export default function TmdbPicker({
   current,
   onClose,
@@ -79,6 +94,8 @@ export default function TmdbPicker({
   const [loadingDetail, setLoadingDetail] = useState(false);
   /* v6.21 — پوسترِ انتخابی ادمین از میان گزینه‌های «همان رکورد»؛ null = پیش‌فرضِ خودکار */
   const [posterPick, setPosterPick] = useState<string | null>(null);
+  /* v6.24 — تریلر انتخابی ادمین از میان Trailer/Teaserهای «همان رکورد»؛ null = بهترین (اولِ لیست) */
+  const [trailerPick, setTrailerPick] = useState<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seqRef = useRef(0); // پاسخ‌های کهنهٔ دیبانس را دور می‌ریزد
 
@@ -94,7 +111,12 @@ export default function TmdbPicker({
     setMsg("");
     try {
       const year = /^\d{4}$/.test(current.year.trim()) ? Number(current.year.trim()) : null;
-      const r = await searchTmdb(nq, { year, lang: undefined });
+      /* v6.24 — سال/زبان/نوع فرم در رتبه‌بندی تأثیر دارند؛ هیچ نتیجه‌ای خودکار وارد نمی‌شود */
+      const r = await searchTmdb(nq, {
+        year,
+        lang: ORIGIN_LANG[current.origin],
+        want: KIND_WANT[current.type],
+      });
       if (seq !== seqRef.current) return; // جواب نوبتِ قدیمی — دور بریز
       setHits(r);
       setMsg(r.length ? "" : "نتیجه‌ای پیدا نشد — عنوان را با املای دیگر بنویس یا سال را بردار.");
@@ -121,6 +143,7 @@ export default function TmdbPicker({
     setLoadingDetail(true);
     setMsg("");
     setPosterPick(null); // انتخاب پوستر پیش‌فرض هر رکورد تازه
+    setTrailerPick(null); // انتخاب تریلر پیش‌فرض هر رکورد تازه
     try {
       const d = await fetchTmdbDetails(h.kind, h.id);
       setDetail(d);
@@ -146,12 +169,15 @@ export default function TmdbPicker({
 
   const confirm = (d: TmdbDetails) => {
     const chosen = posterPick ?? d.posterPath;
+    /* v6.24 — تریلر = انتخاب ادمین از گزینه‌های همان رکورد؛ پیش‌فرض بهترین (Trailer رسمی).
+       اگر TMDB هیچ Trailer/Teaser نداشت → "" (فیلد خالی — هیچ جست‌وجوی عمومی اجرا نمی‌شود) */
+    const vid: TmdbVideoOption | undefined = d.trailerOptions[trailerPick ?? 0];
     const imp: TmdbImport = {
       poster: tmdbPosterUrl(chosen),
       summary: d.overview,
       isFaOverview: d.isFa,
-      trailer: d.trailerUrl ?? "",
-      trailerFound: !!d.trailerUrl,
+      trailer: vid ? ytUrl(vid.key) : "",
+      trailerFound: !!vid,
       year: d.year,
       rating: d.rating != null ? String(d.rating) : null,
       genre: d.genresFa.map(genreKeyOf).find(Boolean) ?? null,
@@ -296,6 +322,40 @@ export default function TmdbPicker({
                   ))}
                 </div>
               </div>
+            )}
+
+            {/* v6.24 — گزینه‌های تریلر «همان رکورد»: فقط Trailer/Teaser یوتیوب خودِ همین شناسه؛
+                ادمین می‌بیند و انتخاب می‌کند — Clip/Interview/BTS/Review از اساس این‌جا نیستند */}
+            {detail.trailerOptions.length > 0 && (
+              <div className="mt-2.5">
+                <div className="mb-1 text-[11px] font-bold text-faint">
+                  تریلرهای همین {detail.kind === "movie" ? "فیلم" : "سریال"} در TMDB — یکی را انتخاب کن:
+                </div>
+                <div className="thin-scroll flex max-h-[120px] flex-col gap-1.5 overflow-y-auto pe-1">
+                  {detail.trailerOptions.map((v, i) => (
+                    <button
+                      key={v.key}
+                      type="button"
+                      onClick={() => setTrailerPick(i)}
+                      className={`flex cursor-pointer items-center gap-2 rounded-xl border px-2.5 py-1.5 text-start text-[11.5px] transition ${
+                        (trailerPick ?? 0) === i ? "border-accent bg-accent/8" : "border-line bg-card hover:border-accent/60"
+                      }`}
+                    >
+                      <span className={`size-2 shrink-0 rounded-full ${(trailerPick ?? 0) === i ? "bg-accent" : "bg-line"}`} aria-hidden />
+                      <b className="shrink-0 text-faint" dir="ltr">{v.type === "Trailer" ? "Trailer" : "Teaser"}</b>
+                      {v.official && <span className="shrink-0 rounded-full bg-success/12 px-1.5 py-0.5 text-[9.5px] font-bold text-success">رسمی</span>}
+                      {v.lang && <span className="shrink-0 rounded-full bg-card px-1.5 py-0.5 text-[9.5px] font-bold text-faint" dir="ltr">{v.lang}</span>}
+                      <span className="min-w-0 truncate text-mute" dir="auto" title={v.name}>{v.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {detail.trailerOptions.length === 0 && (
+              <p className="mt-2 text-[11px] leading-6 text-faint">
+                در TMDB همین رکورد هیچ Trailer/Teaser یوتیوبی ثبت نشده — تریلر خالی می‌ماند
+                (جست‌وجوی عمومی اجرا نمی‌شود)؛ می‌توانی لینک را دستی بگذاری.
+              </p>
             )}
 
             {replacedFields(detail).length > 0 && (

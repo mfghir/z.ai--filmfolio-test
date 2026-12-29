@@ -24,7 +24,7 @@ import type { Item, Label, Store, StateKey } from "@/lib/types";
 import { allGenres, allOrigins, allStates, allTypes } from "@/lib/storage";
 import { uploadPosterFile } from "@/lib/db";
 import { posterUrl } from "@/lib/utils";
-import { fetchTmdbDetails, searchTmdb, titleSim, tmdbConfigured } from "@/lib/tmdb"; // v6.23 — فقط برای «عنوان بومی»
+import { fetchTmdbDetails, searchTmdb, titleSim, tmdbConfigured, tmdbErrorText } from "@/lib/tmdb"; // v6.24 — عنوان بومی + دریافت مجدد دقیق
 import {
   googleImagesQuery,
   hasStrongMatch,
@@ -117,6 +117,11 @@ export default function AddDialog({
   const searchSeqRef = useRef(0); // جوابِ جست‌وجوی کهنه (کاربر متن را عوض کرد) دور ریخته می‌شود
   /* v6.21 — شناسهٔ رکورد TMDB که با این فرم ذخیره می‌شود (تطبیق دائمی پوستر/خلاصه/تریلر) */
   const [tmdbRef, setTmdbRef] = useState<{ id: number; kind: "movie" | "tv" } | null>(null);
+  /* v6.24 — وضعیت «دریافت مجدد خلاصه/تریلر از TMDB» داخل فرم:
+     فقط با شناسهٔ ذخیره‌شده؛ بازنویسی فیلد پرشده فقط با تأیید صریح ادمین */
+  const [refetchBusy, setRefetchBusy] = useState(false);
+  const [refetchMsg, setRefetchMsg] = useState<{ text: string; tone: "ok" | "warn" | "err" } | null>(null);
+  const [refetchConfirm, setRefetchConfirm] = useState<string>(""); // نام فیلدهایی که جایگزین می‌شوند
 
   /* کاندیداهایی که تصویرشان واقعاً لود شده — عکس‌های مرده از شبکهٔ نتایج حذف می‌شوند */
   const liveCands = cands.filter((c) => !deadCands[c.url]);
@@ -212,6 +217,9 @@ export default function AddDialog({
     setPendingVoice(null);
     setTranscript("");
     setTmdbOpen(false);
+    setRefetchBusy(false);
+    setRefetchMsg(null);
+    setRefetchConfirm("");
     /* v6.21 — شناسهٔ TMDB رکورد فعلی حفظ می‌شود تا ویرایش‌های بعدی هم به همان منبع گره بمانند */
     setTmdbRef(
       openItem && openItem.tmdbId != null && (openItem.tmdbKind === "movie" || openItem.tmdbKind === "tv")
@@ -421,8 +429,52 @@ export default function AddDialog({
     setUploadNote(
       `از TMDB وارد شد: ${imp.label} ✔${imp.replaced.length ? ` (جایگزین شد: ${imp.replaced.join("، ")})` : ""}`
     );
+    setRefetchMsg(null); // پیام‌های دریافت قبلی پاک — منبع تازه جایگزین شد
     setErr("");
     setTmdbOpen(false);
+  };
+
+  /* ---------- v6.24 — دریافت مجدد خلاصه/تریلر فقط از رکورد TMDB ذخیره‌شده ----------
+     · هیچ جست‌وجوی عنوانی این‌جا نیست — فقط endpoint همان شناسه.
+     · فیلدهای خالی مستقیم پر می‌شوند؛ فیلد پرشده فقط با تأیید صریح ادمین بازنویسی می‌شود.
+     · اگر TMDB نبود → فیلد خالی می‌ماند و پیام روشن می‌دهد (خالی بهتر از اشتباه). */
+  const doRefetchFromTmdb = async (overwrite: boolean) => {
+    if (!tmdbRef || refetchBusy) return;
+    setRefetchBusy(true);
+    setRefetchMsg(null);
+    setRefetchConfirm("");
+    try {
+      const d = await fetchTmdbDetails(tmdbRef.kind, tmdbRef.id);
+      const willReplace: string[] = [];
+      if (d.overview && summary.trim()) willReplace.push("خلاصه");
+      if (d.trailerOptions.length && trailer.trim()) willReplace.push("تریلر");
+      if (willReplace.length && !overwrite) {
+        setRefetchBusy(false);
+        setRefetchConfirm(willReplace.join(" و "));
+        return; // منتظر تأیید ادمین — هیچ فیلدی هنوز عوض نشده
+      }
+      const parts: string[] = [];
+      if (d.overview) {
+        setSummary(d.overview);
+        parts.push(d.isFa ? `خلاصهٔ فارسی TMDB (رکورد #${d.id}) وارد شد` : "خلاصهٔ فارسی در TMDB نبود — متن زبان اصلی همان رکورد وارد شد");
+      } else {
+        setSummary("");
+        parts.push("در TMDB همین رکورد خلاصه‌ای ثبت نشده — خلاصه خالی ماند");
+      }
+      const vid = d.trailerOptions[0]; // بهترین: Trailer رسمی > Teaser (قواعد سخت‌گیرانه)
+      if (vid) {
+        setTrailer(`https://www.youtube.com/watch?v=${vid.key}`);
+        parts.push(`تریلر TMDB وارد شد (${vid.type === "Trailer" ? "Trailer" : "Teaser"}${vid.official ? " رسمی" : ""})`);
+      } else {
+        setTrailer("");
+        parts.push("در TMDB همین رکورد تریلری ثبت نشده — تریلر خالی ماند");
+      }
+      setRefetchMsg({ text: parts.join(" · "), tone: "ok" });
+    } catch (e) {
+      setRefetchMsg({ text: tmdbErrorText(e), tone: "err" });
+    } finally {
+      setRefetchBusy(false);
+    }
   };
 
   /* ---------- v6.23 — جست‌وجوی پوستر داخل مودال (ویکی‌پدیا به زبانِ خودِ اثر) ---------- */
@@ -730,6 +782,53 @@ export default function AddDialog({
           </div>
         </div>
 
+        {/* v6.24 — نوار وضعیت منبع متادیتا: شناسهٔ TMDB ذخیره‌شده + دریافت مجدد با تأیید + پاک‌کردن */}
+        <div className="mt-3 rounded-xl border border-line bg-panel px-3.5 py-2.5">
+          {tmdbRef ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-card px-2.5 py-0.5 text-[11px] font-bold text-ink" dir="ltr">
+                TMDB #{tmdbRef.id} · {tmdbRef.kind === "movie" ? "movie" : "tv"}
+              </span>
+              <span className="min-w-0 flex-1 text-[11.5px] leading-5 text-faint">
+                منبع خلاصه/تریلر: همین رکورد TMDB — واکشی فقط با همین شناسه، بدون جست‌وجوی عنوانی.
+              </span>
+              <Button
+                type="button"
+                variant="secondary"
+                className="shrink-0 px-3 py-1.5 text-[12px]"
+                onClick={() => void doRefetchFromTmdb(false)}
+                disabled={refetchBusy}
+              >
+                {refetchBusy ? "در حال دریافت…" : "دریافت مجدد خلاصه و تریلر"}
+              </Button>
+            </div>
+          ) : openItem ? (
+            <p className="text-[11.5px] leading-6 text-warn">
+              این رکورد شناسهٔ TMDB ندارد — خلاصه/تریلر خودکار از منبع نامطمئن (جست‌وجوی عنوانی) انجام نمی‌شود.
+              با دکمهٔ TMDB رکورد درست را پیدا و انتخاب کن تا شناسه ذخیره شود؛ نتایج جست‌وجو فقط پیشنهادند و انتخابِ نهایی با توست.
+            </p>
+          ) : null}
+          {refetchConfirm && (
+            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-warn/8 px-2.5 py-2 text-[11.5px] leading-5 text-warn">
+              <span>با دریافت مجدد، «{refetchConfirm}» فعلیِ فرم جایگزین می‌شود — تأیید؟</span>
+              <Button type="button" variant="secondary" className="shrink-0 px-3 py-1 text-[12px]" onClick={() => void doRefetchFromTmdb(true)}>
+                بله، جایگزین کن
+              </Button>
+              <button type="button" className="cursor-pointer text-[11.5px] text-faint hover:text-mute" onClick={() => setRefetchConfirm("")}>
+                انصراف
+              </button>
+            </div>
+          )}
+          {refetchMsg && (
+            <p className={`mt-1.5 text-[11.5px] leading-5 ${refetchMsg.tone === "err" ? "text-danger-soft" : refetchMsg.tone === "warn" ? "text-warn" : "text-success"}`}>
+              {refetchMsg.tone === "err" ? "⚠ " : "✔ "}{refetchMsg.text}
+            </p>
+          )}
+          {!tmdbConfigured() && (
+            <p className="mt-1.5 text-[11px] leading-5 text-faint">کلید TMDB تنظیم نشده — دریافت خودکار فعلاً غیرفعال است؛ ورود دستی همچنان کار می‌کند.</p>
+          )}
+        </div>
+
         <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
           <div className="text-[13px] text-mute">
             کشور (دستهٔ اصلی)
@@ -810,9 +909,23 @@ export default function AddDialog({
           </label>
         </div>
 
-        {/* v6.15 — لینک تریلر: خالی بماند، مودال جزئیات دکمهٔ «یافتن تریلر در یوتیوب» می‌گذارد */}
+        {/* v6.15 — لینک تریلر: خالی بماند، مودال جزئیات زنجیرهٔ دستی > TMDB(شناسه) > نقشهٔ ثابت را اجرا می‌کند */}
         <label className="mt-4 block text-[13px] text-mute">
-          لینک تریلر <small>(اختیاری — یوتیوب یا هر سایت ویدیو)</small>
+          <span className="flex flex-wrap items-center gap-2">
+            لینک تریلر <small>(اختیاری — یوتیوب یا هر سایت ویدیو)</small>
+            {trailer.trim() && (
+              <button
+                type="button"
+                onClick={() => {
+                  setTrailer("");
+                  setRefetchMsg({ text: "تریلر پاک شد — با ثبت فرم از رکورد حذف می‌شود؛ بعداً می‌توانی از TMDB یا دستی دوباره بگذاری", tone: "warn" });
+                }}
+                className="ms-auto cursor-pointer text-[11px] text-faint transition hover:text-danger"
+              >
+                <Trash size={12} aria-hidden className="ph" /> پاک‌کردن تریلر
+              </button>
+            )}
+          </span>
           <Input
             dir="ltr"
             type="url"
@@ -860,9 +973,24 @@ export default function AddDialog({
           </div>
         </div>
 
-        {/* خلاصهٔ داستان — در مودال جزئیات مثل صفحهٔ فیلم سایت‌های دانلود نشان داده می‌شود */}
+        {/* خلاصهٔ داستان — دستی یا از رکورد TMDB ذخیره‌شده؛ هیچ فال‌بک عنوانی خودکار وجود ندارد (v6.24) */}
         <label className="mt-4 block text-[13px] text-mute">
-          خلاصهٔ داستان <small>(اختیاری — اگر خالی بماند، خلاصهٔ همان رکورد از TMDB یا برای عنوان‌های قدیمی از ویکی‌پدیا گرفته می‌شود)</small>
+          <span className="flex flex-wrap items-center gap-2">
+            خلاصهٔ داستان
+            <small>(اختیاری — دستی یا از رکورد TMDB ذخیره‌شده؛ بدون شناسه، هیچ خلاصهٔ عنوانیِ خودکار نمی‌آید)</small>
+            {summary.trim() && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSummary("");
+                  setRefetchMsg({ text: "خلاصه پاک شد — با ثبت فرم از رکورد حذف می‌شود؛ بعداً می‌توانی از TMDB یا دستی دوباره بگذاری", tone: "warn" });
+                }}
+                className="ms-auto cursor-pointer text-[11px] text-faint transition hover:text-danger"
+              >
+                <Trash size={12} aria-hidden className="ph" /> پاک‌کردن خلاصه
+              </button>
+            )}
+          </span>
           <Textarea
             dir="auto"
             rows={3}

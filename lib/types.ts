@@ -21,7 +21,7 @@ export type Item = {
   genre?: string; // کلید ژانر (g-*) — از دیتاست رسمی IMDb یا انتخاب کاربر (v5.0)
   imdb?: number; // امتیاز IMDb — از دیتاست رسمی IMDb یا ورود دستی (v5.0)
   imdbVotes?: number; // تعداد رأی‌های ثبت‌شدهٔ IMDb (v5.0)
-  summary?: string | null; // خلاصهٔ داستان — ورود دستی؛ در نبودش از ویکی‌پدیا گرفته می‌شود (v5.1)
+  summary?: string | null; // خلاصهٔ داستان — ورود دستی یا از رکورد TMDB ذخیره‌شده؛ بدون شناسه، هیچ خلاصهٔ عنوانیِ خودکار نمی‌آید (v6.24)
   myRating?: number | null; // امتیاز شخصی ۰ تا ۱۰ — اختیاری، جدا از IMDb (v6.0)
   watchedDate?: string | null; // تاریخ تماشا به‌صورت ISO (yyyy-mm-dd) — اختیاری (v6.0)
   trailer?: string | null; // لینک تریلر (یوتیوب یا هر سایت) — اختیاری؛ خالی = دکمهٔ جست‌وجوی خودکار (v6.15)
@@ -53,7 +53,7 @@ export type Filter = {
   genre: string; // "all" یا کلید ژانر (v5.0)
   q: string;
   sort: "alpha" | "year" | "yearOld" | "added" | "imdb" | "watched"; // v6.19 + watched = آخرین تماشا
-  rateMin?: string; // v6.19 — حداقل «امتیاز من»: "all" | "7" | "8" | "9"
+  rateMin?: string; // v6.19 — حداقل «امتیاز من": "all" | "7" | "8" | "9"
 };
 
 /* ---------- لیست‌های کاربری (v6.0 — §۵٫۴ سند design.me) ---------- */

@@ -30,7 +30,19 @@ export type Item = {
      ویرایش دستیِ پوستر/خلاصه این شناسه را پاک نمی‌کند — تطبیق با منبع حفظ می‌ماند. */
   tmdbId?: number | null;
   tmdbKind?: "movie" | "tv" | null;
+  /* v6.25 — منبع ثبت هر بخش رسانه‌ای؛ برای نمایش «وضعیت + منبع» در فرم و مودال جزئیات.
+     tmdb = از رکورد TMDB ذخیره‌شده | manual = ورود/آپلود/لینک دستی | wiki = انتخاب از نتایج ویکی‌پدیا
+     | legacy = مقدار قدیمی‌تر از ورود این فیلدها — منبعش قابل اثبات نیست («نیازمند بررسی»).
+     اختیاری و بدون Migration: رکوردهای قدیمی بدون این فیلدها فقط برچسب «نیازمند بررسی» می‌گیرند؛
+     هیچ دیتای موجودی حذف یا بازنویسی نمی‌شود. */
+  posterSrc?: MediaSrc | null;
+  summarySrc?: MediaSrc | null;
+  summaryLang?: "fa" | "en" | null; // زبان خلاصهٔ ثبت‌شده از TMDB (فارسی/اصلی)
+  trailerSrc?: MediaSrc | null;
 };
+
+/* منبع ثبت یک بخش رسانه‌ای — v6.25 (بالا را ببین) */
+export type MediaSrc = "tmdb" | "manual" | "wiki" | "legacy";
 
 export type Label = { key: string; fa: string };
 
@@ -53,7 +65,7 @@ export type Filter = {
   genre: string; // "all" یا کلید ژانر (v5.0)
   q: string;
   sort: "alpha" | "year" | "yearOld" | "added" | "imdb" | "watched"; // v6.19 + watched = آخرین تماشا
-  rateMin?: string; // v6.19 — حداقل «امتیاز من»: "all" | "7" | "8" | "9"
+  rateMin?: string; // v6.19 — حداقل «امتیاز من": "all" | "7" | "8" | "9"
 };
 
 /* ---------- لیست‌های کاربری (v6.0 — §۵٫۴ سند design.me) ---------- */

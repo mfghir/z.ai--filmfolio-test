@@ -172,15 +172,19 @@ const yearOf = (r: RawSearchItem) => {
 const titleOf = (r: RawSearchItem) => r.title ?? r.name ?? "";
 const origTitleOf = (r: RawSearchItem) => r.original_title ?? r.original_name ?? titleOf(r);
 
-/* امتیاز تطبیق نتیجه با پرس‌وجو — ترکیب شباهت عنوان، سال، زبان و نوع */
+/* امتیاز تطبیق نتیجه با پرس‌وجو — ترکیب شباهت عنوان، سال، زبان و نوع
+   v6.24 — تفکیک فیلم/سریال واقعی شد: پاداش نوع فقط به نتیجهٔ هم‌نوع، جریمه به
+   نتیجهٔ ناهمنوع؛ «تطبیق قطعی» هم بدون خواندن نوع صادر نمی‌شود — فیلم و سریال
+   هم‌نام هرگز نتیجهٔ قطعی یکدیگر تلقی نمی‌شوند (فقط پیشنهاد برای تأیید ادمین). */
 function matchScore(r: RawSearchItem, q: string, year: number | null, lang: string | undefined, kindWanted?: "movie" | "tv") {
+  const rKind: "movie" | "tv" = r.title != null ? "movie" : "tv";
   const t = Math.max(titleSim(titleOf(r), q), titleSim(origTitleOf(r), q));
   const ry = yearOf(r);
   const dy = year != null && ry != null ? Math.abs(ry - year) : null;
   const yearScore = year == null ? 0.2 : dy == null ? 0 : dy === 0 ? 1 : dy === 1 ? 0.7 : dy === 2 ? 0.4 : 0;
   const langScore = lang && r.original_language === lang ? 0.3 : 0;
-  const kindScore = kindWanted ? 0.2 : 0;
-  const exact = t >= 0.99 && (year == null || yearScore >= 0.7);
+  const kindScore = kindWanted ? (rKind === kindWanted ? 0.3 : -0.5) : 0;
+  const exact = t >= 0.99 && (year == null || yearScore >= 0.7) && (!kindWanted || rKind === kindWanted);
   return { score: t * 2 + yearScore + langScore + kindScore, exact };
 }
 
@@ -267,8 +271,10 @@ export type TmdbDetails = {
   posterOptions: { path: string; lang: string }[];
   genresFa: string[]; // نام ژانرها به فارسی (از TMDB)
   rating: number | null; // امتیاز ۰..۱۰
-  trailerUrl: string | null; // یوتیوب رسمی «Trailer»
+  trailerUrl: string | null; // یوتیوب رسمی «Trailer» — بهترین طبق قواعد سخت‌گیرانه
   trailerLabel: string;
+  /* v6.24 — همهٔ Trailer/Teaserهای خودِ همین رکورد (مرتب‌شده) — ادمین می‌بیند و انتخاب می‌کند */
+  trailerOptions: TmdbVideoOption[];
 };
 
 type RawDetails = RawSearchItem & {
@@ -283,6 +289,19 @@ type RawDetails = RawSearchItem & {
 
 export const tmdbPosterUrl = (path: string | null): string | null =>
   path ? `https://image.tmdb.org/t/p/original${path}` : null;
+
+/* v6.24 — خلاصهٔ فقط از «همین رکورد»: فارسی همان شناسه > انگلیسی همان شناسه > خالی.
+   هیچ جایگزینی از ویکی‌پدیا یا جست‌وجوی عمومی این‌جا نیست — خالی بهتر از خلاصهٔ فیلمِ دیگر است. */
+export function pickSummary(
+  faOverview?: string | null,
+  enOverview?: string | null
+): { text: string; isFa: boolean } {
+  const fa = (faOverview ?? "").trim();
+  const en = (enOverview ?? "").trim();
+  if (fa) return { text: fa, isFa: true };
+  if (en) return { text: en, isFa: false };
+  return { text: "", isFa: false }; // فیلد خالی می‌ماند
+}
 
 /* انتخاب بهترین پوستر از لیست تصاویر: فارسی > انگلیسی > بدون متن، با وزن رأی‌ها */
 function pickPoster(fa: RawDetails | null, en: RawDetails | null): { path: string | null; lang: string } {
@@ -325,29 +344,85 @@ export function posterOptionsOf(fa: RawDetails | null, en: RawDetails | null, fa
   return out;
 }
 
-/* ترتیب ترجیح تریلر: رسمی > نوع Trailer > Teaser؛ زبان fa > en > بقیه؛ جدیدتر اول */
+/* ---------- v6.24 — ویدئوهای همان رکورد: فیلتر، ترتیب و گزینه‌ها ----------
+   قواعد:
+   · فقط ویدئوهای endpoint خودِ همین شناسه — هیچ جست‌وجوی عمومی/عنوانی این‌جا نیست.
+   · فقط YouTube Trailer و Teaser؛ Clip / Featurette / Interview / Behind the
+     Scenes / Review و ویدئوهای طرفداران از اساس بیرون‌اند.
+   · Teaser فقط وقتی پذیرفته می‌شود که هیچ Trailer نباشد — اولویت نوع «سخت» است:
+     حتی Teaserِ رسمی هم جلوتر از Trailer غیررسمی نمی‌آید (اشکال نسخهٔ قبلی همین بود).
+   · بعدِ نوع: رسمی > زبان (fa > en > بقیه) > جدیدتر.
+   · ویدئوها از دو واکشی fa/en می‌آیند — کلید تکراری دپلیکیت می‌شود. */
+export type TmdbVideoOption = {
+  key: string;
+  name: string;
+  type: "Trailer" | "Teaser";
+  official: boolean;
+  lang: string;
+  publishedAt: string;
+};
+
+export function collectVideos(fa: RawDetails | null, en: RawDetails | null): TmdbVideoOption[] {
+  const seen = new Set<string>();
+  const out: TmdbVideoOption[] = [];
+  for (const src of [fa, en]) {
+    for (const v of src?.videos?.results ?? []) {
+      if (v.site !== "YouTube" || !v.key) continue;
+      if (v.type !== "Trailer" && v.type !== "Teaser") continue;
+      if (seen.has(v.key)) continue; // همان ویدئو در هر دو واکشی زبانی — یک‌بار
+      seen.add(v.key);
+      out.push({
+        key: v.key,
+        name: v.name ?? "",
+        type: v.type,
+        official: !!v.official,
+        lang: v.iso_639_1 ?? "",
+        publishedAt: v.published_at ?? "",
+      });
+    }
+  }
+  return out;
+}
+
+const videoLangW = (l: string): number => (l === "fa" ? 3 : l === "en" ? 2 : 0);
+
+export function rankVideos(vs: TmdbVideoOption[]): TmdbVideoOption[] {
+  return [...vs].sort((a, b) => {
+    const ta = a.type === "Trailer" ? 1 : 0;
+    const tb = b.type === "Trailer" ? 1 : 0;
+    if (ta !== tb) return tb - ta; // Trailer همیشه جلوتر از Teaser — بدون استثنا
+    if (a.official !== b.official) return Number(b.official) - Number(a.official);
+    if (videoLangW(a.lang) !== videoLangW(b.lang)) return videoLangW(b.lang) - videoLangW(a.lang);
+    return b.publishedAt.localeCompare(a.publishedAt); // جدیدتر اول
+  });
+}
+
 function pickTrailer(fa: RawDetails | null, en: RawDetails | null): { url: string | null; label: string } {
-  const vids = [...(fa?.videos?.results ?? []), ...(en?.videos?.results ?? [])]
-    .filter((v) => v.site === "YouTube" && (v.type === "Trailer" || v.type === "Teaser") && v.key)
-    .map((v) => ({ ...v, w: (v.type === "Trailer" ? 4 : 2) + (v.official ? 2 : 0) + (v.iso_639_1 === "fa" ? 1.5 : v.iso_639_1 === "en" ? 1 : 0) }))
-    .sort((a, b) => b.w - a.w || (b.published_at ?? "").localeCompare(a.published_at ?? ""));
-  const v = vids[0];
+  const v = rankVideos(collectVideos(fa, en))[0];
   return v ? { url: `https://www.youtube.com/watch?v=${v.key}`, label: v.name } : { url: null, label: "" };
 }
 
-/* جزئیات کامل با یک ID — دو نوبت موازی fa/en برای خلاصهٔ بومی و پوسترهای زبانی */
+/* جزئیات کامل با یک ID — دو نوبت موازی fa/en برای خلاصهٔ بومی و پوسترهای زبانی.
+   v6.24 — کش همین‌جا به‌صورت طبیعی بر اساس kind+id+language است (کلید = مسیر+پارامترها)،
+   پس خلاصه/تریلر یک فیلم هرگز در واکشی فیلم دیگر دوباره استفاده نمی‌شود.
+   include_video_language — ویدئوها به‌صورت پیش‌فرض فقط به زبان درخواست+انگلیسی می‌آیند؛
+   برای تریلرهای رسمی کره‌ای/ژاپنی/چینیِ اپ صریحاً زبان‌های اصلی هم خواسته می‌شود
+   (همان رکورد، همان شناسه — فقط پوشش زبانی کامل‌تر). */
 export async function fetchTmdbDetails(kind: "movie" | "tv", id: number): Promise<TmdbDetails> {
-  const q = (lang: string) => ({ language: lang, append_to_response: "videos,images,external_ids", include_image_language: "fa,en,null" });
+  const q = (lang: string) => ({
+    language: lang,
+    append_to_response: "videos,images,external_ids",
+    include_image_language: "fa,en,null",
+    include_video_language: "fa,en,null,ko,ja,zh",
+  });
   const [fa, en] = await Promise.all([
     tmdbGet<RawDetails>(`/${kind}/${id}`, q("fa-IR")).catch(() => null),
     tmdbGet<RawDetails>(`/${kind}/${id}`, q("en-US")),
   ]);
   const src = fa ?? en;
-  const faOverview = (fa?.overview ?? "").trim();
-  const enOverview = (en?.overview ?? "").trim();
   const poster = pickPoster(fa, en);
   const trailer = pickTrailer(fa, en);
-  const date = src?.release_date ?? src?.first_air_date ?? "";
+  const sum = pickSummary(fa?.overview, en?.overview); // فارسی همان رکورد > انگلیسی همان رکورد > خالی
   return {
     kind,
     id,
@@ -355,8 +430,8 @@ export async function fetchTmdbDetails(kind: "movie" | "tv", id: number): Promis
     originalTitle: origTitleOf(src ?? {}),
     year: yearOf(src ?? {}),
     lang: src?.original_language ?? "",
-    overview: faOverview || enOverview,
-    isFa: !!faOverview,
+    overview: sum.text,
+    isFa: sum.isFa,
     posterPath: poster.path,
     posterLang: poster.lang,
     posterOptions: posterOptionsOf(fa, en, poster.path),
@@ -364,6 +439,7 @@ export async function fetchTmdbDetails(kind: "movie" | "tv", id: number): Promis
     rating: src?.vote_average != null && src.vote_average > 0 ? Math.round(src.vote_average * 10) / 10 : null,
     trailerUrl: trailer.url,
     trailerLabel: trailer.label,
+    trailerOptions: rankVideos(collectVideos(fa, en)),
   };
 }
 

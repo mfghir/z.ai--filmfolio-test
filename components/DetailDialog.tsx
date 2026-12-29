@@ -24,13 +24,12 @@ import {
 } from "@/lib/constants";
 import { movieComments, movieVotes, loadUsers, type AppUser } from "@/lib/storage";
 import { renderWithMentions } from "@/lib/mentions";
-import { wikiSummary, type WikiSummary } from "@/lib/wiki";
 import { trailerSearchUrl } from "@/lib/utils";
 import {
   fetchTmdbDetails,
   tmdbConfigured,
   tmdbErrorText,
-} from "@/lib/tmdb"; // v6.21 — خلاصه/تریلر با شناسهٔ رکورد TMDB
+} from "@/lib/tmdb"; // v6.24 — خلاصه/تریلر فقط با شناسهٔ رکورد TMDB؛ بدون فال‌بک عنوانی
 import {
   manualTrailer,
   staticTrailer,
@@ -39,13 +38,16 @@ import {
   ytEmbedUrl,
 } from "@/lib/trailers"; // v6.21 — زنجیرهٔ تریلر: دستی > TMDB-by-ID > نقشهٔ ثابت کاتالوگ
 
-/* مودال جزئیات عنوان — v6.21:
+/* مودال جزئیات عنوان — v6.24:
    · تریلر به‌صورت «فاساد» (بندانگشتی یوتیوب + دکمهٔ پخش) — با کلیک پخش‌کننده جایگزین می‌شود؛
      منبع تریلر به‌ترتیب: لینک دستی صاحب لیست > endpoint videos رکورد TMDB (با شناسهٔ ذخیره‌شده)
      > نقشهٔ ثابت کاتالوگ (data/trailers.json) > حالت ناموجود با لینک جست‌وجوی دستی.
      هیچ سرچ متنی یوتیوب به‌عنوان جایگزین خودکار اجرا نمی‌شود.
-   · خلاصه: رکورد دارای شناسهٔ TMDB → endpoint خود همان رکورد؛ عنوان‌های قدیمی → ویکی‌پدیا.
-     v6.16.4 — بندانگشتی از پروکسی تصویر wsrv.nl هم می‌آید (شبکه‌های بدون دسترسی به ytimg)،
+   · خلاصه: فقط از رکورد TMDB ذخیره‌شده (همان شناسه) — فارسی > انگلیسی > خالی.
+     v6.24 — فال‌بک ویکی‌پدیا/جست‌وجوی عنوانی کامل حذف شد: «تطبیق قطعی» از راه عنوان قابل
+     اثبات نیست (بازسازی/هم‌نام/فصل مشابه رد می‌شدند)؛ نتیجهٔ خالی بهتر از خلاصهٔ فیلمِ دیگر است.
+     برای رکوردهای قدیمیِ بدون شناسه، راه درست انتخاب صریح رکورد TMDB در فرم ویرایش است.
+   · v6.16.4 — بندانگشتی از پروکسی تصویر wsrv.nl هم می‌آید (شبکه‌های بدون دسترسی به ytimg)،
      فال‌بک‌ها گرادیانی و خوش‌ظاهرند و ارتفاع باکس با max-h مهار می‌شود.
    · «اطلاعات فیلم» و «نظر من» دو کارت تمام‌عرض زیر هم‌اند (بان‌های افقی) — v6.16.3.
    · بازخورد بینندگان (رأی + کامنت‌ها) بخش مستقل خودش است. */
@@ -141,10 +143,9 @@ export default function DetailDialog({
   onEdit: (it: Item) => void;
   onDelete: (it: Item) => void;
 }) {
-  /* خلاصهٔ خودکار — undefined = در حال دریافت، null = پیدا نشد
-     v6.21 — برای رکوردهایی که شناسهٔ TMDB دارند: خلاصه از endpoint خود همان رکورد
-     (با id) می‌آید؛ ویکی‌پدیا فقط برای عنوان‌های قدیمیِ بدون شناسه به‌کار می‌رود */
-  const [wiki, setWiki] = useState<WikiSummary | undefined>(undefined);
+  /* خلاصهٔ خودکار — فقط از رکورد TMDB ذخیره‌شده
+     v6.24 — undefined = در حال دریافت، null = پیدا نشد/شناسه‌ای ذخیره نشده.
+     بدون شناسه هیچ واکشی عنوانی انجام نمی‌شود (ویکی‌پدیا حذف شد) — فیلد خالی می‌ماند. */
   const [tmdbSummary, setTmdbSummary] = useState<{ text: string; fa: boolean } | null | undefined>(undefined);
   /* v6.21 — تریلر TMDB با شناسهٔ رکورد: undefined = در حال واکشی، null = نداشت */
   const [tmdbVid, setTmdbVid] = useState<string | null | undefined>(undefined);
@@ -154,35 +155,25 @@ export default function DetailDialog({
   const [trailerForm, setTrailerForm] = useState(false); // فرم تغییر لینک باز باشد؟
   const itemId = item?.id ?? null;
   const hasManualSummary = !!item?.summary;
-  const wikiTitle = item?.t ?? "";
-  const wikiYear = item?.year ?? null;
   const tmdbRef = item?.tmdbId != null && (item?.tmdbKind === "movie" || item?.tmdbKind === "tv")
     ? { id: item.tmdbId, kind: item.tmdbKind }
     : null;
   useEffect(() => {
     if (!itemId || hasManualSummary) return;
-    /* v6.21 — مسیر TMDB با شناسهٔ رکورد (دقیق) */
-    if (tmdbRef) {
-      setTmdbSummary(undefined);
-      let dead = false;
-      fetchTmdbDetails(tmdbRef.kind, tmdbRef.id)
-        .then((d) => {
-          if (!dead) setTmdbSummary(d.overview ? { text: d.overview, fa: d.isFa } : null);
-        })
-        .catch(() => {
-          if (!dead) setTmdbSummary(null);
-        });
-      return () => {
-        dead = true;
-      };
+    /* v6.24 — فقط مسیر TMDB با شناسهٔ رکورد (دقیق)؛ اگر شناسه نباشد هیچ واکشی عنوانی نیست */
+    if (!tmdbRef) {
+      setTmdbSummary(null);
+      return;
     }
-    /* عنوان‌های قدیمی بدون شناسه — همان فال‌بک ویکی‌پدیا با محافظ شباهت عنوان */
-    setTmdbSummary(null);
-    setWiki(undefined);
+    setTmdbSummary(undefined);
     let dead = false;
-    wikiSummary(wikiTitle, wikiYear).then((w) => {
-      if (!dead) setWiki(w);
-    });
+    fetchTmdbDetails(tmdbRef.kind, tmdbRef.id)
+      .then((d) => {
+        if (!dead) setTmdbSummary(d.overview ? { text: d.overview, fa: d.isFa } : null);
+      })
+      .catch(() => {
+        if (!dead) setTmdbSummary(null); // خطا/شناسهٔ نامعتبر → خالی — جایگزینِ فیلمِ دیگر وارد نمی‌شود
+      });
     return () => {
       dead = true;
     };
@@ -242,12 +233,12 @@ export default function DetailDialog({
   const trailer = manual; // برای لینک external زیر فاساد — فقط لینک دستی
   const tmdbLoading = !manual && tmdbVid === undefined;
   const autoVid = manualVid ?? tmdbVid ?? staticVid ?? null;
-  /* v6.21 — خلاصهٔ خودکار: رکورد دارای tmdbId → TMDB؛ قدیمی‌ها → ویکی‌پدیا (با محافظ شباهت) */
-  const autoSummary = tmdbRef ? tmdbSummary : wiki;
-  const summaryLoadingText = tmdbRef ? "در حال گرفتن خلاصه از TMDB…" : "در حال گرفتن خلاصه از ویکی‌پدیا…";
-  const summaryLabel = tmdbRef
-    ? tmdbSummary?.fa ? "(TMDB — فارسی)" : "(TMDB — زبان اصلی)"
-    : wiki?.fa ? "(ویکی‌پدیا — فارسی)" : "(ویکی‌پدیا — انگلیسی)";
+  /* v6.24 — خلاصهٔ خودکار فقط از رکورد TMDB ذخیره‌شده؛ منبع همیشه دیده می‌شود */
+  const autoSummary = tmdbRef ? tmdbSummary : null;
+  const summaryLoadingText = "در حال گرفتن خلاصه از TMDB (همان رکورد ذخیره‌شده)…";
+  const summaryLabel = tmdbSummary?.fa
+    ? `(TMDB رکورد #${tmdbRef?.id} — فارسی)`
+    : `(TMDB رکورد #${tmdbRef?.id} — زبان اصلی)`;
   const isOwner = !readOnly && !!onPatch;
 
   const saveTrailer = () => {
@@ -442,11 +433,15 @@ export default function DetailDialog({
                     {autoSummary.text}
                   </p>
                 </div>
+              ) : tmdbRef ? (
+                <p className="text-[11.5px] text-faint">
+                  در TMDB همین رکورد خلاصه‌ای ثبت نشده — فیلد خالی ماند (بهتر از خلاصهٔ فیلمِ دیگر). {isOwner ? "با «ویرایش» دستی بنویس یا رکورد TMDB را اصلاح کن." : ""}
+                </p>
               ) : (
                 !readOnly && (
                   <p className="text-[11.5px] text-faint">
-                    خلاصه‌ای در منبع اصلی ثبت نشده — با «ویرایش» می‌توانی دو سه جملهٔ داستان را ثبت کنی
-                    (یا با دکمهٔ TMDB از رکورد درست وارد کن).
+                    این رکورد شناسهٔ TMDB ندارد و خلاصهٔ خودکار از منبع نامطمئن (جست‌وجوی عنوانی) حذف شده —
+                    با «ویرایش» و دکمهٔ TMDB رکورد درست را انتخاب کن تا خلاصهٔ دقیق وارد شود.
                   </p>
                 )
               )}

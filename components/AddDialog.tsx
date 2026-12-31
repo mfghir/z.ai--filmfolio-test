@@ -1,6 +1,26 @@
 "use client";
 
 /* ============================================================================
+   v6.27 — بازطراحی ساختاری مودال افزودن/ویرایش: از «فرم بلند» به «فضای کاری»:
+   · کرومِ مودال سه‌لایه شد: هدرِ ثابت (عنوان + نشانِ رکورد TMDB + بستن) +
+     بدنهٔ مستقلِ اسکرول‌شونده + فوترِ ثابت (خطا + انصراف + ذخیره) — دیگر کل مودال
+     یک اسکرول نیست و دکمهٔ ذخیره همیشه در دسترس است.
+   · شش بخشِ مستقل با عنوان و نقشِ روشن:
+       ۱) هویت اثر — عنوان + انتخاب TMDB + کشور/نوع/سال/ژانر؛
+       ۲) اطلاعات تماشا — نظر، تاریخ تماشا، امتیاز من، IMDb در شبکهٔ ۲×۲ قابل رَد شدن؛
+       ۳) داستان — نوار منبع/دریافت مجدد TMDB + خلاصهٔ بزرگ‌تر (۵ سطر)؛
+       ۴) تریلر — پنل مستقلِ لینک + پاک‌کردن + یادآوریِ زنجیرهٔ نمایش؛
+       ۵) نظر من — کارت بنفشِ مجزا: متن + ویس + تبدیل گفتار (تفکیک واضح از خلاصهٔ رسمی)؛
+       ۶) پوستر — پیش‌نمایش + دکمه‌ها/نتایج + لینک مستقیم، با سلسله‌مراتب روشن‌تر.
+   · ناوبری بخش‌ها: موبایل چیپ‌های چسبانِ افقی، دسکتاپ ریلِ عمودی با هایلایتِ بخشِ
+     فعال (scroll-spy) و پرش با کلیک — همهٔ فیلدها همیشه رندر می‌شوند و هیچ چیزی
+     پنهان نمی‌شود؛ ناوبری فقط «پرش» است.
+   · عرض دسکتاپ ~۸۸۰px (مثل مودال جزئیات)، موبایل تک‌ستونه؛ بدنه مستقل اسکرول می‌شود.
+   · هیچ منطقِ داده‌ای عوض نشده: همهٔ هندلرها، اعتبارسنجی‌ها و ذخیره‌سازی همان نسخهٔ
+     قبل است (TMDB/پوستر/خلاصه/تریلر/ویس — فقط چیدمان و ساختار DOM تازه شده).
+   ============================================================================ */
+
+/* ============================================================================
    v6.23 — بازگشت جست‌وجوی پوستر داخل همین مودال (تجربهٔ v6.13 با الگوریتم بهتر):
    · پرس‌وجو از همهٔ فیلدهای فرم ساخته می‌شود: عنوان + عنوان بومیِ TMDB + سال + کشور + نوع؛
    · منبع اصلی: ویکی‌پدیا به زبانِ خودِ اثر (ko/ja/zh/fa/en) + پل langlinks — lib/posterSearch.ts؛
@@ -12,15 +32,15 @@
    · آپلود/پیست دستی حفظ شده و بر همهٔ نتایج جست‌وجو اولویت دارد.
    ============================================================================ */
 
-import { ImageSquare, MagnifyingGlass, Microphone, NotePencil, Plus, Trash, X } from "@phosphor-icons/react"; // v6.14 — فسفر
+import { BookOpen, FilmSlate, ImageSquare, MagnifyingGlass, Microphone, NotePencil, PlayCircle, Plus, Star, Trash, X } from "@phosphor-icons/react"; // v6.14 — فسفر
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import VoicePlayer from "./VoicePlayer";
 import { Dialog, DialogCloseX, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/form";
 import { Select, SelectAdd, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { Item, Label, Store, StateKey } from "@/lib/types";
+import type { Item, Label, MediaSrc, Store, StateKey } from "@/lib/types";
 import { allGenres, allOrigins, allStates, allTypes } from "@/lib/storage";
 import { uploadPosterFile } from "@/lib/db";
 import { posterUrl } from "@/lib/utils";
@@ -61,6 +81,74 @@ type SpeechRec = {
 type SpeechRecCtor = new () => SpeechRec;
 
 const MAX_REC_SEC = 180; // سقف ضبط — تا حافظهٔ مرورگر پر نشود
+
+/* ============================================================================
+   v6.27 — زیرساخت بخش‌های فرم (ماژول‌اسکوپ؛ بدون state — با هر رندر دوباره ساخته نمی‌شود)
+   ============================================================================ */
+
+type SecKey = "a" | "b" | "c" | "d" | "e" | "f";
+
+type SectionIcon = (props: {
+  size?: number;
+  className?: string;
+  "aria-hidden"?: boolean | "true" | undefined;
+}) => ReactNode;
+
+/* سرصفحهٔ مشترک هر بخش: آیکن اکانتی + عنوان + توضیح یک‌خطی + (اختیاری) چیپِ منبع */
+function SectionHead({
+  icon: Icon,
+  title,
+  hint,
+  extra,
+}: {
+  icon: SectionIcon;
+  title: string;
+  hint?: string;
+  extra?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent/12 text-accent">
+        <Icon size={16} aria-hidden className="ph" />
+      </span>
+      <div className="min-w-0">
+        <h3 className="text-[14px] font-bold leading-6 text-ink">{title}</h3>
+        {hint && <p className="text-[11.5px] leading-5 text-faint">{hint}</p>}
+      </div>
+      {extra && <div className="ms-auto flex flex-wrap items-center gap-1.5">{extra}</div>}
+    </div>
+  );
+}
+
+/* شش بخشِ فرم — برای ناوبری (ریل دسکتاپ/چیپ موبایل) و scroll-spy؛ ترتیب = ترتیب نمایش */
+const SECTIONS: { key: SecKey; n: string; title: string; icon: SectionIcon }[] = [
+  { key: "a", n: "۱", title: "هویت اثر", icon: FilmSlate },
+  { key: "b", n: "۲", title: "اطلاعات تماشا", icon: Star },
+  { key: "c", n: "۳", title: "داستان", icon: BookOpen },
+  { key: "d", n: "۴", title: "تریلر", icon: PlayCircle },
+  { key: "e", n: "۵", title: "نظر من", icon: Microphone },
+  { key: "f", n: "۶", title: "پوستر", icon: ImageSquare },
+];
+
+/* v6.25 — برچسب فارسیِ منبع ثبتِ یک بخش رسانه‌ای (فقط نمایش؛ بدون منطق تازه):
+   undefined/null = رکورد قدیمیِ پیش از این فیلدها → «نیازمند بررسی» */
+const srcFa = (src: MediaSrc | null | undefined): string =>
+  src === "tmdb"
+    ? "از TMDB"
+    : src === "manual"
+      ? "ورود دستی"
+      : src === "wiki"
+        ? "ویکی‌پدیا"
+        : "نیازمند بررسی";
+
+/* چیپ کوچکِ «منبع ثبت» — سرصفحهٔ بخش‌های داستان/تریلر/پوستر (فقط رکوردِ موجود) */
+function SrcChip({ label }: { label: string }) {
+  return (
+    <span className="rounded-full bg-card px-2.5 py-1 text-[11px] leading-4 text-faint">
+      {label}
+    </span>
+  );
+}
 
 export default function AddDialog({
   openItem, // null → افزودن جدید
@@ -122,6 +210,11 @@ export default function AddDialog({
   const [refetchBusy, setRefetchBusy] = useState(false);
   const [refetchMsg, setRefetchMsg] = useState<{ text: string; tone: "ok" | "warn" | "err" } | null>(null);
   const [refetchConfirm, setRefetchConfirm] = useState<string>(""); // نام فیلدهایی که جایگزین می‌شوند
+
+  /* v6.27 — ناوبری بخش‌ها: بخشِ فعال با اسکرول همگام می‌شود؛ کلیک روی ریل/چیپ = پرش */
+  const [activeSec, setActiveSec] = useState<SecKey>("a");
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const secRefs = useRef<Partial<Record<SecKey, HTMLElement | null>>>({});
 
   /* کاندیداهایی که تصویرشان واقعاً لود شده — عکس‌های مرده از شبکهٔ نتایج حذف می‌شوند */
   const liveCands = cands.filter((c) => !deadCands[c.url]);
@@ -226,6 +319,8 @@ export default function AddDialog({
         ? { id: openItem.tmdbId, kind: openItem.tmdbKind }
         : null
     );
+    setActiveSec("a"); // v6.27 — باز شدن/تعویض رکورد از بخشِ اول
+    bodyRef.current?.scrollTo({ top: 0 });
     stopEverything();
     setErr("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -234,6 +329,22 @@ export default function AddDialog({
   const close = () => {
     stopEverything();
     onClose();
+  };
+
+  /* v6.27 — پرش به یک بخش (کلیک روی ریل دسکتاپ/چیپ موبایل) + همگام‌سازی بخشِ فعال با اسکرول */
+  const jumpTo = (k: SecKey) => {
+    secRefs.current[k]?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const onBodyScroll = () => {
+    const body = bodyRef.current;
+    if (!body) return;
+    const line = body.getBoundingClientRect().top + 140; // خطِ دید فعلی + حاشیهٔ چیپ‌های چسبان
+    let cur: SecKey = "a";
+    for (const s of SECTIONS) {
+      const el = secRefs.current[s.key];
+      if (el && el.getBoundingClientRect().top <= line) cur = s.key;
+    }
+    setActiveSec((p) => (p === cur ? p : cur));
   };
 
   /* ---------- ضبط نظر صوتی ---------- */
@@ -742,12 +853,13 @@ export default function AddDialog({
   const types: Label[] = allTypes(store);
   const states: Label[] = allStates(store);
   const genreOptions: Label[] = allGenres(store);
-
   return (
     <Dialog open onOpenChange={(o) => { if (!o) close(); }}>
       <DialogContent
         wide
         aria-label={openItem ? "ویرایش عنوان" : "افزودن عنوان جدید"}
+        /* v6.27 — فضای کاری: ~۸۸۰px در دسکتاپ، کرومِ سه‌لایه (هدر/بدنهٔ اسکرولی/فوتر) */
+        className="max-h-[92dvh] w-[min(96vw,880px)] overflow-hidden p-0 min-[480px]:p-0"
         onPaste={(e) => {
           // پیست تصویر از کلیپ‌بورد (Ctrl+V) → مستقیم روی پوستر می‌نشیند
           const f = [...(e.clipboardData?.files ?? [])].find((x) =>
@@ -759,604 +871,740 @@ export default function AddDialog({
           }
         }}
       >
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <DialogTitle>{openItem ? "ویرایش عنوان" : "افزودن عنوان جدید"}</DialogTitle>
+      {/* ─── v6.27 · هدرِ ثابت — عنوان مودال + نشانِ رکورد TMDB + بستن؛ بدون اسکرول ─── */}
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3.5 min-[640px]:px-6">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <DialogTitle className="text-[16px]">{openItem ? "ویرایش عنوان" : "افزودن عنوان جدید"}</DialogTitle>
+          {tmdbRef && (
+            <span
+              className="inline-flex items-center rounded-full bg-card px-2.5 py-1 text-[11px] font-bold text-ink"
+              dir="ltr"
+              title="رکورد TMDB پیوست‌شده — خلاصه و تریلر با همین شناسه واکشی می‌شود"
+            >
+              TMDB #{tmdbRef.id} · {tmdbRef.kind === "movie" ? "movie" : "tv"}
+            </span>
+          )}
+        </div>
         <DialogCloseX onClose={close} />
       </div>
-      <form onSubmit={submit} noValidate>
-        <div className="text-[13px] text-mute">
-          نام فیلم یا سریال
-          <div className="mt-1.5 flex items-center gap-2">
-            <Input
-              dir="auto"
-              maxLength={140}
-              value={t}
-              onChange={(e) => setT(e.target.value)}
-              onBlur={onTitleBlur}
-              placeholder="مثلاً: Lovely Runner"
-              className="min-w-0 flex-1"
-            />
-            <Button type="button" variant="secondary" className="shrink-0" onClick={() => setTmdbOpen(true)}>
-              <MagnifyingGlass size={14} aria-hidden className="ph" /> TMDB
-            </Button>
-          </div>
-        </div>
 
-        {/* v6.24 — نوار وضعیت منبع متادیتا: شناسهٔ TMDB ذخیره‌شده + دریافت مجدد با تأیید + پاک‌کردن */}
-        <div className="mt-3 rounded-xl border border-line bg-panel px-3.5 py-2.5">
-          {tmdbRef ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-card px-2.5 py-0.5 text-[11px] font-bold text-ink" dir="ltr">
-                TMDB #{tmdbRef.id} · {tmdbRef.kind === "movie" ? "movie" : "tv"}
-              </span>
-              <span className="min-w-0 flex-1 text-[11.5px] leading-5 text-faint">
-                منبع خلاصه/تریلر: همین رکورد TMDB — واکشی فقط با همین شناسه، بدون جست‌وجوی عنوانی.
-              </span>
-              <Button
-                type="button"
-                variant="secondary"
-                className="shrink-0 px-3 py-1.5 text-[12px]"
-                onClick={() => void doRefetchFromTmdb(false)}
-                disabled={refetchBusy}
-              >
-                {refetchBusy ? "در حال دریافت…" : "دریافت مجدد خلاصه و تریلر"}
-              </Button>
-            </div>
-          ) : openItem ? (
-            <p className="text-[11.5px] leading-6 text-warn">
-              این رکورد شناسهٔ TMDB ندارد — خلاصه/تریلر خودکار از منبع نامطمئن (جست‌وجوی عنوانی) انجام نمی‌شود.
-              با دکمهٔ TMDB رکورد درست را پیدا و انتخاب کن تا شناسه ذخیره شود؛ نتایج جست‌وجو فقط پیشنهادند و انتخابِ نهایی با توست.
-            </p>
-          ) : null}
-          {refetchConfirm && (
-            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-warn/8 px-2.5 py-2 text-[11.5px] leading-5 text-warn">
-              <span>با دریافت مجدد، «{refetchConfirm}» فعلیِ فرم جایگزین می‌شود — تأیید؟</span>
-              <Button type="button" variant="secondary" className="shrink-0 px-3 py-1 text-[12px]" onClick={() => void doRefetchFromTmdb(true)}>
-                بله، جایگزین کن
-              </Button>
-              <button type="button" className="cursor-pointer text-[11.5px] text-faint hover:text-mute" onClick={() => setRefetchConfirm("")}>
-                انصراف
-              </button>
-            </div>
-          )}
-          {refetchMsg && (
-            <p className={`mt-1.5 text-[11.5px] leading-5 ${refetchMsg.tone === "err" ? "text-danger-soft" : refetchMsg.tone === "warn" ? "text-warn" : "text-success"}`}>
-              {refetchMsg.tone === "err" ? "⚠ " : "✔ "}{refetchMsg.text}
-            </p>
-          )}
-          {!tmdbConfigured() && (
-            <p className="mt-1.5 text-[11px] leading-5 text-faint">کلید TMDB تنظیم نشده — دریافت خودکار فعلاً غیرفعال است؛ ورود دستی همچنان کار می‌کند.</p>
-          )}
-        </div>
-
-        <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
-          <div className="text-[13px] text-mute">
-            کشور (دستهٔ اصلی)
-            <div className="mt-1.5">
-              <Select value={origin} onValueChange={(v) => setOrigin(v)}>
-                <SelectTrigger aria-label="کشور یا دستهٔ اصلی">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {origins.map((o) => (
-                    <SelectItem key={o.key} value={o.key}>{o.fa}</SelectItem>
-                  ))}
-                  <SelectAdd onAdd={(n) => onAddLabel("origins", n)} placeholder="کشور یا دستهٔ جدید…" />
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div className="text-[13px] text-mute">
-            نوع (فرمت)
-            <div className="mt-1.5">
-              <Select value={type} onValueChange={(v) => setType(v)}>
-                <SelectTrigger aria-label="نوع">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {types.map((o) => (
-                    <SelectItem key={o.key} value={o.key}>{o.fa}</SelectItem>
-                  ))}
-                  <SelectAdd onAdd={(n) => onAddLabel("types", n)} placeholder="نوع جدید…" />
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
-          <label className="block text-[13px] text-mute">
-            سال <small>(اختیاری)</small>
-            <Input inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value)} placeholder="۲۰۲۴ یا 2024" className="mt-1.5" />
-          </label>
-          <label className="block text-[13px] text-mute">
-            امتیاز IMDb <small>(اختیاری — بین ۰ تا ۱۰)</small>
-            <Input
-              dir="ltr"
-              inputMode="decimal"
-              maxLength={4}
-              value={imdb}
-              onChange={(e) => setImdb(e.target.value)}
-              placeholder="8.4 یا ۸٫۴"
-              className="mt-1.5"
-            />
-          </label>
-        </div>
-
-        <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
-          <label className="block text-[13px] text-mute">
-            امتیاز من <small>(اختیاری — ۰ تا ۱۰، جدا از IMDb)</small>
-            <Input
-              dir="ltr"
-              inputMode="decimal"
-              maxLength={4}
-              value={myRating}
-              onChange={(e) => setMyRating(e.target.value)}
-              placeholder="9 یا ۹٫۵"
-              className="mt-1.5"
-            />
-          </label>
-          <label className="block text-[13px] text-mute">
-            تاریخ تماشا <small>(اختیاری — میلادی)</small>
-            <Input
-              dir="ltr"
-              type="date"
-              value={watchedDate}
-              onChange={(e) => setWatchedDate(e.target.value)}
-              className="mt-1.5"
-            />
-          </label>
-        </div>
-
-        {/* v6.15 — لینک تریلر: خالی بماند، مودال جزئیات زنجیرهٔ دستی > TMDB(شناسه) > نقشهٔ ثابت را اجرا می‌کند */}
-        <label className="mt-4 block text-[13px] text-mute">
-          <span className="flex flex-wrap items-center gap-2">
-            لینک تریلر <small>(اختیاری — یوتیوب یا هر سایت ویدیو)</small>
-            {trailer.trim() && (
-              <button
-                type="button"
-                onClick={() => {
-                  setTrailer("");
-                  setRefetchMsg({ text: "تریلر پاک شد — با ثبت فرم از رکورد حذف می‌شود؛ بعداً می‌توانی از TMDB یا دستی دوباره بگذاری", tone: "warn" });
-                }}
-                className="ms-auto cursor-pointer text-[11px] text-faint transition hover:text-danger"
-              >
-                <Trash size={12} aria-hidden className="ph" /> پاک‌کردن تریلر
-              </button>
-            )}
-          </span>
-          <Input
-            dir="ltr"
-            type="url"
-            value={trailer}
-            onChange={(e) => setTrailer(e.target.value)}
-            placeholder="https://www.youtube.com/watch?v=…"
-            className="mt-1.5"
-          />
-        </label>
-
-        <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
-          <div className="text-[13px] text-mute">
-            ژانر
-            <div className="mt-1.5">
-              <Select value={genre || "__none__"} onValueChange={(v) => setGenre(v === "__none__" ? "" : v)}>
-                <SelectTrigger aria-label="ژانر">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__">— بدون ژانر —</SelectItem>
-                  {genreOptions.map((g) => (
-                    <SelectItem key={g.key} value={g.key}>{g.fa}</SelectItem>
-                  ))}
-                  <SelectAdd onAdd={(n) => onAddLabel("genres", n)} placeholder="ژانر جدید…" />
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="text-[13px] text-mute">
-            نظر شخصی
-            <div className="mt-1.5">
-              <Select value={state || "__none__"} onValueChange={(v) => setState(v === "__none__" ? "" : (v as StateKey))}>
-                <SelectTrigger aria-label="نظر شخصی">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__">— هنوز نظر ندادم —</SelectItem>
-                  {states.map((s) => (
-                    <SelectItem key={s.key} value={s.key}>{s.fa}</SelectItem>
-                  ))}
-                  <SelectAdd onAdd={(n) => onAddLabel("states", n)} placeholder="نظر جدید…" />
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </div>
-
-        {/* خلاصهٔ داستان — دستی یا از رکورد TMDB ذخیره‌شده؛ هیچ فال‌بک عنوانی خودکار وجود ندارد (v6.24) */}
-        <label className="mt-4 block text-[13px] text-mute">
-          <span className="flex flex-wrap items-center gap-2">
-            خلاصهٔ داستان
-            <small>(اختیاری — دستی یا از رکورد TMDB ذخیره‌شده؛ بدون شناسه، هیچ خلاصهٔ عنوانیِ خودکار نمی‌آید)</small>
-            {summary.trim() && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSummary("");
-                  setRefetchMsg({ text: "خلاصه پاک شد — با ثبت فرم از رکورد حذف می‌شود؛ بعداً می‌توانی از TMDB یا دستی دوباره بگذاری", tone: "warn" });
-                }}
-                className="ms-auto cursor-pointer text-[11px] text-faint transition hover:text-danger"
-              >
-                <Trash size={12} aria-hidden className="ph" /> پاک‌کردن خلاصه
-              </button>
-            )}
-          </span>
-          <Textarea
-            dir="auto"
-            rows={3}
-            maxLength={900}
-            value={summary}
-            onChange={(e) => setSummary(e.target.value)}
-            placeholder="مثلاً: مأمور فضایی در دورهٔ چوسان گیر می‌افتد و…"
-            className="mt-1.5"
-          />
-        </label>
-
-        {/* گزینه‌های فیلترها: افزودن سریع از داخل هر منو با «<Plus size={15} aria-hidden className="ph" />» */}
-        <p className="mt-2.5 text-[12px] leading-6 text-faint">
-          🏷️ گزینهٔ تازه را از داخل خود منو با «<Plus size={15} aria-hidden className="ph" />» بساز — بلافاصله ساخته و انتخاب می‌شود.
-        </p>
-
-        {/* ---------- نظر صوتی یا متنی ---------- */}
-        <div className="mt-4">
-          <div className="text-[13px] text-mute">
-            نظر صوتی یا متنی <small>(اختیاری)</small>
-          </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            {!recording && !choiceOpen && (
-              <Button type="button" variant="secondary" onClick={startRec}>
-                <Microphone size={15} aria-hidden className="ph" /> ضبط نظر
-              </Button>
-            )}
-            {recording && (
-              <>
-                <span className="flex items-center gap-2 rounded-xl border border-danger/33 bg-danger/8 px-3.5 py-2 text-[13px] text-danger-soft">
-                  <span className="size-2.5 animate-pulse rounded-full bg-danger" />
-                  در حال ضبط… {fmtTime(recSec)}
-                </span>
-                <Button type="button" variant="secondary" onClick={stopRec}>
-                  ⏹ توقف
-                </Button>
-              </>
-            )}
-          </div>
-
-          {/* راهنمای مرورگرهایی که تشخیص گفتار مرورگری ندارند (مثل فایرفاکس و سافاری) */}
-          {!srSupported && (
-            <p className="mt-2 rounded-xl border border-warn/27 bg-warn/6 px-3.5 py-2.5 text-[12px] leading-6 text-warn">
-              مرورگر فعلی «متن خودکارِ هم‌زمان» را پشتیبانی نمی‌کند (فقط کروم/ادج دارند)؛ اما ضبط در همهٔ مرورگرها کار می‌کند
-              و پس از ثبت، از دکمهٔ «تبدیل به متن» روی همان ویس استفاده کن — تبدیل این بار با سرویس سروری انجام می‌شود و به مرورگر وابسته نیست.
-            </p>
-          )}
-
-          {/* سوال بعد از ضبط: ویس یا متن؟ */}
-          {choiceOpen && (
-            <div className="mt-2.5 rounded-xl border border-accent/33 bg-accent/6 px-3.5 py-3.5">
-              <div className="text-[13.5px] font-bold text-accent">
-                نظر ضبط شد — چطور ثبت بشه؟
-              </div>
-              <div className="mt-2.5 grid grid-cols-1 gap-2 min-[430px]:grid-cols-2">
+      <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
+        {/* ─── بدنهٔ مستقلِ اسکرول‌شونده — همهٔ بخش‌ها همیشه رندر می‌شوند؛ ناوبری فقط «پرش» است ─── */}
+        <div
+          ref={bodyRef}
+          onScroll={onBodyScroll}
+          className="thin-scroll min-h-0 flex-1 overflow-y-auto px-4 py-4 min-[640px]:px-6"
+        >
+          {/* ناوبری بخش‌ها — موبایل: چیپ‌های چسبانِ افقی */}
+          <nav
+            aria-label="بخش‌های فرم"
+            className="sticky top-0 z-10 -mx-4 mb-4 border-b border-line bg-panel px-4 py-2 min-[640px]:-mx-6 min-[640px]:px-6 lg:hidden"
+          >
+            <div className="thin-scroll flex gap-1.5 overflow-x-auto pb-0.5">
+              {SECTIONS.map((s) => (
                 <button
+                  key={s.key}
                   type="button"
-                  onClick={chooseVoice}
-                  className="rounded-xl bg-accent px-3.5 py-2.5 text-[13px] font-bold text-accent-ink"
+                  onClick={() => jumpTo(s.key)}
+                  aria-current={activeSec === s.key ? "true" : undefined}
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[12px] transition ${
+                    activeSec === s.key
+                      ? "border-accent bg-accent/12 font-bold text-ink"
+                      : "border-line bg-card text-mute hover:border-faint hover:text-ink"
+                  }`}
                 >
-                  <Microphone size={15} aria-hidden className="ph" /> به‌صورت ویس ثبت بشه
+                  <span className="text-accent">{s.n}</span> · {s.title}
                 </button>
-                <button
-                  type="button"
-                  onClick={chooseText}
-                  disabled={!transcript.trim()}
-                  title={
-                    transcript.trim()
-                      ? "متن تشخیص‌داده‌شده در کادر «متن نظر» می‌نشیند"
-                      : "تشخیص گفتار در این مرورگر ممکن نشد"
-                  }
-                  className="rounded-xl border border-line bg-card px-3.5 py-2.5 text-[13px] hover:border-accent disabled:opacity-50"
-                >
-                  <NotePencil size={15} aria-hidden className="ph" /> تبدیل به متن و ثبت
-                </button>
-              </div>
-              {transcript.trim() && (
-                <p
-                  className="mt-2.5 rounded-lg bg-card px-3 py-2 text-[12.5px] leading-6 text-mute"
-                  dir="auto"
-                >
-                  متن تشخیص‌داده‌شده: «{transcript.trim()}»
-                </p>
-              )}
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={discardRec}
-                  className="text-[12px] text-faint hover:text-danger"
-                >
-                  <Trash size={15} aria-hidden className="ph" /> حذف ضبط
-                </button>
-                {!transcript.trim() && (
-                  <span className="text-[11.5px] leading-5 text-warn">
-                    تبدیل به متن اینجا ممکن نشد (مثلاً مرورگر پشتیبانی نمی‌کند یا اجازه ندادی)؛
-                    می‌توانی ویس را ثبت کنی یا متن را خودت بنویسی.
-                  </span>
-                )}
-              </div>
+              ))}
             </div>
-          )}
+          </nav>
 
-          {voice && (
-            <div className="mt-2.5">
-              {!recording && !choiceOpen && (
-                <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <span className="text-[12px] text-faint"><Microphone size={15} aria-hidden className="ph" /> نظر صوتی ثبت‌شده</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setVoice(null);
-                      setVoiceText(null);
-                    }}
-                    aria-label="حذف نظر صوتی"
-                    title="حذف نظر صوتی از این عنوان"
-                    className="rounded-lg border border-danger/33 bg-danger/8 px-3 py-1.5 text-[12px] text-danger-soft transition hover:bg-danger/15"
-                  >
-                    <Trash size={15} aria-hidden className="ph" /> حذف ویس
-                  </button>
+          <div className="lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6">
+            {/* ناوبری بخش‌ها — دسکتاپ: ریلِ عمودی با هایلایتِ بخشِ فعال */}
+            <nav aria-label="بخش‌های فرم" className="hidden lg:block">
+              <div className="sticky top-0 flex flex-col gap-1">
+                {SECTIONS.map((s) => {
+                  const Ic = s.icon;
+                  return (
+                    <button
+                      key={s.key}
+                      type="button"
+                      onClick={() => jumpTo(s.key)}
+                      aria-current={activeSec === s.key ? "true" : undefined}
+                      title={s.title}
+                      className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-[12.5px] transition ${
+                        activeSec === s.key
+                          ? "border-accent/50 bg-card text-ink"
+                          : "border-transparent text-mute hover:bg-card/60 hover:text-ink"
+                      }`}
+                    >
+                      <span
+                        className={`grid size-5 shrink-0 place-items-center rounded-md text-[10.5px] font-bold ${
+                          activeSec === s.key ? "bg-accent text-accent-ink" : "bg-accent/12 text-accent"
+                        }`}
+                      >
+                        {s.n}
+                      </span>
+                      <Ic size={14} aria-hidden className="ph shrink-0" />
+                      <span className="min-w-0 truncate">{s.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+
+            {/* ─── شش بخشِ فرم ─── */}
+            <div className="flex min-w-0 flex-col divide-y divide-line">
+
+              {/* ═══ ۱ · هویت اثر — عنوان و مشخصات اصلی + انتخاب رکورد TMDB ═══ */}
+              <section ref={(el) => { secRefs.current.a = el; }} className="scroll-mt-16 pb-6 lg:scroll-mt-2">
+                <SectionHead
+                  icon={FilmSlate}
+                  title="هویت اثر"
+                  hint="عنوان و مشخصات اصلی — همراه با انتخاب رکورد TMDB"
+                />
+                <div className="mt-3.5 text-[13px] text-mute">
+                  نام فیلم یا سریال
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <Input
+                      dir="auto"
+                      maxLength={140}
+                      value={t}
+                      onChange={(e) => setT(e.target.value)}
+                      onBlur={onTitleBlur}
+                      placeholder="مثلاً: Lovely Runner"
+                      className="min-w-0 flex-1"
+                    />
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="shrink-0"
+                      onClick={() => setTmdbOpen(true)}
+                      title="انتخاب رکورد TMDB — فیلدها از یک منبع رسمی پر می‌شوند"
+                    >
+                      <MagnifyingGlass size={14} aria-hidden className="ph" /> TMDB
+                    </Button>
+                  </div>
+                  <p className="mt-1.5 text-[11.5px] leading-5 text-faint">
+                    با دکمهٔ TMDB رکورد رسمی اثر را انتخاب کن؛ عنوان، سال، ژانر، پوستر، خلاصه و تریلر همه از همان رکورد
+                    وارد می‌شوند و شناسه‌اش برای واکشی‌های بعدی ذخیره می‌شود.
+                  </p>
                 </div>
-              )}
-              <VoicePlayer src={voice} voiceText={voiceText} onSaveText={(t) => setVoiceText(t)} />
-            </div>
-          )}
+                <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
+                  <div className="text-[13px] text-mute">
+                    کشور (دستهٔ اصلی)
+                    <div className="mt-1.5">
+                      <Select value={origin} onValueChange={(v) => setOrigin(v)}>
+                        <SelectTrigger aria-label="کشور یا دستهٔ اصلی">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {origins.map((o) => (
+                            <SelectItem key={o.key} value={o.key}>{o.fa}</SelectItem>
+                          ))}
+                          <SelectAdd onAdd={(n) => onAddLabel("origins", n)} placeholder="کشور یا دستهٔ جدید…" />
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
 
-          <label className="mt-3 block text-[12.5px] text-mute">
-            متن نظر <small>(اختیاری — حاصل تبدیل ویس هم همین‌جا می‌نشیند)</small>
-            <Textarea
-              dir="auto"
-              rows={2}
-              maxLength={600}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="مثلاً: جذاب بود ولی کند پیش رفت"
-              className="mt-1.5"
-            />
-          </label>
-        </div>
+                  <div className="text-[13px] text-mute">
+                    نوع (فرمت)
+                    <div className="mt-1.5">
+                      <Select value={type} onValueChange={(v) => setType(v)}>
+                        <SelectTrigger aria-label="نوع">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {types.map((o) => (
+                            <SelectItem key={o.key} value={o.key}>{o.fa}</SelectItem>
+                          ))}
+                          <SelectAdd onAdd={(n) => onAddLabel("types", n)} placeholder="نوع جدید…" />
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
 
-        {/* ---------- پوستر ---------- */}
-        <div className="mt-4">
-          <div className="text-[13px] text-mute">
-            پوستر <small>(اختیاری)</small>
-          </div>
-          <div className="mt-1.5 flex items-start gap-3">
-            <div
-              className="relative w-24 shrink-0 min-[480px]:w-28"
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                handleFile(e.dataTransfer.files?.[0]);
-              }}
-            >
-              {poster ? (
-                <>
-                  <img
-                    src={posterUrl(poster)}
-                    alt="پوستر انتخاب‌شده"
-                    referrerPolicy="no-referrer"
-                    className="aspect-2/3 w-full rounded-xl border-2 border-accent object-cover"
-                    onError={() => setPoster(null)}
+                  <label className="block text-[13px] text-mute">
+                    سال <small>(اختیاری)</small>
+                    <Input inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value)} placeholder="۲۰۲۴ یا 2024" className="mt-1.5" />
+                  </label>
+
+                  <div className="text-[13px] text-mute">
+                    ژانر
+                    <div className="mt-1.5">
+                      <Select value={genre || "__none__"} onValueChange={(v) => setGenre(v === "__none__" ? "" : v)}>
+                        <SelectTrigger aria-label="ژانر">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="__none__">— بدون ژانر —</SelectItem>
+                          {genreOptions.map((g) => (
+                            <SelectItem key={g.key} value={g.key}>{g.fa}</SelectItem>
+                          ))}
+                          <SelectAdd onAdd={(n) => onAddLabel("genres", n)} placeholder="ژانر جدید…" />
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+                {/* گزینه‌های فیلترها: افزودن سریع از داخل هر منو با «+» — همهٔ منوها (کشور/نوع/ژانر/نظر) */}
+                <p className="mt-3 text-[12px] leading-6 text-faint">
+                  🏷️ گزینهٔ تازه را از داخل خود منو با «<Plus size={15} aria-hidden className="ph" />» بساز — بلافاصله ساخته و انتخاب می‌شود.
+                </p>
+              </section>
+
+              {/* ═══ ۲ · اطلاعات تماشا — وضعیت، تاریخ و امتیازها در یک نگاه ═══ */}
+              <section ref={(el) => { secRefs.current.b = el; }} className="scroll-mt-16 py-6 lg:scroll-mt-2">
+                <SectionHead
+                  icon={Star}
+                  title="اطلاعات تماشا"
+                  hint="وضعیت، تاریخ تماشا و امتیازها — شبکهٔ ۲×۲ برای مرورِ سریع"
+                />
+                <div className="mt-3.5 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
+                  <div className="text-[13px] text-mute">
+                    نظر شخصی
+                    <div className="mt-1.5">
+                      <Select value={state || "__none__"} onValueChange={(v) => setState(v === "__none__" ? "" : (v as StateKey))}>
+                        <SelectTrigger aria-label="نظر شخصی">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="__none__">— هنوز نظر ندادم —</SelectItem>
+                          {states.map((s) => (
+                            <SelectItem key={s.key} value={s.key}>{s.fa}</SelectItem>
+                          ))}
+                          <SelectAdd onAdd={(n) => onAddLabel("states", n)} placeholder="نظر جدید…" />
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <label className="block text-[13px] text-mute">
+                    تاریخ تماشا <small>(اختیاری — میلادی)</small>
+                    <Input
+                      dir="ltr"
+                      type="date"
+                      value={watchedDate}
+                      onChange={(e) => setWatchedDate(e.target.value)}
+                      className="mt-1.5"
+                    />
+                  </label>
+
+                  <label className="block text-[13px] text-mute">
+                    امتیاز من <small>(اختیاری — ۰ تا ۱۰، جدا از IMDb)</small>
+                    <Input
+                      dir="ltr"
+                      inputMode="decimal"
+                      maxLength={4}
+                      value={myRating}
+                      onChange={(e) => setMyRating(e.target.value)}
+                      placeholder="9 یا ۹٫۵"
+                      className="mt-1.5"
+                    />
+                  </label>
+
+                  <label className="block text-[13px] text-mute">
+                    امتیاز IMDb <small>(اختیاری — بین ۰ تا ۱۰)</small>
+                    <Input
+                      dir="ltr"
+                      inputMode="decimal"
+                      maxLength={4}
+                      value={imdb}
+                      onChange={(e) => setImdb(e.target.value)}
+                      placeholder="8.4 یا ۸٫۴"
+                      className="mt-1.5"
+                    />
+                  </label>
+                </div>
+              </section>
+
+              {/* ═══ ۳ · داستان — خلاصهٔ رسمی + منبع/دریافت مجدد TMDB ═══ */}
+              <section ref={(el) => { secRefs.current.c = el; }} className="scroll-mt-16 py-6 lg:scroll-mt-2">
+                <SectionHead
+                  icon={BookOpen}
+                  title="داستان"
+                  hint="خلاصهٔ رسمی اثر — از رکورد TMDB ذخیره‌شده یا ورود دستی"
+                  extra={openItem?.summary ? <SrcChip label={`منبع خلاصه: ${srcFa(openItem.summarySrc)}`} /> : null}
+                />
+                {/* v6.24 — نوار وضعیت منبع متادیتا: شناسهٔ TMDB ذخیره‌شده + دریافت مجدد با تأیید + پاک‌کردن */}
+                <div className="mt-3 rounded-xl border border-line bg-card/50 px-3.5 py-2.5">
+                  {tmdbRef ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-card px-2.5 py-0.5 text-[11px] font-bold text-ink" dir="ltr">
+                        TMDB #{tmdbRef.id} · {tmdbRef.kind === "movie" ? "movie" : "tv"}
+                      </span>
+                      <span className="min-w-0 flex-1 text-[11.5px] leading-5 text-faint">
+                        منبع خلاصه/تریلر: همین رکورد TMDB — واکشی فقط با همین شناسه، بدون جست‌وجوی عنوانی.
+                      </span>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        className="shrink-0 px-3 py-1.5 text-[12px]"
+                        onClick={() => void doRefetchFromTmdb(false)}
+                        disabled={refetchBusy}
+                      >
+                        {refetchBusy ? "در حال دریافت…" : "دریافت مجدد خلاصه و تریلر"}
+                      </Button>
+                    </div>
+                  ) : openItem ? (
+                    <p className="text-[11.5px] leading-6 text-warn">
+                      این رکورد شناسهٔ TMDB ندارد — خلاصه/تریلر خودکار از منبع نامطمئن (جست‌وجوی عنوانی) انجام نمی‌شود.
+                      با دکمهٔ TMDB در بخش «هویت اثر» رکورد درست را پیدا و انتخاب کن تا شناسه ذخیره شود؛ نتایج جست‌وجو فقط پیشنهادند و انتخابِ نهایی با توست.
+                    </p>
+                  ) : null}
+                  {refetchConfirm && (
+                    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-warn/8 px-2.5 py-2 text-[11.5px] leading-5 text-warn">
+                      <span>با دریافت مجدد، «{refetchConfirm}» فعلیِ فرم جایگزین می‌شود — تأیید؟</span>
+                      <Button type="button" variant="secondary" className="shrink-0 px-3 py-1 text-[12px]" onClick={() => void doRefetchFromTmdb(true)}>
+                        بله، جایگزین کن
+                      </Button>
+                      <button type="button" className="cursor-pointer text-[11.5px] text-faint hover:text-mute" onClick={() => setRefetchConfirm("")}>
+                        انصراف
+                      </button>
+                    </div>
+                  )}
+                  {refetchMsg && (
+                    <p className={`mt-1.5 text-[11.5px] leading-5 ${refetchMsg.tone === "err" ? "text-danger-soft" : refetchMsg.tone === "warn" ? "text-warn" : "text-success"}`}>
+                      {refetchMsg.tone === "err" ? "⚠ " : "✔ "}{refetchMsg.text}
+                    </p>
+                  )}
+                  {!tmdbConfigured() && (
+                    <p className="mt-1.5 text-[11px] leading-5 text-faint">کلید TMDB تنظیم نشده — دریافت خودکار فعلاً غیرفعال است؛ ورود دستی همچنان کار می‌کند.</p>
+                  )}
+                </div>
+                <label className="mt-3 block text-[13px] text-mute">
+                  <span className="flex flex-wrap items-center gap-2">
+                    خلاصهٔ داستان
+                    <small>(اختیاری — دستی یا از رکورد TMDB ذخیره‌شده؛ بدون شناسه، هیچ خلاصهٔ عنوانیِ خودکار نمی‌آید)</small>
+                    {summary.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSummary("");
+                          setRefetchMsg({ text: "خلاصه پاک شد — با ثبت فرم از رکورد حذف می‌شود؛ بعداً می‌توانی از TMDB یا دستی دوباره بگذاری", tone: "warn" });
+                        }}
+                        className="ms-auto cursor-pointer text-[11px] text-faint transition hover:text-danger"
+                      >
+                        <Trash size={12} aria-hidden className="ph" /> پاک‌کردن خلاصه
+                      </button>
+                    )}
+                  </span>
+                  <Textarea
+                    dir="auto"
+                    rows={5}
+                    maxLength={900}
+                    value={summary}
+                    onChange={(e) => setSummary(e.target.value)}
+                    placeholder="مثلاً: مأمور فضایی در دورهٔ چوسان گیر می‌افتد و…"
+                    className="mt-1.5"
+                  />
+                </label>
+              </section>
+
+              {/* ═══ ۴ · تریلر — پنل مستقلِ لینک ═══ */}
+              <section ref={(el) => { secRefs.current.d = el; }} className="scroll-mt-16 py-6 lg:scroll-mt-2">
+                <SectionHead
+                  icon={PlayCircle}
+                  title="تریلر"
+                  hint="لینک ویدیو — در مودال جزئیات نمایش داده می‌شود"
+                  extra={openItem?.trailer ? <SrcChip label={`منبع تریلر: ${srcFa(openItem.trailerSrc)}`} /> : null}
+                />
+                <div className="mt-3 rounded-xl border border-line bg-card/50 px-3.5 py-3">
+                  <label className="block text-[13px] text-mute">
+                    <span className="flex flex-wrap items-center gap-2">
+                      لینک تریلر <small>(اختیاری — یوتیوب یا هر سایت ویدیو)</small>
+                      {trailer.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTrailer("");
+                            setRefetchMsg({ text: "تریلر پاک شد — با ثبت فرم از رکورد حذف می‌شود؛ بعداً می‌توانی از TMDB یا دستی دوباره بگذاری", tone: "warn" });
+                          }}
+                          className="ms-auto cursor-pointer text-[11px] text-faint transition hover:text-danger"
+                        >
+                          <Trash size={12} aria-hidden className="ph" /> پاک‌کردن تریلر
+                        </button>
+                      )}
+                    </span>
+                    <Input
+                      dir="ltr"
+                      type="url"
+                      value={trailer}
+                      onChange={(e) => setTrailer(e.target.value)}
+                      placeholder="https://www.youtube.com/watch?v=…"
+                      className="mt-1.5"
+                    />
+                  </label>
+                  <p className="mt-2 text-[11px] leading-5 text-faint">
+                    اولویت نمایش در مودال جزئیات: همین لینک دستی ← رکورد TMDB ذخیره‌شده ← نقشهٔ ثابت کاتالوگ.
+                  </p>
+                </div>
+              </section>
+
+              {/* ═══ ۵ · نظر من — متن یا ویسِ شخصی؛ کارت بنفشِ مجزا تا با خلاصهٔ رسمی اشتباه نشود ═══ */}
+              <section ref={(el) => { secRefs.current.e = el; }} className="scroll-mt-16 py-6 lg:scroll-mt-2">
+                <SectionHead
+                  icon={Microphone}
+                  title="نظر من"
+                  hint="نوشته یا ویس شخصی تو — جدا از خلاصهٔ رسمی داستان"
+                />
+                <div className="mt-3 rounded-xl border border-accent/25 bg-accent/6 px-3.5 py-3.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!recording && !choiceOpen && (
+                      <Button type="button" variant="secondary" onClick={startRec}>
+                        <Microphone size={15} aria-hidden className="ph" /> ضبط نظر
+                      </Button>
+                    )}
+                    {recording && (
+                      <>
+                        <span className="flex items-center gap-2 rounded-xl border border-danger/33 bg-danger/8 px-3.5 py-2 text-[13px] text-danger-soft">
+                          <span className="size-2.5 animate-pulse rounded-full bg-danger" />
+                          در حال ضبط… {fmtTime(recSec)}
+                        </span>
+                        <Button type="button" variant="secondary" onClick={stopRec}>
+                          ⏹ توقف
+                        </Button>
+                      </>
+                    )}
+                  </div>
+
+                  {/* راهنمای مرورگرهایی که تشخیص گفتار مرورگری ندارند (مثل فایرفاکس و سافاری) */}
+                  {!srSupported && (
+                    <p className="mt-2 rounded-xl border border-warn/27 bg-warn/6 px-3.5 py-2.5 text-[12px] leading-6 text-warn">
+                      مرورگر فعلی «متن خودکارِ هم‌زمان» را پشتیبانی نمی‌کند (فقط کروم/ادج دارند)؛ اما ضبط در همهٔ مرورگرها کار می‌کند
+                      و پس از ثبت، از دکمهٔ «تبدیل به متن» روی همان ویس استفاده کن — تبدیل این بار با سرویس سروری انجام می‌شود و به مرورگر وابسته نیست.
+                    </p>
+                  )}
+
+                  {/* سوال بعد از ضبط: ویس یا متن؟ */}
+                  {choiceOpen && (
+                    <div className="mt-2.5 rounded-xl border border-accent/33 bg-accent/6 px-3.5 py-3.5">
+                      <div className="text-[13.5px] font-bold text-accent">
+                        نظر ضبط شد — چطور ثبت بشه؟
+                      </div>
+                      <div className="mt-2.5 grid grid-cols-1 gap-2 min-[430px]:grid-cols-2">
+                        <button
+                          type="button"
+                          onClick={chooseVoice}
+                          className="rounded-xl bg-accent px-3.5 py-2.5 text-[13px] font-bold text-accent-ink"
+                        >
+                          <Microphone size={15} aria-hidden className="ph" /> به‌صورت ویس ثبت بشه
+                        </button>
+                        <button
+                          type="button"
+                          onClick={chooseText}
+                          disabled={!transcript.trim()}
+                          title={
+                            transcript.trim()
+                              ? "متن تشخیص‌داده‌شده در کادر «متن نظر» می‌نشیند"
+                              : "تشخیص گفتار در این مرورگر ممکن نشد"
+                          }
+                          className="rounded-xl border border-line bg-card px-3.5 py-2.5 text-[13px] hover:border-accent disabled:opacity-50"
+                        >
+                          <NotePencil size={15} aria-hidden className="ph" /> تبدیل به متن و ثبت
+                        </button>
+                      </div>
+                      {transcript.trim() && (
+                        <p
+                          className="mt-2.5 rounded-lg bg-card px-3 py-2 text-[12.5px] leading-6 text-mute"
+                          dir="auto"
+                        >
+                          متن تشخیص‌داده‌شده: «{transcript.trim()}»
+                        </p>
+                      )}
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={discardRec}
+                          className="text-[12px] text-faint hover:text-danger"
+                        >
+                          <Trash size={15} aria-hidden className="ph" /> حذف ضبط
+                        </button>
+                        {!transcript.trim() && (
+                          <span className="text-[11.5px] leading-5 text-warn">
+                            تبدیل به متن اینجا ممکن نشد (مثلاً مرورگر پشتیبانی نمی‌کند یا اجازه ندادی)؛
+                            می‌توانی ویس را ثبت کنی یا متن را خودت بنویسی.
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {voice && (
+                    <div className="mt-2.5">
+                      {!recording && !choiceOpen && (
+                        <div className="mb-1.5 flex items-center justify-between gap-2">
+                          <span className="text-[12px] text-faint"><Microphone size={15} aria-hidden className="ph" /> نظر صوتی ثبت‌شده</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setVoice(null);
+                              setVoiceText(null);
+                            }}
+                            aria-label="حذف نظر صوتی"
+                            title="حذف نظر صوتی از این عنوان"
+                            className="rounded-lg border border-danger/33 bg-danger/8 px-3 py-1.5 text-[12px] text-danger-soft transition hover:bg-danger/15"
+                          >
+                            <Trash size={15} aria-hidden className="ph" /> حذف ویس
+                          </button>
+                        </div>
+                      )}
+                      <VoicePlayer src={voice} voiceText={voiceText} onSaveText={(t) => setVoiceText(t)} />
+                    </div>
+                  )}
+
+                  <label className="mt-3 block text-[12.5px] text-mute">
+                    متن نظر <small>(اختیاری — حاصل تبدیل ویس هم همین‌جا می‌نشیند)</small>
+                    <Textarea
+                      dir="auto"
+                      rows={3}
+                      maxLength={600}
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder="مثلاً: جذاب بود ولی کند پیش رفت"
+                      className="mt-1.5"
+                    />
+                  </label>
+                </div>
+              </section>
+
+              {/* ═══ ۶ · پوستر — پیش‌نمایش + جست‌وجو/آپلود/لینک مستقیم ═══ */}
+              <section ref={(el) => { secRefs.current.f = el; }} className="scroll-mt-16 pt-6 lg:scroll-mt-2">
+                <SectionHead
+                  icon={ImageSquare}
+                  title="پوستر"
+                  hint="پیش‌نمایش، جست‌وجو و جایگزینی دستی"
+                  extra={openItem?.poster ? <SrcChip label={`منبع پوستر: ${srcFa(openItem.posterSrc)}`} /> : null}
+                />
+                <div className="mt-3.5 flex items-start gap-3.5">
+                  <div
+                    className="relative w-28 shrink-0 min-[480px]:w-32"
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      handleFile(e.dataTransfer.files?.[0]);
+                    }}
+                  >
+                    {poster ? (
+                      <>
+                        <img
+                          src={posterUrl(poster)}
+                          alt="پوستر انتخاب‌شده"
+                          referrerPolicy="no-referrer"
+                          className="aspect-2/3 w-full rounded-xl border-2 border-accent object-cover"
+                          onError={() => setPoster(null)}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setPoster(null)}
+                          title="حذف پوستر"
+                          aria-label="حذف پوستر"
+                          className="absolute -top-2 -left-2 grid size-6 place-items-center rounded-full border border-line bg-panel text-[11px] leading-none hover:text-danger"
+                        >
+                          <X size={17} aria-hidden className="ph" />
+                        </button>
+                      </>
+                    ) : (
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => fileRef.current?.click()}
+                        onKeyDown={(e) => { if (e.key === "Enter") fileRef.current?.click(); }}
+                        title="آپلود تصویر"
+                        className="grid aspect-2/3 w-full cursor-pointer place-items-center rounded-xl border border-dashed border-line text-faint hover:border-accent hover:text-mute"
+                      >
+                        <span className="text-xl"><ImageSquare size={17} aria-hidden className="ph" /></span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={searchPosters}
+                        disabled={searching}
+                        className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent disabled:opacity-50"
+                      >
+                        {searching ? (
+                          "در حال جستجو…"
+                        ) : (
+                          <>
+                            <MagnifyingGlass size={14} aria-hidden className="ph" /> جستجوی پوستر
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTmdbOpen(true)}
+                        className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
+                      >
+                        <MagnifyingGlass size={14} aria-hidden className="ph" /> جستجوی پوستر از TMDB
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => fileRef.current?.click()}
+                        className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
+                      >
+                        ⬆️ آپلود تصویر
+                      </button>
+                    </div>
+                    <p className="mt-1.5 text-[11.5px] leading-5 text-faint">
+                      با نام و سال از ویکی‌پدیا به زبانِ خودِ اثر جست‌وجو می‌شود (کره‌ای/ژاپنی/چینی/فارسی/انگلیسی) و عکس بازیگر و اسکرین‌شات‌ها فیلتر می‌شوند.
+                      پوستر دلخواهت نبود؟ از «گزینه‌های پوستر» داخل پنجرهٔ TMDB یکی دیگر را انتخاب کن، یا تصویر را کپی کن و همین‌جا <b dir="ltr">Ctrl+V</b> بزن، فایل را آپلود کن یا روی کادر پوستر بکش و رها کن — انتخاب دستیِ تو حفظ می‌شود.
+                    </p>
+                    {uploadNote && <p className="mt-1 text-[12px] text-success">{uploadNote}</p>}
+                  </div>
+                </div>
+
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    handleFile(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+
+                {/* ---------- نتایج جست‌وجوی پوستر (انتخاب فقط با کلیک کاربر) ---------- */}
+                {searching && (
+                  <p className="mt-2.5 text-[12px] text-mute" role="status">
+                    در حال جستجوی پوستر در ویکی‌پدیا…
+                  </p>
+                )}
+                {!searching && nativeTitle && nativeTitle.trim() !== t.trim() && (
+                  <p className="mt-2 text-[11.5px] leading-5 text-faint" dir="auto">
+                    عنوان اصلی برای جست‌وجو: «<span dir="auto">{nativeTitle}</span>» (از TMDB)
+                  </p>
+                )}
+                {!searching && liveCands.length > 0 && (
+                  <div className="mt-2.5">
+                    <div className="mb-1.5 text-[12px] text-mute">
+                      پوسترهای پیدا شده — یکی را انتخاب کن:
+                    </div>
+                    {/* چیدمان شبکه‌ای پاسخ‌گو — پوستر انتخابی با حاشیهٔ رنگی متمایز می‌شود */}
+                    <div className="grid grid-cols-3 gap-2.5 min-[520px]:grid-cols-4 min-[760px]:grid-cols-5">
+                      {liveCands.map((c) => (
+                        <button
+                          key={c.url}
+                          type="button"
+                          title={c.label}
+                          aria-label={`انتخاب پوستر ${c.label}`}
+                          aria-pressed={poster === c.url}
+                          onClick={() => {
+                            setPoster(c.url);
+                            setUploadNote("");
+                            setErr("");
+                          }}
+                          className={`anim-in relative aspect-2/3 w-full overflow-hidden rounded-lg border-2 transition ${
+                            poster === c.url ? "border-accent" : "border-transparent hover:border-accent"
+                          }`}
+                        >
+                          <img
+                            src={posterUrl(c.url)}
+                            alt={c.label || "پوستر"}
+                            referrerPolicy="no-referrer"
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                            onError={(e) => {
+                              // خطای موقت (مثل ۴۲۹ ویکی‌مدیا) → یک بار دیگر تلاش کن، بعد حذف از لیست
+                              const img = e.currentTarget;
+                              if (!img.dataset.retried) {
+                                img.dataset.retried = "1";
+                                setTimeout(() => {
+                                  img.src = img.src.includes("?") ? img.src + "&r=1" : img.src + "?r=1";
+                                }, 1500);
+                                return;
+                              }
+                              setDeadCands((f) => ({ ...f, [c.url]: true }));
+                            }}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {!searching && cands.length > 0 && liveCands.length === 0 && (
+                  <div className="mt-2.5 rounded-xl border border-dashed border-accent/40 bg-accent/8 px-3.5 py-3 text-[12.5px] leading-6 text-warn">
+                    نتایجی پیدا شد ولی تصاویرشان بارگذاری نشد (محدودیت موقت سرور تصاویر ویکی‌مدیا).
+                    چند لحظه بعد دوباره «جستجوی پوستر» را بزن، یا تصویر را خودت آپلود کن.
+                  </div>
+                )}
+                {!searching && liveCands.length === 0 && searchMsg === "notfound" && (
+                  <div className="mt-2.5 rounded-xl border border-dashed border-accent/40 bg-accent/8 px-3.5 py-3 text-[12.5px] leading-6 text-warn">
+                    برای «{t.trim()}» پوستری پیدا نشد. با دکمهٔ زیر در Google Images جست‌وجو کن، لینک مستقیم تصویر را کپی کن
+                    و در کادر «لینک تصویر» پایین بگذار — یا تصویر را کپی و <b dir="ltr">Ctrl+V</b> بزن.
+                  </div>
+                )}
+                {!searching && liveCands.length === 0 && searchMsg === "error" && (
+                  <div className="mt-2.5 rounded-xl border border-dashed border-danger/40 bg-danger/8 px-3.5 py-3 text-[12.5px] leading-6 text-danger-soft">
+                    جستجوی پوستر ممکن نشد (اتصال اینترنت را بررسی کن). می‌توانی دوباره امتحان کنی،
+                    یا با جست‌وجوی گوگل لینک مستقیم تصویر را بیاوری.
+                  </div>
+                )}
+
+                {/* ---------- fallback گوگل — وقتی نتیجهٔ مطمئنی نیست یا کاربر نتیجه را دوست ندارد ---------- */}
+                {!searching && (searchMsg !== "idle" || (cands.length > 0 && !hasStrongMatch(cands))) && (
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openGoogleImages(googleQuery())}
+                      className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
+                    >
+                      🔍 جست‌وجو در Google Images
+                    </button>
+                    <span className="text-[11px] leading-4 text-faint">
+                      نتایج در تب جدید باز می‌شود؛ لینک مستقیم تصویر را کپی کن و در کادر زیر بگذار
+                    </span>
+                  </div>
+                )}
+
+                {/* ---------- لینک مستقیم تصویر (بعد از جست‌وجوی گوگل) — با اعتبارسنجی ---------- */}
+                <div className="mt-2.5 flex flex-wrap items-start gap-2">
+                  <Input
+                    dir="ltr"
+                    type="url"
+                    value={urlDraft}
+                    onChange={(e) => setUrlDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        void applyPosterUrl();
+                      }
+                    }}
+                    placeholder="https://…/poster.jpg"
+                    className="min-w-0 flex-1 basis-64"
+                    aria-label="لینک مستقیم تصویر پوستر"
                   />
                   <button
                     type="button"
-                    onClick={() => setPoster(null)}
-                    title="حذف پوستر"
-                    aria-label="حذف پوستر"
-                    className="absolute -top-2 -left-2 grid size-6 place-items-center rounded-full border border-line bg-panel text-[11px] leading-none hover:text-danger"
+                    onClick={() => void applyPosterUrl()}
+                    disabled={urlBusy || !urlDraft.trim()}
+                    className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent disabled:opacity-50"
                   >
-                    <X size={17} aria-hidden className="ph" />
+                    {urlBusy ? "بررسی تصویر…" : "ثبت لینک"}
                   </button>
-                </>
-              ) : (
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => fileRef.current?.click()}
-                  onKeyDown={(e) => { if (e.key === "Enter") fileRef.current?.click(); }}
-                  title="آپلود تصویر"
-                  className="grid aspect-2/3 w-full cursor-pointer place-items-center rounded-xl border border-dashed border-line text-faint hover:border-accent hover:text-mute"
-                >
-                  <span className="text-xl"><ImageSquare size={17} aria-hidden className="ph" /></span>
                 </div>
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={searchPosters}
-                  disabled={searching}
-                  className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent disabled:opacity-50"
-                >
-                  {searching ? (
-                    "در حال جستجو…"
-                  ) : (
-                    <>
-                      <MagnifyingGlass size={14} aria-hidden className="ph" /> جستجوی پوستر
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTmdbOpen(true)}
-                  className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
-                >
-                  <MagnifyingGlass size={14} aria-hidden className="ph" /> جستجوی پوستر از TMDB
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
-                >
-                  ⬆️ آپلود تصویر
-                </button>
-              </div>
-              <p className="mt-1.5 text-[11.5px] leading-5 text-faint">
-                با نام و سال از ویکی‌پدیا به زبانِ خودِ اثر جست‌وجو می‌شود (کره‌ای/ژاپنی/چینی/فارسی/انگلیسی) و عکس بازیگر و اسکرین‌شات‌ها فیلتر می‌شوند.
-                پوستر دلخواهت نبود؟ از «گزینه‌های پوستر» داخل پنجرهٔ TMDB یکی دیگر را انتخاب کن، یا تصویر را کپی کن و همین‌جا <b dir="ltr">Ctrl+V</b> بزن، فایل را آپلود کن یا روی کادر پوستر بکش و رها کن — انتخاب دستیِ تو حفظ می‌شود.
-              </p>
-              {uploadNote && <p className="mt-1 text-[12px] text-success">{uploadNote}</p>}
+                {urlErr && <p className="mt-1.5 text-[12px] text-danger">{urlErr}</p>}
+              </section>
             </div>
           </div>
-
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              handleFile(e.target.files?.[0]);
-              e.target.value = "";
-            }}
-          />
-
-          {/* ---------- نتایج جست‌وجوی پوستر (انتخاب فقط با کلیک کاربر) ---------- */}
-          {searching && (
-            <p className="mt-2.5 text-[12px] text-mute" role="status">
-              در حال جستجوی پوستر در ویکی‌پدیا…
-            </p>
-          )}
-          {!searching && nativeTitle && nativeTitle.trim() !== t.trim() && (
-            <p className="mt-2 text-[11.5px] leading-5 text-faint" dir="auto">
-              عنوان اصلی برای جست‌وجو: «<span dir="auto">{nativeTitle}</span>» (از TMDB)
-            </p>
-          )}
-          {!searching && liveCands.length > 0 && (
-            <div className="mt-2.5">
-              <div className="mb-1.5 text-[12px] text-mute">
-                پوسترهای پیدا شده — یکی را انتخاب کن:
-              </div>
-              {/* چیدمان شبکه‌ای پاسخ‌گو — پوستر انتخابی با حاشیهٔ رنگی متمایز می‌شود */}
-              <div className="grid grid-cols-3 gap-2.5 min-[520px]:grid-cols-4 min-[760px]:grid-cols-5">
-                {liveCands.map((c) => (
-                  <button
-                    key={c.url}
-                    type="button"
-                    title={c.label}
-                    aria-label={`انتخاب پوستر ${c.label}`}
-                    aria-pressed={poster === c.url}
-                    onClick={() => {
-                      setPoster(c.url);
-                      setUploadNote("");
-                      setErr("");
-                    }}
-                    className={`anim-in relative aspect-2/3 w-full overflow-hidden rounded-lg border-2 transition ${
-                      poster === c.url ? "border-accent" : "border-transparent hover:border-accent"
-                    }`}
-                  >
-                    <img
-                      src={posterUrl(c.url)}
-                      alt={c.label || "پوستر"}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                      onError={(e) => {
-                        // خطای موقت (مثل ۴۲۹ ویکی‌مدیا) → یک بار دیگر تلاش کن، بعد حذف از لیست
-                        const img = e.currentTarget;
-                        if (!img.dataset.retried) {
-                          img.dataset.retried = "1";
-                          setTimeout(() => {
-                            img.src = img.src.includes("?") ? img.src + "&r=1" : img.src + "?r=1";
-                          }, 1500);
-                          return;
-                        }
-                        setDeadCands((f) => ({ ...f, [c.url]: true }));
-                      }}
-                    />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          {!searching && cands.length > 0 && liveCands.length === 0 && (
-            <div className="mt-2.5 rounded-xl border border-dashed border-accent/40 bg-accent/8 px-3.5 py-3 text-[12.5px] leading-6 text-warn">
-              نتایجی پیدا شد ولی تصاویرشان بارگذاری نشد (محدودیت موقت سرور تصاویر ویکی‌مدیا).
-              چند لحظه بعد دوباره «جستجوی پوستر» را بزن، یا تصویر را خودت آپلود کن.
-            </div>
-          )}
-          {!searching && liveCands.length === 0 && searchMsg === "notfound" && (
-            <div className="mt-2.5 rounded-xl border border-dashed border-accent/40 bg-accent/8 px-3.5 py-3 text-[12.5px] leading-6 text-warn">
-              برای «{t.trim()}» پوستری پیدا نشد. با دکمهٔ زیر در Google Images جست‌وجو کن، لینک مستقیم تصویر را کپی کن
-              و در کادر «لینک تصویر» پایین بگذار — یا تصویر را کپی و <b dir="ltr">Ctrl+V</b> بزن.
-            </div>
-          )}
-          {!searching && liveCands.length === 0 && searchMsg === "error" && (
-            <div className="mt-2.5 rounded-xl border border-dashed border-danger/40 bg-danger/8 px-3.5 py-3 text-[12.5px] leading-6 text-danger-soft">
-              جستجوی پوستر ممکن نشد (اتصال اینترنت را بررسی کن). می‌توانی دوباره امتحان کنی،
-              یا با جست‌وجوی گوگل لینک مستقیم تصویر را بیاوری.
-            </div>
-          )}
-
-          {/* ---------- fallback گوگل — وقتی نتیجهٔ مطمئنی نیست یا کاربر نتیجه را دوست ندارد ---------- */}
-          {!searching && (searchMsg !== "idle" || (cands.length > 0 && !hasStrongMatch(cands))) && (
-            <div className="mt-2.5 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => openGoogleImages(googleQuery())}
-                className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
-              >
-                🔍 جست‌وجو در Google Images
-              </button>
-              <span className="text-[11px] leading-4 text-faint">
-                نتایج در تب جدید باز می‌شود؛ لینک مستقیم تصویر را کپی کن و در کادر زیر بگذار
-              </span>
-            </div>
-          )}
-
-          {/* ---------- لینک مستقیم تصویر (بعد از جست‌وجوی گوگل) — با اعتبارسنجی ---------- */}
-          <div className="mt-2.5 flex flex-wrap items-start gap-2">
-            <Input
-              dir="ltr"
-              type="url"
-              value={urlDraft}
-              onChange={(e) => setUrlDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  void applyPosterUrl();
-                }
-              }}
-              placeholder="https://…/poster.jpg"
-              className="min-w-0 flex-1 basis-64"
-              aria-label="لینک مستقیم تصویر پوستر"
-            />
-            <button
-              type="button"
-              onClick={() => void applyPosterUrl()}
-              disabled={urlBusy || !urlDraft.trim()}
-              className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent disabled:opacity-50"
-            >
-              {urlBusy ? "بررسی تصویر…" : "ثبت لینک"}
-            </button>
-          </div>
-          {urlErr && <p className="mt-1.5 text-[12px] text-danger">{urlErr}</p>}
         </div>
 
-        {err && <p className="mt-3 text-[13px] text-danger">{err}</p>}
-
-        <div className="mt-6 grid grid-cols-2 gap-2.5 min-[480px]:flex min-[480px]:justify-end">
-          <Button type="button" variant="outline" onClick={close}>
-            انصراف
-          </Button>
-          <Button type="submit">ذخیره</Button>
+        {/* ─── v6.27 · فوترِ ثابت — خطا و دکمه‌ها همیشه در دسترس، بدون اسکرول ─── */}
+        <div className="shrink-0 border-t border-line bg-panel px-4 py-3 min-[640px]:px-6 min-[640px]:py-3.5">
+          {err && <p className="mb-2.5 text-[13px] text-danger" role="alert">{err}</p>}
+          <div className="grid grid-cols-2 gap-2.5 min-[480px]:flex min-[480px]:justify-end">
+            <Button type="button" variant="outline" onClick={close}>
+              انصراف
+            </Button>
+            <Button type="submit">ذخیره</Button>
+          </div>
         </div>
       </form>
+
       {/* v6.20 — انتخابگر TMDB: لیست نتایج → انتخاب صریح → ورود همهٔ فیلدها از یک شناسه */}
       {tmdbOpen && (
         <TmdbPicker

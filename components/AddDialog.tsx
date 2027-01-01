@@ -558,7 +558,7 @@ export default function AddDialog({
   /* پس از توقف: کاربر انتخاب می‌کند ویس بماند یا متن شود */
   const chooseVoice = () => {
     if (pendingVoice) setVoice(pendingVoice);
-    setVoiceText(transcript.trim() || null); // متن تشخیص‌داده‌شده کنار ویس ذخیره می‌شود
+    setVoiceText(null); // متن تشخیص‌داده‌شده کنار ویس ذخیره می‌شود
     setPendingVoice(null);
     setChoiceOpen(false);
   };

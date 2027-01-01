@@ -1,6 +1,35 @@
 "use client";
 
 /* ============================================================================
+   v6.28 — اصلاح UX کل مودال (نه بازطراحی ظاهری): هر بخش/دکمه/ورودی از نگاهِ کاربر بازبینی شد:
+   · ناوبری بخش‌محور: کلیک روی ریل دسکتاپ یا چیپ موبایل «فقط همان بخش» را نمایش می‌دهد
+     (نه پرش-اسکرول)؛ بخش‌ها در DOM می‌مانند (hidden) تا هیچ مقدارِ فرم، پیام یا نتیجهٔ
+     جست‌وجویی هنگام تعویض بخش ریست نشود؛ نشانگر تکمیل هر بخش روی ناوبری + نقطهٔ
+     ضبطِ در حالِ اجرا روی بخش «نظر من»؛ خطای اعتبارسنجی کاربر را مستقیم به بخشِ
+     دارای خطا می‌بَرد؛ بدون هیچ ویزاردِ چندمرحله‌ای — حرکت آزاد بین بخش‌ها.
+   · پوستر: سه دکمهٔ هم‌ارز قبلی → یک اقدام اصلی «جستجوی پوستر/تعویض پوستر» که پنلِ
+     کوچکِ «انتخاب منبع» را باز می‌کند: ویکی‌پدیا (داخلی) / TMDB / Google Images با
+     توضیحِ یک‌خطیِ تفاوت‌ها؛ Google Images همیشه در دسترس است (مستقل از زبان/کشور/
+     نوع/نتیجه‌ها) و در تبِ جدید باز می‌شود؛ حذف پوستر با دکمهٔ برچسب‌دارِ متمایز؛
+     همهٔ مسیرهای قبلی (نتایج داخلی، انتخاب TMDB، لینک مستقیم، آپلود، پیست، درگ‌ودراپ) حفظ شده‌اند.
+   · تریلر: گردشِ «یافتن تریلر» از رکوردِ دقیقِ TMDB ذخیره‌شده (kind+id — بدون جست‌وجوی
+     عنوانی، بدون ترکیب فیلم/سریال، بدون انتخابِ خودکار) با کاندیداهای مرتب‌شده
+     (Trailer > Teaser، رسمی اول) و انتخابِ صریح کاربر؛ کارتِ «تریلر فعلی» با
+     پیش‌نمایش بندانگشتی یوتیوب + برچسبِ منبع (TMDB/دستی/نیازمند بررسی) + حذفِ
+     برچسب‌دار؛ لینک دستی با اعتبارسنجیِ سبک URL — سایت‌های ویدیوی دیگر مثل قبل پذیرفته‌اند.
+   · داستان: برچسبِ منبعِ زنده + مرزِ روشن با «نظر من»؛ محتوای دستیِ کاربر هرگز بدون
+     تأییدِ صریح بازنویسی نمی‌شود (جریانِ تأییدِ دریافتِ مجدد همان v6.24 است).
+   · نظر من: ضبط با برچسب و وضعیتِ شفاف (تایمر + سقف)، توقف با آیکنِ استاندارد، حذفِ ویس
+     با دکمهٔ خطرِ برچسب‌دار — بدون کنترل‌های تکراری برای یک کار.
+   · هویت اثر: دکمهٔ «انتخاب از TMDB» با وضعیتِ بی‌ابهام (پیوسته‌شده / هنوز انتخاب‌نشده)؛
+     رکوردِ انتخابی از پیشنهادِ بدونِ تأیید تفکیک می‌شود.
+   · اطلاعات تماشا: برچسب‌های «امتیاز من (نظر شخصی تو)» و «امتیاز IMDb (رسمی)».
+   · منبعِ ثبت بخش‌های رسانه‌ای (posterSrc/summarySrc/summaryLang/trailerSrc از
+     v6.25) حالا به‌صورتِ زنده در فرم دنبال می‌شود و با ثبت فرم ذخیره می‌شود —
+     بدون Migration و بدون تغییرِ منطقِ داده؛ فقط ثبتِ صادقانهٔ منبع.
+   ============================================================================ */
+
+/* ============================================================================
    v6.27 — بازطراحی ساختاری مودال افزودن/ویرایش: از «فرم بلند» به «فضای کاری»:
    · کرومِ مودال سه‌لایه شد: هدرِ ثابت (عنوان + نشانِ رکورد TMDB + بستن) +
      بدنهٔ مستقلِ اسکرول‌شونده + فوترِ ثابت (خطا + انصراف + ذخیره) — دیگر کل مودال
@@ -32,7 +61,7 @@
    · آپلود/پیست دستی حفظ شده و بر همهٔ نتایج جست‌وجو اولویت دارد.
    ============================================================================ */
 
-import { BookOpen, FilmSlate, ImageSquare, MagnifyingGlass, Microphone, NotePencil, PlayCircle, Plus, Star, Trash, X } from "@phosphor-icons/react"; // v6.14 — فسفر
+import { ArrowSquareOut, BookOpen, Check, FilmSlate, ImageSquare, MagnifyingGlass, Microphone, NotePencil, PlayCircle, Plus, Square, Star, Trash, UploadSimple } from "@phosphor-icons/react"; // v6.14 — فسفر
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import VoicePlayer from "./VoicePlayer";
@@ -44,7 +73,7 @@ import type { Item, Label, MediaSrc, Store, StateKey } from "@/lib/types";
 import { allGenres, allOrigins, allStates, allTypes } from "@/lib/storage";
 import { uploadPosterFile } from "@/lib/db";
 import { posterUrl } from "@/lib/utils";
-import { fetchTmdbDetails, searchTmdb, titleSim, tmdbConfigured, tmdbErrorText } from "@/lib/tmdb"; // v6.24 — عنوان بومی + دریافت مجدد دقیق
+import { fetchTmdbDetails, searchTmdb, titleSim, tmdbConfigured, tmdbErrorText, type TmdbVideoOption } from "@/lib/tmdb"; // v6.24 — عنوان بومی + دریافت مجدد دقیق
 import {
   googleImagesQuery,
   hasStrongMatch,
@@ -211,10 +240,25 @@ export default function AddDialog({
   const [refetchMsg, setRefetchMsg] = useState<{ text: string; tone: "ok" | "warn" | "err" } | null>(null);
   const [refetchConfirm, setRefetchConfirm] = useState<string>(""); // نام فیلدهایی که جایگزین می‌شوند
 
-  /* v6.27 — ناوبری بخش‌ها: بخشِ فعال با اسکرول همگام می‌شود؛ کلیک روی ریل/چیپ = پرش */
+  /* v6.28 — ناوبری بخش‌محور: کلیک = نمایشِ فقطِ همان بخش؛ بخش‌ها با hidden مخفی می‌شوند
+     و در DOM می‌مانند تا هیچ state فرم/جست‌وجو ریست نشود */
   const [activeSec, setActiveSec] = useState<SecKey>("a");
   const bodyRef = useRef<HTMLDivElement | null>(null);
-  const secRefs = useRef<Partial<Record<SecKey, HTMLElement | null>>>({});
+  const panelRefs = useRef<Partial<Record<SecKey, HTMLElement | null>>>({}); // فوکوس پس از تعویض بخش
+  /* v6.28 — منبعِ زندهٔ بخش‌های رسانه‌ای (draft): با هر مسیرِ ثبت به‌روز می‌شود و
+     هنگام ذخیرهٔ فرم در رکورد می‌نشیند (فیلدهای اختیاریِ v6.25 — بدون Migration) */
+  const [posterSrcD, setPosterSrcD] = useState<MediaSrc | null>(null);
+  const [summarySrcD, setSummarySrcD] = useState<MediaSrc | null>(null);
+  const [summaryLangD, setSummaryLangD] = useState<"fa" | "en" | null>(null);
+  const [trailerSrcD, setTrailerSrcD] = useState<MediaSrc | null>(null);
+  /* v6.28 — «یافتن تریلر»: کاندیداها فقط از endpointِ همان رکورد TMDB؛ null = هنوز درخواست نشده */
+  const [vidBusy, setVidBusy] = useState(false);
+  const [vidCands, setVidCands] = useState<TmdbVideoOption[] | null>(null);
+  const [vidMsg, setVidMsg] = useState<{ text: string; tone: "ok" | "warn" | "err" } | null>(null);
+  const [trailerErr, setTrailerErr] = useState("");
+  const [thumbOk, setThumbOk] = useState(true); // بندانگشتیِ یوتیوب لود نشد → پیش‌نمایش پنهان شود
+  /* v6.28 — پنلِ «انتخاب منبع پوستر» (به‌جای سه دکمهٔ هم‌ارزِ بی‌توضیح) */
+  const [posterPanel, setPosterPanel] = useState(false);
 
   /* کاندیداهایی که تصویرشان واقعاً لود شده — عکس‌های مرده از شبکهٔ نتایج حذف می‌شوند */
   const liveCands = cands.filter((c) => !deadCands[c.url]);
@@ -235,7 +279,16 @@ export default function AddDialog({
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const finalTextRef = useRef("");
 
-
+  /* v6.28 — نشانگر تکمیل هر بخش: «این بخش اطلاعات دارد؟» — فقط از state زندهٔ فرم؛
+     چون رکوردِ در حال ویرایش هم در همین state لود می‌شود، مقادیرِ موجود هم دیده می‌شوند */
+  const secDone: Record<SecKey, boolean> = {
+    a: !!t.trim(),
+    b: !!(state || watchedDate.trim() || myRating.trim() || imdb.trim()),
+    c: !!summary.trim(),
+    d: !!trailer.trim(),
+    e: !!(note.trim() || voice),
+    f: !!poster,
+  };
 
   /* توقف ضبط و آزادسازی میکروفون — در هر شرایطی فراخوانی می‌شود */
   const stopEverything = () => {
@@ -313,6 +366,18 @@ export default function AddDialog({
     setRefetchBusy(false);
     setRefetchMsg(null);
     setRefetchConfirm("");
+    /* v6.28 — منبع‌های زندهٔ بخش‌های رسانه‌ای از رکورد لود می‌شوند؛ کاندیداهای تریلر،
+       پیش‌نمایش یوتیوب و پنلِ منبعِ پوستر به حالت اول برمی‌گردند */
+    setPosterSrcD(openItem?.posterSrc ?? null);
+    setSummarySrcD(openItem?.summarySrc ?? null);
+    setSummaryLangD(openItem?.summaryLang ?? null);
+    setTrailerSrcD(openItem?.trailerSrc ?? null);
+    setVidBusy(false);
+    setVidCands(null);
+    setVidMsg(null);
+    setTrailerErr("");
+    setThumbOk(true);
+    setPosterPanel(false);
     /* v6.21 — شناسهٔ TMDB رکورد فعلی حفظ می‌شود تا ویرایش‌های بعدی هم به همان منبع گره بمانند */
     setTmdbRef(
       openItem && openItem.tmdbId != null && (openItem.tmdbKind === "movie" || openItem.tmdbKind === "tv")
@@ -331,20 +396,15 @@ export default function AddDialog({
     onClose();
   };
 
-  /* v6.27 — پرش به یک بخش (کلیک روی ریل دسکتاپ/چیپ موبایل) + همگام‌سازی بخشِ فعال با اسکرول */
-  const jumpTo = (k: SecKey) => {
-    secRefs.current[k]?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-  const onBodyScroll = () => {
-    const body = bodyRef.current;
-    if (!body) return;
-    const line = body.getBoundingClientRect().top + 140; // خطِ دید فعلی + حاشیهٔ چیپ‌های چسبان
-    let cur: SecKey = "a";
-    for (const s of SECTIONS) {
-      const el = secRefs.current[s.key];
-      if (el && el.getBoundingClientRect().top <= line) cur = s.key;
-    }
-    setActiveSec((p) => (p === cur ? p : cur));
+  /* v6.28 — تعویض بخش: فقط بخشِ انتخاب‌شده نمایش داده می‌شود (نه پرش-اسکرول)؛
+     اسکرولِ بدنه به بالا برمی‌گردد و فوکوس به خودِ بخش می‌رود تا جریانِ کیبورد/
+     اسکرین‌ریدر ادامه پیدا کند. هیچ چیزی ریست نمی‌شود — بخش‌ها فقط مخفی/آشکار می‌شوند */
+  const showSection = (k: SecKey) => {
+    setActiveSec(k);
+    requestAnimationFrame(() => {
+      bodyRef.current?.scrollTo({ top: 0 });
+      panelRefs.current[k]?.focus({ preventScroll: true });
+    });
   };
 
   /* ---------- ضبط نظر صوتی ---------- */
@@ -525,9 +585,21 @@ export default function AddDialog({
      فقط با نمایش هشدار «جایگزین می‌شود» داخل انتخابگر و تأیید صریح کاربر عوض می‌شوند. */
   const applyTmdb = (imp: TmdbImport) => {
     if (!t.trim()) setT(imp.label.replace(/\s\(\d{4}\)$/, "")); // عنوانِ خالی از رکورد انتخابی پر می‌شود
-    if (imp.poster) setPoster(imp.poster);
-    if (imp.summary) setSummary(imp.summary);
-    if (imp.trailer) setTrailer(imp.trailer);
+    /* v6.28 — منبعِ زندهٔ بخش‌های رسانه‌ای هم با ورود از رکورد TMDB ثبت می‌شود */
+    if (imp.poster) {
+      setPoster(imp.poster);
+      setPosterSrcD("tmdb");
+    }
+    if (imp.summary) {
+      setSummary(imp.summary);
+      setSummarySrcD("tmdb");
+      setSummaryLangD(imp.isFaOverview ? "fa" : "en");
+    }
+    if (imp.trailer) {
+      setTrailer(imp.trailer);
+      setTrailerSrcD("tmdb");
+      setThumbOk(true);
+    }
     if (imp.year) setYear(String(imp.year));
     if (imp.rating) setImdb(imp.rating);
     if (imp.genre) setGenre(imp.genre);
@@ -567,17 +639,24 @@ export default function AddDialog({
       const parts: string[] = [];
       if (d.overview) {
         setSummary(d.overview);
+        setSummarySrcD("tmdb"); // v6.28 — منبعِ زنده
+        setSummaryLangD(d.isFa ? "fa" : "en");
         parts.push(d.isFa ? `خلاصهٔ فارسی TMDB (رکورد #${d.id}) وارد شد` : "خلاصهٔ فارسی در TMDB نبود — متن زبان اصلی همان رکورد وارد شد");
       } else {
         setSummary("");
+        setSummarySrcD(null);
+        setSummaryLangD(null);
         parts.push("در TMDB همین رکورد خلاصه‌ای ثبت نشده — خلاصه خالی ماند");
       }
       const vid = d.trailerOptions[0]; // بهترین: Trailer رسمی > Teaser (قواعد سخت‌گیرانه)
       if (vid) {
         setTrailer(`https://www.youtube.com/watch?v=${vid.key}`);
+        setTrailerSrcD("tmdb"); // v6.28 — منبعِ زنده
+        setThumbOk(true);
         parts.push(`تریلر TMDB وارد شد (${vid.type === "Trailer" ? "Trailer" : "Teaser"}${vid.official ? " رسمی" : ""})`);
       } else {
         setTrailer("");
+        setTrailerSrcD(null);
         parts.push("در TMDB همین رکورد تریلری ثبت نشده — تریلر خالی ماند");
       }
       setRefetchMsg({ text: parts.join(" · "), tone: "ok" });
@@ -666,6 +745,102 @@ export default function AddDialog({
   const googleQuery = () =>
     googleImagesQuery({ t: t.trim(), year: formYear(year), origin, type }, nativeTitle);
 
+  /* ---------- v6.28 — تریلر: شناختِ یوتیوب + اعتبارسنجیِ سبک + یافتن از رکورد دقیق TMDB ---------- */
+
+  /* شناسهٔ یوتیوب از لینک‌های رایج (watch / youtu.be / shorts / embed / live) — غیر یوتیوب → null */
+  const ytId = (u: string): string | null => {
+    try {
+      const url = new URL(u.trim());
+      if (/^(www\.)?youtu\.be$/i.test(url.hostname))
+        return url.pathname.slice(1).split("/")[0] || null;
+      if (!/(^|\.)youtube(-nocookie)?\.com$/i.test(url.hostname)) return null;
+      if (url.pathname === "/watch") return url.searchParams.get("v");
+      const m = url.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{6,})/);
+      return m?.[1] ?? null;
+    } catch {
+      return null;
+    }
+  };
+
+  /* ورود دستی لینک تریلر — منبعِ زنده «manual» می‌شود؛ پاک‌کردن کامل → بدون منبع */
+  const onTrailerInput = (v: string) => {
+    setTrailer(v);
+    setTrailerErr("");
+    setTrailerSrcD(v.trim() ? "manual" : null);
+    setThumbOk(true);
+  };
+
+  /* اعتبارسنجیِ سبک هنگام خروج از کادر: ساختار URL و شناختِ یوتیوب برای پیش‌نمایش.
+     چیزی بلاک نمی‌شود — سایت‌های ویدیوی دیگر مثل قبل پذیرفته‌اند؛ فقط اگر لینک اصلاً
+     URL نباشد یا یوتیوبِ ناقص باشد پیامِ گویا می‌دهد */
+  const onTrailerBlur = () => {
+    const raw = trailer.trim();
+    if (!raw) {
+      setTrailerErr("");
+      return;
+    }
+    let u: URL;
+    try {
+      u = new URL(raw);
+    } catch {
+      setTrailerErr("لینک معتبر نیست — آدرس کامل را با https کپی کن (مثلاً https://www.youtube.com/watch?v=…)");
+      return;
+    }
+    if (!/^https?:$/.test(u.protocol)) {
+      setTrailerErr("فقط لینک http/https قابل استفاده است");
+      return;
+    }
+    if (!ytId(raw) && /youtu/i.test(raw))
+      setTrailerErr("شناسهٔ ویدیو در این لینک دیده نشد — لینک کامل watch?v=… را بگذار تا پیش‌نمایش هم ببینی");
+    else setTrailerErr("");
+  };
+
+  /* «یافتن تریلر» — فقط ویدئوهای endpointِ خودِ همین رکورد (kind+id)؛
+     هیچ جست‌وجوی عنوانی و هیچ ترکیبِ فیلم/سریال در کار نیست و هیچ تریلری
+     خودکار ثبت نمی‌شود — کاندیداها مرتب‌شده نمایش داده می‌شوند و انتخاب با کلیکِ کاربر است */
+  const findTrailerVideos = async () => {
+    if (!tmdbRef || vidBusy) return;
+    setVidBusy(true);
+    setVidMsg(null);
+    try {
+      const d = await fetchTmdbDetails(tmdbRef.kind, tmdbRef.id);
+      setVidCands(d.trailerOptions);
+      if (!d.trailerOptions.length)
+        setVidMsg({
+          text: "در TMDB همین رکورد تریلری ثبت نشده — هیچ نتیجهٔ حدسی جای آن را نمی‌گیرد؛ لینک را دستی وارد کن",
+          tone: "warn",
+        });
+    } catch (e) {
+      setVidCands(null);
+      setVidMsg({ text: tmdbErrorText(e), tone: "err" });
+    } finally {
+      setVidBusy(false);
+    }
+  };
+
+  /* انتخابِ صریحِ کاربر از کاندیداهای TMDB — تنها مسیرِ ثبت تریلر از این لیست */
+  const pickVideo = (v: TmdbVideoOption) => {
+    setTrailer(`https://www.youtube.com/watch?v=${v.key}`);
+    setTrailerSrcD("tmdb");
+    setTrailerErr("");
+    setThumbOk(true);
+    setVidMsg({
+      text: `تریلر ثبت شد: ${v.type === "Trailer" ? "Trailer" : "Teaser"}${v.official ? " رسمی" : ""}${v.name ? ` — ${v.name}` : ""}`,
+      tone: "ok",
+    });
+  };
+
+  /* حذفِ تریلر فعلی — destructive با برچسبِ روشن؛ با ثبتِ فرم از رکورد حذف می‌شود */
+  const clearTrailer = () => {
+    setTrailer("");
+    setTrailerSrcD(null);
+    setTrailerErr("");
+    setVidMsg({ text: "تریلر پاک شد — با ثبت فرم از رکورد حذف می‌شود؛ بعداً می‌توانی دوباره بگذاری", tone: "warn" });
+  };
+
+  /* شناسهٔ یوتیوبِ تریلر فعلی — برای پیش‌نمایش بندانگشتی */
+  const trailerYt = trailer.trim() ? ytId(trailer.trim()) : null;
+
   /* ثبت لینک مستقیم تصویر (بعد از جست‌وجوی گوگل در تب دیگر) — با اعتبارسنجی واقعی:
      لینک باید در <img> باز شود و حداقل اندازه را داشته باشد؛ URL صفحهٔ نتایج گوگل
      پذیرفته نمی‌شود و خطای گویا می‌دهد. */
@@ -710,6 +885,7 @@ export default function AddDialog({
       return;
     }
     setPoster(raw);
+    setPosterSrcD("manual"); // v6.28 — منبعِ زندهٔ پوستر
     setUploadNote("پوستر از لینک ثبت شد ✔");
     setUrlDraft("");
     setSearchMsg("idle");
@@ -756,6 +932,7 @@ export default function AddDialog({
             const url = await uploadPosterFile(blob, "jpg");
             if (url) {
               setPoster(url);
+              setPosterSrcD("manual"); // v6.28 — منبعِ زندهٔ پوستر
               setUploadNote(
                 viaPaste
                   ? "تصویر پیست و آنلاین ذخیره شد ✔"
@@ -766,6 +943,7 @@ export default function AddDialog({
             }
           }
           setPoster(cv.toDataURL("image/jpeg", 0.85));
+          setPosterSrcD("manual"); // v6.28 — منبعِ زندهٔ پوستر
           setUploadNote(
             viaPaste
               ? "تصویر پیست شد ✔ (ذخیرهٔ آنلاین ممکن نشد — محلی)"
@@ -786,6 +964,7 @@ export default function AddDialog({
     const title = t.trim();
     if (!title) {
       setErr("نام عنوان را بنویس");
+      showSection("a"); // v6.28 — کاربر مستقیم به بخشِ دارای خطا برود
       return;
     }
     const digits = year.trim().replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
@@ -794,6 +973,7 @@ export default function AddDialog({
       const n = parseInt(digits, 10);
       if (Number.isNaN(n) || n < 1890 || n > 2100) {
         setErr("سال معتبر نیست");
+        showSection("a"); // v6.28 — پرش به بخشِ دارای خطا
         return;
       }
       y = n;
@@ -805,6 +985,7 @@ export default function AddDialog({
       const n = parseFloat(imdbRaw);
       if (Number.isNaN(n) || n <= 0 || n > 10) {
         setErr("امتیاز IMDb باید عددی بین ۰ و ۱۰ باشد");
+        showSection("b"); // v6.28 — پرش به بخشِ دارای خطا
         return;
       }
       imdbV = Math.round(n * 10) / 10;
@@ -816,6 +997,7 @@ export default function AddDialog({
       const n = parseFloat(ratingRaw);
       if (Number.isNaN(n) || n < 0 || n > 10) {
         setErr("امتیاز من باید عددی بین ۰ و ۱۰ باشد");
+        showSection("b"); // v6.28 — پرش به بخشِ دارای خطا
         return;
       }
       myRatingV = Math.round(n * 10) / 10;
@@ -840,6 +1022,12 @@ export default function AddDialog({
         myRating: myRatingV !== null ? myRatingV : openItem?.myRating ?? null,
         watchedDate: watchedDate || null,
         trailer: trailer.trim() || null, // v6.15
+        /* v6.28 — منبعِ ثبت بخش‌های رسانه‌ای از state زندهٔ فرم ذخیره می‌شود
+           (فیلدهای اختیاریِ v6.25 — بدون Migration؛ رکوردهای قدیمی دست‌نخورده می‌مانند) */
+        posterSrc: posterSrcD,
+        summarySrc: summarySrcD,
+        summaryLang: summaryLangD,
+        trailerSrc: trailerSrcD,
         /* v6.21 — شناسهٔ منبع TMDB: از ورود انتخابگر یا حفظ مقدار قبلی رکورد */
         tmdbId: tmdbRef?.id ?? openItem?.tmdbId ?? null,
         tmdbKind: tmdbRef?.kind ?? openItem?.tmdbKind ?? null,
@@ -889,75 +1077,93 @@ export default function AddDialog({
       </div>
 
       <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
-        {/* ─── بدنهٔ مستقلِ اسکرول‌شونده — همهٔ بخش‌ها همیشه رندر می‌شوند؛ ناوبری فقط «پرش» است ─── */}
+        {/* ─── بدنهٔ مستقلِ اسکرول‌شونده — فقط بخشِ فعال نمایش داده می‌شود (v6.28) ─── */}
         <div
           ref={bodyRef}
-          onScroll={onBodyScroll}
           className="thin-scroll min-h-0 flex-1 overflow-y-auto px-4 py-4 min-[640px]:px-6"
         >
-          {/* ناوبری بخش‌ها — موبایل: چیپ‌های چسبانِ افقی */}
+          {/* ناوبری بخش‌ها — موبایل: چیپ‌های چسبانِ افقی؛ کلیک = نمایشِ فقطِ همان بخش (v6.28) */}
           <nav
             aria-label="بخش‌های فرم"
             className="sticky top-0 z-10 -mx-4 mb-4 border-b border-line bg-panel px-4 py-2 min-[640px]:-mx-6 min-[640px]:px-6 lg:hidden"
           >
             <div className="thin-scroll flex gap-1.5 overflow-x-auto pb-0.5">
-              {SECTIONS.map((s) => (
-                <button
-                  key={s.key}
-                  type="button"
-                  onClick={() => jumpTo(s.key)}
-                  aria-current={activeSec === s.key ? "true" : undefined}
-                  className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[12px] transition ${
-                    activeSec === s.key
-                      ? "border-accent bg-accent/12 font-bold text-ink"
-                      : "border-line bg-card text-mute hover:border-faint hover:text-ink"
-                  }`}
-                >
-                  <span className="text-accent">{s.n}</span> · {s.title}
-                </button>
-              ))}
+              {SECTIONS.map((s) => {
+                const active = activeSec === s.key;
+                return (
+                  <button
+                    key={s.key}
+                    type="button"
+                    onClick={() => showSection(s.key)}
+                    aria-current={active ? "true" : undefined}
+                    className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[12px] transition ${
+                      active
+                        ? "border-accent bg-accent/12 font-bold text-ink"
+                        : "border-line bg-card text-mute hover:border-faint hover:text-ink"
+                    }`}
+                  >
+                    <span className="text-accent">{s.n}</span> · {s.title}
+                    {/* v6.28 — نشانگر تکمیل: تیک سبز = بخش اطلاعات دارد؛ نقطهٔ قرمزِ چشمک‌زن = ضبط در جریان */}
+                    {recording && s.key === "e" ? (
+                      <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-danger" aria-hidden />
+                    ) : secDone[s.key] ? (
+                      <Check size={11} weight="bold" aria-hidden className="ph shrink-0 text-success" />
+                    ) : (
+                      <span className="size-1.5 shrink-0 rounded-full bg-line" aria-hidden />
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </nav>
 
           <div className="lg:grid lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-6">
-            {/* ناوبری بخش‌ها — دسکتاپ: ریلِ عمودی با هایلایتِ بخشِ فعال */}
+            {/* ناوبری بخش‌ها — دسکتاپ: ریلِ عمودی؛ کلیک = نمایشِ فقطِ همان بخش (v6.28) */}
             <nav aria-label="بخش‌های فرم" className="hidden lg:block">
               <div className="sticky top-0 flex flex-col gap-1">
                 {SECTIONS.map((s) => {
                   const Ic = s.icon;
+                  const active = activeSec === s.key;
                   return (
                     <button
                       key={s.key}
                       type="button"
-                      onClick={() => jumpTo(s.key)}
-                      aria-current={activeSec === s.key ? "true" : undefined}
+                      onClick={() => showSection(s.key)}
+                      aria-current={active ? "true" : undefined}
                       title={s.title}
                       className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-[12.5px] transition ${
-                        activeSec === s.key
+                        active
                           ? "border-accent/50 bg-card text-ink"
                           : "border-transparent text-mute hover:bg-card/60 hover:text-ink"
                       }`}
                     >
                       <span
                         className={`grid size-5 shrink-0 place-items-center rounded-md text-[10.5px] font-bold ${
-                          activeSec === s.key ? "bg-accent text-accent-ink" : "bg-accent/12 text-accent"
+                          active ? "bg-accent text-accent-ink" : "bg-accent/12 text-accent"
                         }`}
                       >
                         {s.n}
                       </span>
                       <Ic size={14} aria-hidden className="ph shrink-0" />
-                      <span className="min-w-0 truncate">{s.title}</span>
+                      <span className="min-w-0 flex-1 truncate text-start">{s.title}</span>
+                      {recording && s.key === "e" ? (
+                        <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-danger" aria-hidden title="ضبط در جریان است…" />
+                      ) : secDone[s.key] ? (
+                        <Check size={12} weight="bold" aria-hidden className="ph shrink-0 text-success" />
+                      ) : null}
                     </button>
                   );
                 })}
               </div>
             </nav>
 
-            {/* ─── شش بخشِ فرم ─── */}
-            <div className="flex min-w-0 flex-col divide-y divide-line">
+            {/* ─── شش بخشِ فرم — v6.28: همه در DOM می‌مانند ولی فقط بخشِ فعال نمایش داده
+                می‌شود (hidden = display:none) تا هیچ state محلی، مقدار ورودی یا نتیجهٔ
+                جست‌وجویی هنگام تعویض بخش بازنصب/ریست نشود ─── */}
+            <div className="min-w-0 flex-1">
 
               {/* ═══ ۱ · هویت اثر — عنوان و مشخصات اصلی + انتخاب رکورد TMDB ═══ */}
-              <section ref={(el) => { secRefs.current.a = el; }} className="scroll-mt-16 pb-6 lg:scroll-mt-2">
+              <section ref={(el) => { panelRefs.current.a = el; }} hidden={activeSec !== "a"} tabIndex={-1} className="outline-none pb-6">
                 <SectionHead
                   icon={FilmSlate}
                   title="هویت اثر"
@@ -980,15 +1186,22 @@ export default function AddDialog({
                       variant="secondary"
                       className="shrink-0"
                       onClick={() => setTmdbOpen(true)}
-                      title="انتخاب رکورد TMDB — فیلدها از یک منبع رسمی پر می‌شوند"
+                      title="انتخاب رکورد رسمی TMDB — فیلدها از یک منبع رسمی پر می‌شوند"
                     >
-                      <MagnifyingGlass size={14} aria-hidden className="ph" /> TMDB
+                      <MagnifyingGlass size={14} aria-hidden className="ph" /> انتخاب از TMDB
                     </Button>
                   </div>
-                  <p className="mt-1.5 text-[11.5px] leading-5 text-faint">
-                    با دکمهٔ TMDB رکورد رسمی اثر را انتخاب کن؛ عنوان، سال، ژانر، پوستر، خلاصه و تریلر همه از همان رکورد
-                    وارد می‌شوند و شناسه‌اش برای واکشی‌های بعدی ذخیره می‌شود.
-                  </p>
+                  {/* v6.28 — وضعیتِ رکورد TMDB بی‌ابهام: پیوسته‌شده از پیشنهادِ بدونِ تأیید تفکیک می‌شود */}
+                  {tmdbRef ? (
+                    <p className="mt-1.5 text-[11.5px] leading-5 text-success">
+                      ✔ رکورد رسمی انتخاب شد — <b dir="ltr">TMDB #{tmdbRef.id}</b> ({tmdbRef.kind === "movie" ? "فیلم" : "سریال"})؛ پوستر، خلاصه و تریلر از همین رکورد می‌آیند و شناسه‌اش با فرم ذخیره می‌شود.
+                    </p>
+                  ) : (
+                    <p className="mt-1.5 text-[11.5px] leading-5 text-faint">
+                      اختیاری ولی پیشنهادشده: با «انتخاب از TMDB» رکورد رسمی اثر را انتخاب کن تا عنوان، سال، ژانر، پوستر، خلاصه و تریلر از همان رکورد وارد شود.
+                      تا وقتی انتخاب نکنی فیلدها فقط دستی پر می‌شوند و نتایج TMDB فقط «پیشنهاد» اند.
+                    </p>
+                  )}
                 </div>
                 <div className="mt-4 grid grid-cols-1 gap-3 min-[430px]:grid-cols-2">
                   <div className="text-[13px] text-mute">
@@ -1049,13 +1262,13 @@ export default function AddDialog({
                   </div>
                 </div>
                 {/* گزینه‌های فیلترها: افزودن سریع از داخل هر منو با «+» — همهٔ منوها (کشور/نوع/ژانر/نظر) */}
-                <p className="mt-3 text-[12px] leading-6 text-faint">
-                  🏷️ گزینهٔ تازه را از داخل خود منو با «<Plus size={15} aria-hidden className="ph" />» بساز — بلافاصله ساخته و انتخاب می‌شود.
+                <p className="mt-3 flex flex-wrap items-center gap-1 text-[12px] leading-6 text-faint">
+                  گزینهٔ تازه را از داخل خود منو با «<Plus size={15} aria-hidden className="ph" />» بساز — بلافاصله ساخته و انتخاب می‌شود.
                 </p>
               </section>
 
               {/* ═══ ۲ · اطلاعات تماشا — وضعیت، تاریخ و امتیازها در یک نگاه ═══ */}
-              <section ref={(el) => { secRefs.current.b = el; }} className="scroll-mt-16 py-6 lg:scroll-mt-2">
+              <section ref={(el) => { panelRefs.current.b = el; }} hidden={activeSec !== "b"} tabIndex={-1} className="outline-none py-6">
                 <SectionHead
                   icon={Star}
                   title="اطلاعات تماشا"
@@ -1092,7 +1305,7 @@ export default function AddDialog({
                   </label>
 
                   <label className="block text-[13px] text-mute">
-                    امتیاز من <small>(اختیاری — ۰ تا ۱۰، جدا از IMDb)</small>
+                    امتیاز من <small>(نظر شخصی تو — ۰ تا ۱۰، اختیاری)</small>
                     <Input
                       dir="ltr"
                       inputMode="decimal"
@@ -1105,7 +1318,7 @@ export default function AddDialog({
                   </label>
 
                   <label className="block text-[13px] text-mute">
-                    امتیاز IMDb <small>(اختیاری — بین ۰ تا ۱۰)</small>
+                    امتیاز IMDb <small>(رسمی — اختیاری، از منبع IMDb یا TMDB)</small>
                     <Input
                       dir="ltr"
                       inputMode="decimal"
@@ -1120,12 +1333,12 @@ export default function AddDialog({
               </section>
 
               {/* ═══ ۳ · داستان — خلاصهٔ رسمی + منبع/دریافت مجدد TMDB ═══ */}
-              <section ref={(el) => { secRefs.current.c = el; }} className="scroll-mt-16 py-6 lg:scroll-mt-2">
+              <section ref={(el) => { panelRefs.current.c = el; }} hidden={activeSec !== "c"} tabIndex={-1} className="outline-none py-6">
                 <SectionHead
                   icon={BookOpen}
                   title="داستان"
-                  hint="خلاصهٔ رسمی اثر — از رکورد TMDB ذخیره‌شده یا ورود دستی"
-                  extra={openItem?.summary ? <SrcChip label={`منبع خلاصه: ${srcFa(openItem.summarySrc)}`} /> : null}
+                  hint="خلاصهٔ رسمی اثر — نظر شخصی تو جای خودش است (بخش «نظر من»)"
+                  extra={summary.trim() ? <SrcChip label={`منبع خلاصه: ${srcFa(summarySrcD)}`} /> : null}
                 />
                 {/* v6.24 — نوار وضعیت منبع متادیتا: شناسهٔ TMDB ذخیره‌شده + دریافت مجدد با تأیید + پاک‌کردن */}
                 <div className="mt-3 rounded-xl border border-line bg-card/50 px-3.5 py-2.5">
@@ -1182,6 +1395,8 @@ export default function AddDialog({
                         type="button"
                         onClick={() => {
                           setSummary("");
+                          setSummarySrcD(null); // v6.28 — منبعِ زنده هم پاک می‌شود
+                          setSummaryLangD(null);
                           setRefetchMsg({ text: "خلاصه پاک شد — با ثبت فرم از رکورد حذف می‌شود؛ بعداً می‌توانی از TMDB یا دستی دوباره بگذاری", tone: "warn" });
                         }}
                         className="ms-auto cursor-pointer text-[11px] text-faint transition hover:text-danger"
@@ -1202,48 +1417,151 @@ export default function AddDialog({
                 </label>
               </section>
 
-              {/* ═══ ۴ · تریلر — پنل مستقلِ لینک ═══ */}
-              <section ref={(el) => { secRefs.current.d = el; }} className="scroll-mt-16 py-6 lg:scroll-mt-2">
+              {/* ═══ ۴ · تریلر — یافتن از رکورد دقیق TMDB + لینک دستی + مدیریتِ تریلرِ فعلی (v6.28) ═══ */}
+              <section ref={(el) => { panelRefs.current.d = el; }} hidden={activeSec !== "d"} tabIndex={-1} className="outline-none py-6">
                 <SectionHead
                   icon={PlayCircle}
                   title="تریلر"
                   hint="لینک ویدیو — در مودال جزئیات نمایش داده می‌شود"
-                  extra={openItem?.trailer ? <SrcChip label={`منبع تریلر: ${srcFa(openItem.trailerSrc)}`} /> : null}
+                  extra={trailer.trim() ? <SrcChip label={`منبع تریلر: ${srcFa(trailerSrcD)}`} /> : null}
                 />
-                <div className="mt-3 rounded-xl border border-line bg-card/50 px-3.5 py-3">
-                  <label className="block text-[13px] text-mute">
-                    <span className="flex flex-wrap items-center gap-2">
-                      لینک تریلر <small>(اختیاری — یوتیوب یا هر سایت ویدیو)</small>
-                      {trailer.trim() && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setTrailer("");
-                            setRefetchMsg({ text: "تریلر پاک شد — با ثبت فرم از رکورد حذف می‌شود؛ بعداً می‌توانی از TMDB یا دستی دوباره بگذاری", tone: "warn" });
-                          }}
-                          className="ms-auto cursor-pointer text-[11px] text-faint transition hover:text-danger"
+
+                {/* تریلر فعلی: پیش‌نمایش یوتیوب + منبع + حذفِ برچسب‌دار — بدون دکمهٔ تکراری */}
+                {trailer.trim() ? (
+                  <div className="mt-3 rounded-xl border border-line bg-card/50 px-3.5 py-3">
+                    <div className="flex items-start gap-3">
+                      {trailerYt && thumbOk && (
+                        <a
+                          href={`https://www.youtube.com/watch?v=${trailerYt}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="مشاهده در یوتیوب (تب جدید)"
+                          className="block w-36 shrink-0 min-[480px]:w-44"
                         >
-                          <Trash size={12} aria-hidden className="ph" /> پاک‌کردن تریلر
-                        </button>
+                          <img
+                            src={`https://i.ytimg.com/vi/${trailerYt}/hqdefault.jpg`}
+                            alt="پیش‌نمایش تریلر"
+                            referrerPolicy="no-referrer"
+                            className="aspect-video w-full rounded-lg border border-line object-cover"
+                            onError={() => setThumbOk(false)}
+                          />
+                        </a>
                       )}
-                    </span>
-                    <Input
-                      dir="ltr"
-                      type="url"
-                      value={trailer}
-                      onChange={(e) => setTrailer(e.target.value)}
-                      placeholder="https://www.youtube.com/watch?v=…"
-                      className="mt-1.5"
-                    />
-                  </label>
-                  <p className="mt-2 text-[11px] leading-5 text-faint">
-                    اولویت نمایش در مودال جزئیات: همین لینک دستی ← رکورد TMDB ذخیره‌شده ← نقشهٔ ثابت کاتالوگ.
-                  </p>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[12px] text-faint" dir="ltr" title={trailer.trim()}>{trailer.trim()}</p>
+                        <p className="mt-0.5 text-[11px] leading-5 text-faint">
+                          منبع: <b className={trailerSrcD === "tmdb" ? "text-success" : "text-mute"}>{srcFa(trailerSrcD)}</b>
+                          {trailerSrcD === "legacy" && " — پس از ویرایش با منبع درست به‌روز می‌شود"}
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          {trailerYt && (
+                            <a
+                              href={`https://www.youtube.com/watch?v=${trailerYt}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 py-1.5 text-[12px] text-mute transition hover:border-accent hover:text-ink"
+                            >
+                              <ArrowSquareOut size={13} aria-hidden className="ph" /> مشاهده در یوتیوب
+                            </a>
+                          )}
+                          <Button type="button" variant="outlineDanger" size="sm" onClick={clearTrailer}>
+                            <Trash size={13} aria-hidden className="ph" /> حذف تریلر
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                    <p className="mt-2 text-[11px] leading-5 text-faint">
+                      اولویت نمایش در مودال جزئیات: همین لینک ← رکورد TMDB ذخیره‌شده ← نقشهٔ ثابت کاتالوگ.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="mt-3 rounded-xl border border-dashed border-line bg-card/40 px-3.5 py-3 text-[12.5px] leading-6 text-faint">
+                    هنوز تریلری ثبت نشده — از «یافتن تریلر» زیر استفاده کن یا لینک را دستی بگذار.
+                  </div>
+                )}
+
+                {/* A · یافتن تریلر — فقط ویدئوهای endpointِ همان رکورد TMDB (kind+id)؛
+                    انتخابِ صریحِ کاربر، بدون هیچ انتخابِ خودکار */}
+                <div className="mt-3 rounded-xl border border-line bg-card/50 px-3.5 py-3">
+                  {tmdbRef ? (
+                    <>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button type="button" onClick={() => void findTrailerVideos()} disabled={vidBusy}>
+                          <PlayCircle size={15} aria-hidden className="ph" />
+                          {vidBusy ? "در حال دریافت…" : vidCands ? "نمایش دوبارهٔ کاندیداها" : "یافتن تریلر از TMDB"}
+                        </Button>
+                        <span className="min-w-0 flex-1 text-[11.5px] leading-5 text-faint">
+                          فقط Trailer/Teaserهای خودِ <b dir="ltr">TMDB #{tmdbRef.id}</b> ({tmdbRef.kind === "movie" ? "فیلم" : "سریال"}) — بهترین‌ها در بالا؛ ثبتِ نهایی فقط با کلیکِ «انتخاب»ِ خودت.
+                        </span>
+                      </div>
+                      {vidCands && vidCands.length > 0 && (
+                        <div className="mt-2.5">
+                          <div className="mb-1.5 text-[12px] font-bold text-mute">کاندیداها — یکی را انتخاب کن:</div>
+                          <div className="thin-scroll flex max-h-44 flex-col gap-1.5 overflow-y-auto pe-1">
+                            {vidCands.map((v, i) => {
+                              const picked = trailer.trim() === `https://www.youtube.com/watch?v=${v.key}`;
+                              return (
+                                <button
+                                  key={v.key}
+                                  type="button"
+                                  onClick={() => pickVideo(v)}
+                                  className={`flex cursor-pointer flex-wrap items-center gap-2 rounded-xl border px-2.5 py-1.5 text-start text-[11.5px] transition ${
+                                    picked ? "border-accent bg-accent/8" : "border-line bg-card hover:border-accent/60"
+                                  }`}
+                                >
+                                  <b className="shrink-0 text-faint" dir="ltr">{v.type === "Trailer" ? "Trailer" : "Teaser"}</b>
+                                  {v.official && <span className="shrink-0 rounded-full bg-success/12 px-1.5 py-0.5 text-[9.5px] font-bold text-success">رسمی</span>}
+                                  {i === 0 && !picked && <span className="shrink-0 rounded-full bg-accent/12 px-1.5 py-0.5 text-[9.5px] font-bold text-accent">بهترین تطبیق</span>}
+                                  {v.lang && <span className="shrink-0 rounded-full bg-card px-1.5 py-0.5 text-[9.5px] font-bold text-faint" dir="ltr">{v.lang}</span>}
+                                  <span className="min-w-0 flex-1 truncate text-mute" dir="auto" title={v.name}>{v.name || "بدون نام"}</span>
+                                  <span className={`shrink-0 font-bold ${picked ? "text-success" : "text-accent"}`}>{picked ? "✓ انتخاب‌شده" : "انتخاب"}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                      {vidCands && vidCands.length === 0 && (
+                        <p className="mt-2 text-[12px] leading-6 text-warn">
+                          در TMDB همین رکورد هیچ Trailer/Teaser یوتیوبی ثبت نشده — هیچ نتیجهٔ حدسی جای آن را نمی‌گیرد؛ لینک را دستی وارد کن.
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button type="button" variant="secondary" onClick={() => setTmdbOpen(true)}>
+                        <MagnifyingGlass size={15} aria-hidden className="ph" /> انتخاب رکورد TMDB
+                      </Button>
+                      <span className="min-w-0 flex-1 text-[11.5px] leading-5 text-faint">
+                        برای یافتنِ خودکارِ تریلر اول رکورد رسمی اثر را در TMDB انتخاب کن (همین‌جا یا بخش «هویت اثر»)؛ تا آن‌وقع لینک را دستی بگذار.
+                      </span>
+                    </div>
+                  )}
+                  {vidMsg && (
+                    <p className={`mt-2 text-[11.5px] leading-5 ${vidMsg.tone === "err" ? "text-danger-soft" : vidMsg.tone === "warn" ? "text-warn" : "text-success"}`}>
+                      {vidMsg.tone === "err" ? "⚠ " : "✔ "}{vidMsg.text}
+                    </p>
+                  )}
                 </div>
+
+                {/* B · لینک دستی — با اعتبارسنجیِ سبک؛ سایت‌های ویدیوی دیگر مثل قبل پذیرفته‌اند */}
+                <label className="mt-3 block text-[13px] text-mute">
+                  لینک دستی تریلر <small>(اختیاری — یوتیوب یا هر سایت ویدیو)</small>
+                  <Input
+                    dir="ltr"
+                    type="url"
+                    value={trailer}
+                    onChange={(e) => onTrailerInput(e.target.value)}
+                    onBlur={onTrailerBlur}
+                    placeholder="https://www.youtube.com/watch?v=…"
+                    className="mt-1.5"
+                  />
+                </label>
+                {trailerErr && <p className="mt-1.5 text-[12px] text-danger">{trailerErr}</p>}
               </section>
 
               {/* ═══ ۵ · نظر من — متن یا ویسِ شخصی؛ کارت بنفشِ مجزا تا با خلاصهٔ رسمی اشتباه نشود ═══ */}
-              <section ref={(el) => { secRefs.current.e = el; }} className="scroll-mt-16 py-6 lg:scroll-mt-2">
+              <section ref={(el) => { panelRefs.current.e = el; }} hidden={activeSec !== "e"} tabIndex={-1} className="outline-none py-6">
                 <SectionHead
                   icon={Microphone}
                   title="نظر من"
@@ -1252,18 +1570,18 @@ export default function AddDialog({
                 <div className="mt-3 rounded-xl border border-accent/25 bg-accent/6 px-3.5 py-3.5">
                   <div className="flex flex-wrap items-center gap-2">
                     {!recording && !choiceOpen && (
-                      <Button type="button" variant="secondary" onClick={startRec}>
-                        <Microphone size={15} aria-hidden className="ph" /> ضبط نظر
+                      <Button type="button" onClick={startRec}>
+                        <Microphone size={15} aria-hidden className="ph" /> ضبط صدا
                       </Button>
                     )}
                     {recording && (
                       <>
-                        <span className="flex items-center gap-2 rounded-xl border border-danger/33 bg-danger/8 px-3.5 py-2 text-[13px] text-danger-soft">
-                          <span className="size-2.5 animate-pulse rounded-full bg-danger" />
-                          در حال ضبط… {fmtTime(recSec)}
+                        <span className="flex items-center gap-2 rounded-xl border border-danger/33 bg-danger/8 px-3.5 py-2 text-[13px] text-danger-soft" role="status">
+                          <span className="size-2.5 animate-pulse rounded-full bg-danger" aria-hidden />
+                          در حال ضبط… {fmtTime(recSec)} <span className="text-[11px] text-warn">(سقف ۳ دقیقه)</span>
                         </span>
                         <Button type="button" variant="secondary" onClick={stopRec}>
-                          ⏹ توقف
+                          <Square size={14} weight="fill" aria-hidden className="ph" /> توقف ضبط
                         </Button>
                       </>
                     )}
@@ -1336,18 +1654,19 @@ export default function AddDialog({
                       {!recording && !choiceOpen && (
                         <div className="mb-1.5 flex items-center justify-between gap-2">
                           <span className="text-[12px] text-faint"><Microphone size={15} aria-hidden className="ph" /> نظر صوتی ثبت‌شده</span>
-                          <button
+                          <Button
                             type="button"
+                            variant="outlineDanger"
+                            size="sm"
                             onClick={() => {
                               setVoice(null);
                               setVoiceText(null);
                             }}
                             aria-label="حذف نظر صوتی"
                             title="حذف نظر صوتی از این عنوان"
-                            className="rounded-lg border border-danger/33 bg-danger/8 px-3 py-1.5 text-[12px] text-danger-soft transition hover:bg-danger/15"
                           >
-                            <Trash size={15} aria-hidden className="ph" /> حذف ویس
-                          </button>
+                            <Trash size={14} aria-hidden className="ph" /> حذف ویس
+                          </Button>
                         </div>
                       )}
                       <VoicePlayer src={voice} voiceText={voiceText} onSaveText={(t) => setVoiceText(t)} />
@@ -1369,13 +1688,13 @@ export default function AddDialog({
                 </div>
               </section>
 
-              {/* ═══ ۶ · پوستر — پیش‌نمایش + جست‌وجو/آپلود/لینک مستقیم ═══ */}
-              <section ref={(el) => { secRefs.current.f = el; }} className="scroll-mt-16 pt-6 lg:scroll-mt-2">
+              {/* ═══ ۶ · پوستر — پیش‌نمایش + یک اقدامِ اصلی با انتخاب‌گرِ منبع + آپلود/حذفِ شفاف (v6.28) ═══ */}
+              <section ref={(el) => { panelRefs.current.f = el; }} hidden={activeSec !== "f"} tabIndex={-1} className="outline-none pt-6">
                 <SectionHead
                   icon={ImageSquare}
                   title="پوستر"
-                  hint="پیش‌نمایش، جست‌وجو و جایگزینی دستی"
-                  extra={openItem?.poster ? <SrcChip label={`منبع پوستر: ${srcFa(openItem.posterSrc)}`} /> : null}
+                  hint="پیش‌نمایش، جست‌وجو از سه منبع و جایگزینی"
+                  extra={poster ? <SrcChip label={`منبع پوستر: ${srcFa(posterSrcD)}`} /> : null}
                 />
                 <div className="mt-3.5 flex items-start gap-3.5">
                   <div
@@ -1387,24 +1706,13 @@ export default function AddDialog({
                     }}
                   >
                     {poster ? (
-                      <>
-                        <img
-                          src={posterUrl(poster)}
-                          alt="پوستر انتخاب‌شده"
-                          referrerPolicy="no-referrer"
-                          className="aspect-2/3 w-full rounded-xl border-2 border-accent object-cover"
-                          onError={() => setPoster(null)}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setPoster(null)}
-                          title="حذف پوستر"
-                          aria-label="حذف پوستر"
-                          className="absolute -top-2 -left-2 grid size-6 place-items-center rounded-full border border-line bg-panel text-[11px] leading-none hover:text-danger"
-                        >
-                          <X size={17} aria-hidden className="ph" />
-                        </button>
-                      </>
+                      <img
+                        src={posterUrl(poster)}
+                        alt="پوستر انتخاب‌شده"
+                        referrerPolicy="no-referrer"
+                        className="aspect-2/3 w-full rounded-xl border-2 border-accent object-cover"
+                        onError={() => setPoster(null)}
+                      />
                     ) : (
                       <div
                         role="button"
@@ -1419,39 +1727,77 @@ export default function AddDialog({
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
+                    {/* v6.28 — سلسله‌مراتبِ روشن: یک اقدامِ اصلی + آپلودِ ثانویه + حذفِ برچسب‌دارِ متمایز */}
                     <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={searchPosters}
-                        disabled={searching}
-                        className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent disabled:opacity-50"
-                      >
-                        {searching ? (
-                          "در حال جستجو…"
-                        ) : (
-                          <>
-                            <MagnifyingGlass size={14} aria-hidden className="ph" /> جستجوی پوستر
-                          </>
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTmdbOpen(true)}
-                        className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
-                      >
-                        <MagnifyingGlass size={14} aria-hidden className="ph" /> جستجوی پوستر از TMDB
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => fileRef.current?.click()}
-                        className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
-                      >
-                        ⬆️ آپلود تصویر
-                      </button>
+                      {!poster ? (
+                        <Button type="button" onClick={() => setPosterPanel(true)}>
+                          <MagnifyingGlass size={15} aria-hidden className="ph" /> جستجوی پوستر
+                        </Button>
+                      ) : (
+                        <Button type="button" variant="secondary" onClick={() => setPosterPanel(true)}>
+                          <MagnifyingGlass size={15} aria-hidden className="ph" /> تعویض پوستر
+                        </Button>
+                      )}
+                      <Button type="button" variant="secondary" onClick={() => fileRef.current?.click()}>
+                        <UploadSimple size={15} aria-hidden className="ph" /> آپلود تصویر
+                      </Button>
+                      {poster && (
+                        <Button
+                          type="button"
+                          variant="outlineDanger"
+                          onClick={() => {
+                            setPoster(null);
+                            setPosterSrcD(null); // v6.28 — منبعِ زنده هم پاک می‌شود
+                          }}
+                        >
+                          <Trash size={15} aria-hidden className="ph" /> حذف پوستر
+                        </Button>
+                      )}
                     </div>
+                    {/* v6.28 — پنلِ انتخاب منبع: سه منبع با توضیحِ یک‌خطی؛ Google Images همیشه در دسترس است
+                        (مستقل از زبان/کشور/نوع/نتیجه‌ها) — هیچ منبعی حذف نشده، فقط توضیح‌دار شده‌اند */}
+                    {posterPanel && (
+                      <div className="mt-2.5 rounded-xl border border-line bg-card/60 px-3.5 py-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <b className="text-[13px] text-ink">پوستر را از کدام منبع پیدا کنم؟</b>
+                          <button type="button" onClick={() => setPosterPanel(false)} className="cursor-pointer text-[12px] text-faint hover:text-mute">بستن</button>
+                        </div>
+                        <div className="mt-2 flex flex-col gap-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-panel px-3 py-2">
+                            <div className="min-w-0">
+                              <b className="text-[12.5px] text-ink">ویکی‌پدیا — جست‌وجوی داخلی</b>
+                              <p className="text-[11px] leading-4 text-faint">با نام، سال و زبانِ خودِ اثر؛ نتیجه‌ها همین‌جا می‌آیند و عکس بازیگر و اسکرین‌شات فیلتر می‌شود.</p>
+                            </div>
+                            <Button type="button" variant="secondary" size="sm" className="shrink-0" onClick={() => { setPosterPanel(false); void searchPosters(); }}>
+                              جستجو
+                            </Button>
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-panel px-3 py-2">
+                            <div className="min-w-0">
+                              <b className="text-[12.5px] text-ink">پوسترهای رسمی TMDB</b>
+                              <p className="text-[11px] leading-4 text-faint">رکورد رسمی اثر را انتخاب می‌کنی؛ پوستر و بقیهٔ فیلدها از همان رکورد وارد می‌شود.</p>
+                            </div>
+                            <Button type="button" variant="secondary" size="sm" className="shrink-0" onClick={() => { setPosterPanel(false); setTmdbOpen(true); }}>
+                              انتخاب
+                            </Button>
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-panel px-3 py-2">
+                            <div className="min-w-0">
+                              <b className="text-[12.5px] text-ink">Google Images</b>
+                              <p className="text-[11px] leading-4 text-faint">همیشه در دسترس؛ نتایج در تبِ جدید باز می‌شود — روی تصویر راست‌کلیک و «کپی آدرس تصویر»، بعد لینک را در کادر پایین بگذار.</p>
+                            </div>
+                            <Button type="button" variant="secondary" size="sm" className="shrink-0" onClick={() => { setPosterPanel(false); openGoogleImages(googleQuery()); }}>
+                              <ArrowSquareOut size={13} aria-hidden className="ph" /> بازکردن
+                            </Button>
+                          </div>
+                        </div>
+                        <p className="mt-2 text-[11px] leading-5 text-faint">
+                          راه میان‌بُر: تصویر را کپی کن و همین‌جا <b dir="ltr">Ctrl+V</b> بزن، یا فایل را روی کادر پوستر بکش و رها کن.
+                        </p>
+                      </div>
+                    )}
                     <p className="mt-1.5 text-[11.5px] leading-5 text-faint">
-                      با نام و سال از ویکی‌پدیا به زبانِ خودِ اثر جست‌وجو می‌شود (کره‌ای/ژاپنی/چینی/فارسی/انگلیسی) و عکس بازیگر و اسکرین‌شات‌ها فیلتر می‌شوند.
-                      پوستر دلخواهت نبود؟ از «گزینه‌های پوستر» داخل پنجرهٔ TMDB یکی دیگر را انتخاب کن، یا تصویر را کپی کن و همین‌جا <b dir="ltr">Ctrl+V</b> بزن، فایل را آپلود کن یا روی کادر پوستر بکش و رها کن — انتخاب دستیِ تو حفظ می‌شود.
+                      انتخاب دستیِ تو (آپلود، لینک یا نتیجهٔ جست‌وجو) همیشه روی نتایج خودکار اولویت دارد و تا ثبتِ فرم حفظ می‌شود.
                     </p>
                     {uploadNote && <p className="mt-1 text-[12px] text-success">{uploadNote}</p>}
                   </div>
@@ -1495,6 +1841,7 @@ export default function AddDialog({
                           aria-pressed={poster === c.url}
                           onClick={() => {
                             setPoster(c.url);
+                            setPosterSrcD("wiki"); // v6.28 — منبعِ زندهٔ پوستر
                             setUploadNote("");
                             setErr("");
                           }}
@@ -1551,9 +1898,9 @@ export default function AddDialog({
                     <button
                       type="button"
                       onClick={() => openGoogleImages(googleQuery())}
-                      className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent"
                     >
-                      🔍 جست‌وجو در Google Images
+                      <MagnifyingGlass size={14} aria-hidden className="ph" /> جست‌وجو در Google Images <ArrowSquareOut size={12} aria-hidden className="ph" />
                     </button>
                     <span className="text-[11px] leading-4 text-faint">
                       نتایج در تب جدید باز می‌شود؛ لینک مستقیم تصویر را کپی کن و در کادر زیر بگذار
@@ -1561,33 +1908,36 @@ export default function AddDialog({
                   </div>
                 )}
 
-                {/* ---------- لینک مستقیم تصویر (بعد از جست‌وجوی گوگل) — با اعتبارسنجی ---------- */}
-                <div className="mt-2.5 flex flex-wrap items-start gap-2">
-                  <Input
-                    dir="ltr"
-                    type="url"
-                    value={urlDraft}
-                    onChange={(e) => setUrlDraft(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        void applyPosterUrl();
-                      }
-                    }}
-                    placeholder="https://…/poster.jpg"
-                    className="min-w-0 flex-1 basis-64"
-                    aria-label="لینک مستقیم تصویر پوستر"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void applyPosterUrl()}
-                    disabled={urlBusy || !urlDraft.trim()}
-                    className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent disabled:opacity-50"
-                  >
-                    {urlBusy ? "بررسی تصویر…" : "ثبت لینک"}
-                  </button>
+                {/* ---------- لینک مستقیم تصویر (بعد از Google یا هر منبع دیگر) — با اعتبارسنجی ---------- */}
+                <div className="mt-3 text-[12px] text-mute">
+                  لینک مستقیم تصویر <small className="text-faint">(آدرس فایل تصویر — نه صفحهٔ نتایج گوگل)</small>
+                  <div className="mt-1.5 flex flex-wrap items-start gap-2">
+                    <Input
+                      dir="ltr"
+                      type="url"
+                      value={urlDraft}
+                      onChange={(e) => setUrlDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          void applyPosterUrl();
+                        }
+                      }}
+                      placeholder="https://…/poster.jpg"
+                      className="min-w-0 flex-1 basis-64"
+                      aria-label="لینک مستقیم تصویر پوستر"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void applyPosterUrl()}
+                      disabled={urlBusy || !urlDraft.trim()}
+                      className="rounded-xl border border-line bg-card px-3.5 py-2 text-[13px] hover:border-accent disabled:opacity-50"
+                    >
+                      {urlBusy ? "بررسی تصویر…" : "ثبت لینک"}
+                    </button>
+                  </div>
+                  {urlErr && <p className="mt-1.5 text-[12px] text-danger">{urlErr}</p>}
                 </div>
-                {urlErr && <p className="mt-1.5 text-[12px] text-danger">{urlErr}</p>}
               </section>
             </div>
           </div>

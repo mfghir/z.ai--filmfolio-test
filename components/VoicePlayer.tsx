@@ -34,6 +34,9 @@ export default function VoicePlayer({
   const [rate, setRate] = useState(1);
   const [showText, setShowText] = useState(false);
   const [text, setText] = useState<string | null>(voiceText ?? null);
+  useEffect(() => {
+  setText(voiceText ?? null);
+  }, [voiceText]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [lang, setLang] = useState<TranscribeLang>("fa");
